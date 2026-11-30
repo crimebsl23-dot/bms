@@ -9,6 +9,14 @@
   <meta property="og:description" content="বন্ধুমহল সমিতি ২০১৩-এর ডিজিটাল ড্যাশবোর্ড (Google Apps Script ব্যানারমুক্ত ও GitHub Pages-রেডি ভার্সন)।" />
   <meta property="og:type" content="website" />
   <meta name="twitter:card" content="summary_large_image" />
+  <meta name="theme-color" content="#0f172a" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="বন্ধুমহল" />
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="apple-touch-icon" href="./apple-touch-icon.png" />
+  <link rel="icon" type="image/png" href="./pwa-192x192.png" />
   <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@300;400;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
   <style>
@@ -728,7 +736,7 @@
         <table style="width:100%; border-collapse: collapse;">
           <thead>
             <tr style="background:#334155; text-align:left;">
-              <th style="padding:15px;">সিরিয়াল</th><th>নাম</th><th>মোবাইল</th><th>অ্যাকশন</th>
+              <th style="padding:15px;">সিরিয়াল</th><th>নাম</th><th class="hide-mobile">মোবাইল</th><th>অ্যাকশন</th>
             </tr>
           </thead>
           <tbody id="membersBody"></tbody>
@@ -13636,5 +13644,214 @@ function _tProfitApproval() {
 })();
 </script>
 
+<script>
+(function () {
+  if ("serviceWorker" in navigator) {
+    window.addEventListener("load", function () {
+      navigator.serviceWorker.register("./sw.js").catch(function () {});
+    });
+  }
+  var deferredPrompt = null;
+  var isStandalone = window.matchMedia("(display-mode: standalone)").matches || window.navigator.standalone === true;
+  var isIOS = /iphone|ipad|ipod/i.test(navigator.userAgent);
+
+  window.addEventListener("beforeinstallprompt", function (e) {
+    e.preventDefault();
+    deferredPrompt = e;
+    registerInstallMenu();
+  });
+
+  function registerInstallMenu() {
+    if (isStandalone || typeof window.bmRegisterMoreItem !== "function") return;
+    if (!deferredPrompt && !isIOS) return;
+    window.bmRegisterMoreItem({
+      id: "pwa_install",
+      icon: "fa-mobile-screen-button",
+      label: "অ্যাপ ইনস্টল করুন",
+      sub: "হোম স্ক্রিনে অ্যাপ হিসেবে যোগ করুন",
+      bg: "linear-gradient(135deg,#2563eb,#1d4ed8)",
+      visible: function () { return !isStandalone && (!!deferredPrompt || isIOS); },
+      action: function () {
+        if (deferredPrompt) {
+          deferredPrompt.prompt();
+          deferredPrompt.userChoice.then(function (r) {
+            if (r && r.outcome === "accepted") deferredPrompt = null;
+          });
+        } else if (isIOS && typeof window.toast === "function") {
+          window.toast("iPhone/iPad: Safari-তে Share → Add to Home Screen চাপুন।");
+        }
+      }
+    });
+  }
+
+  window.addEventListener("appinstalled", function () {
+    deferredPrompt = null;
+    isStandalone = true;
+  });
+
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", registerInstallMenu);
+  else registerInstallMenu();
+})();
+</script>
+  <style id="bm-mobile-autofit-fix">
+  /* টেবিলের ভেতরের অ্যাকশন বাটনকে ছোট ও এক লাইনে রাখা */
+  table .btn-action,
+  td .btn-action {
+    min-height: 32px !important;
+    height: auto !important;
+    width: auto !important;
+    flex-direction: row !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    gap: 5px !important;
+    padding: 6px 10px !important;
+    margin: 0 !important;
+    font-size: 12px !important;
+    line-height: 1.2 !important;
+    border-radius: 6px !important;
+    white-space: nowrap !important;
+  }
+  table .btn-action i,
+  td .btn-action i {
+    font-size: 12px !important;
+    margin: 0 !important;
+  }
+
+  /* ভাসমান বাটন মডালের নিচে থাকবে যাতে লেখা/বাটন ঢেকে না যায় */
+  #bmMcFab { z-index: 900 !important; }
+  #pmTop { z-index: 900 !important; }
+
+  .bm-tbl-wrap {
+    width: 100%;
+    max-width: 100%;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  @media (max-width: 768px) {
+    html, body {
+      max-width: 100vw !important;
+      overflow-x: hidden !important;
+    }
+
+    .modal-overlay {
+      padding: 10px !important;
+    }
+    .modal-content {
+      width: 96% !important;
+      max-width: 96vw !important;
+      max-height: 88dvh !important;
+      margin: auto !important;
+      box-sizing: border-box !important;
+    }
+    .modal-header {
+      padding: 12px 14px !important;
+      gap: 8px;
+    }
+    .modal-header h2,
+    .modal-header h3 {
+      font-size: 15.5px !important;
+      line-height: 1.3 !important;
+    }
+    .scroll-area {
+      padding: 12px !important;
+      max-height: calc(88dvh - 64px) !important;
+      overflow-y: auto !important;
+      overflow-x: auto !important;
+      -webkit-overflow-scrolling: touch !important;
+    }
+
+    table {
+      width: 100%;
+      max-width: 100%;
+    }
+    table th,
+    table td {
+      padding: 9px 7px !important;
+      font-size: 12.5px !important;
+      word-break: break-word;
+    }
+    #membersModal table th:first-child,
+    #membersModal table td:first-child {
+      width: 44px;
+      text-align: center;
+      white-space: nowrap;
+    }
+    #membersModal table th:last-child,
+    #membersModal table td:last-child {
+      min-width: 120px;
+    }
+
+    #admin-content-area.pm-pop {
+      padding: 60px 8px 28px !important;
+    }
+    #admin-content-area.pm-pop > * {
+      max-width: 100% !important;
+      width: 100% !important;
+      box-sizing: border-box !important;
+    }
+    #adminPanel {
+      padding: 16px 12px !important;
+      margin-top: 20px !important;
+    }
+    .action-buttons-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+      gap: 10px !important;
+    }
+    #adminPanel .btn-action {
+      min-height: 84px !important;
+      padding: 14px 8px !important;
+      font-size: 13px !important;
+    }
+    .full-width-report {
+      flex-direction: row !important;
+      min-height: 56px !important;
+    }
+
+    #admin-content-area [style*="grid-template-columns:1fr 1fr 1fr auto"],
+    #admin-content-area [style*="grid-template-columns: 1fr 1fr 1fr auto"],
+    #admin-content-area [style*="grid-template-columns:1fr 1fr"],
+    #admin-content-area [style*="grid-template-columns: 1fr 1fr"],
+    .modal-content [style*="grid-template-columns:1fr 1fr"],
+    .modal-content [style*="grid-template-columns: 1fr 1fr"],
+    .modal-content [style*="repeat(3,1fr)"],
+    .modal-content [style*="repeat(3, 1fr)"] {
+      grid-template-columns: 1fr !important;
+    }
+    .modal-content [style*="repeat(5,1fr)"],
+    .modal-content [style*="repeat(5, 1fr)"] {
+      grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    }
+  }
+  </style>
+  <script>
+  (function () {
+    function wrapTables(root) {
+      if (!root) return;
+      var tbls = root.querySelectorAll("table");
+      for (var i = 0; i < tbls.length; i++) {
+        var t = tbls[i];
+        var p = t.parentElement;
+        if (!p || p.classList.contains("bm-tbl-wrap") || p.classList.contains("scroll-area")) continue;
+        var st = window.getComputedStyle(p);
+        if (st.overflowX === "auto" || st.overflowX === "scroll") continue;
+        var w = document.createElement("div");
+        w.className = "bm-tbl-wrap";
+        p.insertBefore(w, t);
+        w.appendChild(t);
+      }
+    }
+    function init() {
+      var area = document.getElementById("admin-content-area");
+      if (area) {
+        wrapTables(area);
+        new MutationObserver(function () { wrapTables(area); }).observe(area, { childList: true, subtree: true });
+      }
+    }
+    if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", init);
+    else init();
+  })();
+  </script>
 </body>
 </html>
