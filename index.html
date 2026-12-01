@@ -19,6 +19,15 @@
   <link rel="icon" type="image/png" href="./pwa-192x192.png" />
   <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@300;400;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+  <script>
+    (function () {
+      var saved = 'dark';
+      try { saved = localStorage.getItem('BM_SAMITI_THEME') || 'dark'; } catch (e) {}
+      document.documentElement.setAttribute('data-theme', saved);
+      var mc = document.querySelector('meta[name="theme-color"]');
+      if (mc) mc.setAttribute('content', saved === 'light' ? '#f1f5f9' : '#0f172a');
+    })();
+  </script>
   <style>
     * { margin: 0; padding: 0; box-sizing: border-box; }
     body { font-family: 'Hind Siliguri', sans-serif; background: #0f172a; color: #f8fafc; line-height: 1.6; }
@@ -412,6 +421,9 @@
     <i class="fas fa-users-rectangle"></i> বন্ধুমহল সমিতি
 </div>
     <div class="nav-actions">
+      <button type="button" class="btn-theme" id="themeToggleBtn" onclick="toggleAppTheme()" title="ডার্ক / লাইট থিম পরিবর্তন">
+        <i class="fas fa-sun" id="themeToggleIcon"></i> <span id="themeToggleLabel">লাইট</span>
+      </button>
       <!-- লাইভ টিভি বাটন: লগইন ছাড়াই সবাই দেখতে পারবে -->
       <button class="btn-tv" onclick="openLiveTV()" title="লাইভ টিভি দেখুন">
         <i class="fas fa-tv"></i> <span class="tv-label">লাইভ টিভি</span> <span class="live-dot"></span>
@@ -13852,6 +13864,654 @@ function _tProfitApproval() {
     if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", init);
     else init();
   })();
+  </script>
+  <style id="bm-theme-system">
+    .btn-theme {
+      position: relative;
+      overflow: hidden;
+      background: rgba(30, 41, 59, 0.9);
+      color: #f8fafc;
+      border: 1px solid rgba(148, 163, 184, 0.25);
+      padding: 9px 14px;
+      border-radius: 8px;
+      font-family: 'Hind Siliguri', sans-serif;
+      font-size: 13.5px;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      white-space: nowrap;
+      transition: transform 0.2s ease, background 0.25s ease, color 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease;
+    }
+    .btn-theme:hover {
+      transform: translateY(-1px);
+      background: #334155;
+      border-color: rgba(148, 163, 184, 0.45);
+    }
+
+    @media (max-width: 768px) {
+      .top-nav {
+        flex-direction: column !important;
+        align-items: stretch !important;
+        gap: 8px !important;
+        padding: 10px 12px !important;
+      }
+      .brand-logo {
+        flex: none !important;
+        width: 100% !important;
+        display: flex !important;
+        align-items: center !important;
+        justify-content: flex-start !important;
+        gap: 8px !important;
+        text-align: left !important;
+        font-size: clamp(1rem, 4.4vw, 1.25rem) !important;
+        line-height: 1.25 !important;
+      }
+      .nav-actions {
+        flex: none !important;
+        width: 100% !important;
+        display: flex !important;
+        flex-wrap: wrap !important;
+        align-items: center !important;
+        justify-content: flex-start !important;
+        gap: 6px !important;
+      }
+      .nav-actions > button {
+        flex: 0 1 auto !important;
+        width: auto !important;
+        min-height: 36px !important;
+        padding: 7px 11px !important;
+        font-size: 12.5px !important;
+        line-height: 1.2 !important;
+        border-radius: 8px !important;
+        white-space: nowrap !important;
+      }
+      .btn-tv span.tv-label {
+        display: inline !important;
+      }
+    }
+
+    /* ══ লাইট মোড (DUPMP-এর মতো পরিচ্ছন্ন ও উজ্জ্বল থিম) ══ */
+    html[data-theme="light"],
+    html[data-theme="light"] body {
+      color-scheme: light;
+      background: #f1f5f9 !important;
+      color: #0f172a !important;
+    }
+    html[data-theme="light"] select {
+      color-scheme: light;
+    }
+    html[data-theme="light"] select option,
+    html[data-theme="light"] select optgroup {
+      background-color: #ffffff !important;
+      color: #0f172a !important;
+    }
+    html[data-theme="light"] select option:checked,
+    html[data-theme="light"] select option:hover {
+      background-color: #e2e8f0 !important;
+      color: #0f172a !important;
+    }
+    html[data-theme="light"] #pmAurora {
+      background: radial-gradient(1200px 700px at 50% -10%, #dbeafe 0%, #f1f5f9 55%, #f8fafc 100%) !important;
+    }
+    html[data-theme="light"] #pmAurora i {
+      opacity: 0.22;
+    }
+    html[data-theme="light"] #pmAurora::after {
+      opacity: 0.06;
+    }
+    html[data-theme="light"] #pmCursor {
+      background: radial-gradient(circle, rgba(59, 130, 246, 0.08), transparent 62%);
+    }
+
+    /* নেভ বার */
+    html[data-theme="light"] .top-nav {
+      background: rgba(255, 255, 255, 0.94) !important;
+      border-bottom: 1px solid #cbd5e1 !important;
+      box-shadow: 0 2px 10px rgba(15, 23, 42, 0.05);
+    }
+    html[data-theme="light"] .top-nav::after {
+      opacity: 0.35;
+    }
+    html[data-theme="light"] body.pm-scrolled .top-nav {
+      background: rgba(255, 255, 255, 0.98) !important;
+      box-shadow: 0 8px 24px rgba(15, 23, 42, 0.09) !important;
+    }
+    html[data-theme="light"] .brand-logo {
+      background: none !important;
+      -webkit-text-fill-color: #0f172a !important;
+      color: #0f172a !important;
+    }
+    html[data-theme="light"] .brand-logo i {
+      color: #1e3a8a !important;
+      -webkit-text-fill-color: #1e3a8a !important;
+    }
+    html[data-theme="light"] .btn-theme {
+      background: #f8fafc !important;
+      color: #0f172a !important;
+      border: 1px solid #cbd5e1 !important;
+      box-shadow: 0 2px 6px rgba(15, 23, 42, 0.06) !important;
+    }
+    html[data-theme="light"] .btn-theme:hover {
+      background: #e2e8f0 !important;
+      border-color: #94a3b8 !important;
+    }
+    html[data-theme="light"] #moreMenuBtn:not(.bm-bday-alert) {
+      background: #1e3a8a !important;
+      border: 1px solid #1e40af !important;
+      color: #ffffff !important;
+      box-shadow: 0 3px 10px rgba(30, 58, 138, 0.2) !important;
+    }
+
+    /* হিরো ও অভিবাদন পিল */
+    html[data-theme="light"] #pmGreet {
+      background: rgba(255, 255, 255, 0.95) !important;
+      border: 1px solid #cbd5e1 !important;
+      color: #334155 !important;
+      box-shadow: 0 6px 18px rgba(15, 23, 42, 0.08) !important;
+    }
+    html[data-theme="light"] #pmGreet b {
+      color: #b45309 !important;
+    }
+    html[data-theme="light"] .hero-banner {
+      background: radial-gradient(circle at top, rgba(30, 58, 138, 0.08), transparent 72%) !important;
+    }
+    html[data-theme="light"] .hero-banner h1 {
+      color: #0f172a !important;
+      text-shadow: none !important;
+    }
+    html[data-theme="light"] .pm-shine {
+      background: linear-gradient(100deg, #0f172a 0%, #b45309 30%, #1d4ed8 55%, #b45309 80%, #0f172a 100%) !important;
+      background-size: 250% 100% !important;
+      -webkit-background-clip: text !important;
+      background-clip: text !important;
+      -webkit-text-fill-color: transparent !important;
+    }
+    html[data-theme="light"] .hero-banner p {
+      color: #475569 !important;
+      opacity: 1 !important;
+    }
+
+    /* নিউজ টিকার ও নিউজ মডাল */
+    html[data-theme="light"] #nt-ticker-wrapper {
+      background: #ffffff !important;
+      border-top: 1px solid #cbd5e1 !important;
+      border-bottom: 1px solid #cbd5e1 !important;
+      box-shadow: 0 4px 14px rgba(15, 23, 42, 0.06) !important;
+    }
+    html[data-theme="light"] #nt-label {
+      background: linear-gradient(135deg, #f59e0b, #d97706) !important;
+      color: #0f172a !important;
+      box-shadow: 4px 0 10px rgba(15, 23, 42, 0.06) !important;
+    }
+    html[data-theme="light"] #nt-scroll-container::before {
+      background: linear-gradient(to right, #ffffff, transparent) !important;
+    }
+    html[data-theme="light"] .nt-news-item {
+      color: #0f172a !important;
+      text-shadow: none !important;
+    }
+    html[data-theme="light"] .nt-bullet {
+      color: #ffffff !important;
+    }
+    html[data-theme="light"] .nt-sep-line {
+      background: linear-gradient(to right, transparent, #cbd5e1, transparent) !important;
+    }
+    html[data-theme="light"] #nt-date-badge {
+      background: #eff6ff !important;
+      border-left: 1px solid #cbd5e1 !important;
+      color: #1e3a8a !important;
+    }
+    html[data-theme="light"] #nt-date-badge i {
+      color: #d97706 !important;
+    }
+    html[data-theme="light"] .nt-modal-box {
+      background: #ffffff !important;
+      border-color: #cbd5e1 !important;
+      color: #0f172a !important;
+    }
+    html[data-theme="light"] #nt-new-news-area {
+      background: #f8fafc !important;
+      border-color: #cbd5e1 !important;
+    }
+    html[data-theme="light"] #nt-new-news-area label,
+    html[data-theme="light"] .nt-list-hd {
+      color: #1d4ed8 !important;
+    }
+    html[data-theme="light"] #nt-new-content,
+    html[data-theme="light"] .nt-edit-input {
+      background: #ffffff !important;
+      border-color: #cbd5e1 !important;
+      color: #0f172a !important;
+    }
+    html[data-theme="light"] .nt-item-row {
+      background: #f8fafc !important;
+      border-color: #e2e8f0 !important;
+    }
+    html[data-theme="light"] .nt-item-content {
+      color: #0f172a !important;
+    }
+    html[data-theme="light"] .nt-toggle-btn {
+      background: #ffffff !important;
+      border-color: #cbd5e1 !important;
+      color: #475569 !important;
+    }
+
+    /* স্ট্যাট কার্ড ও ব্যালেন্স কার্ড */
+    html[data-theme="light"] .stat-card:not(.highlight-card) {
+      background: #ffffff !important;
+      border-top: 1px solid #e2e8f0 !important;
+      border-right: 1px solid #e2e8f0 !important;
+      border-bottom: 1px solid #e2e8f0 !important;
+      box-shadow: 0 6px 20px rgba(15, 23, 42, 0.06) !important;
+    }
+    html[data-theme="light"] .stat-card:not(.highlight-card):hover {
+      background: #f8fafc !important;
+      border-top-color: #93c5fd !important;
+      border-right-color: #93c5fd !important;
+      border-bottom-color: #93c5fd !important;
+      box-shadow: 0 14px 30px -10px rgba(15, 23, 42, 0.14) !important;
+    }
+    html[data-theme="light"] .stat-card:not(.highlight-card)::before {
+      background: radial-gradient(260px circle at var(--mx, 50%) var(--my, 0%), rgba(59, 130, 246, 0.08), transparent 62%);
+    }
+    html[data-theme="light"] .stat-card:not(.highlight-card) h3 {
+      color: #475569 !important;
+      font-weight: 600 !important;
+    }
+    html[data-theme="light"] .stat-card:not(.highlight-card) .value {
+      color: #0f172a !important;
+      text-shadow: none !important;
+    }
+    html[data-theme="light"] .stat-card:not(.highlight-card) i {
+      opacity: 0.25 !important;
+      color: #475569 !important;
+    }
+    html[data-theme="light"] .highlight-card {
+      background: linear-gradient(135deg, #0f294a, #1d4ed8 55%, #2563eb) !important;
+      border: 1px solid rgba(251, 191, 36, 0.45) !important;
+      color: #ffffff !important;
+    }
+    html[data-theme="light"] .highlight-card h3 {
+      color: rgba(255, 255, 255, 0.88) !important;
+    }
+    html[data-theme="light"] .highlight-card .value,
+    html[data-theme="light"] .highlight-card i {
+      color: #ffffff !important;
+    }
+    html[data-theme="light"] .value.pm-skel {
+      background: linear-gradient(100deg, #e2e8f0 30%, #f8fafc 50%, #e2e8f0 70%) !important;
+      background-size: 220% 100% !important;
+    }
+
+    /* অ্যাডমিন প্যানেল */
+    html[data-theme="light"] .admin-section,
+    html[data-theme="light"] #adminPanel {
+      background: rgba(255, 255, 255, 0.96) !important;
+      border: 1px solid #cbd5e1 !important;
+      box-shadow: 0 12px 32px rgba(15, 23, 42, 0.07) !important;
+    }
+    html[data-theme="light"] #adminPanel h2 {
+      color: #1d4ed8 !important;
+    }
+    html[data-theme="light"] #adminPanel button[onclick="changePasswordUI()"] {
+      background: #f8fafc !important;
+      border-color: #cbd5e1 !important;
+      color: #475569 !important;
+    }
+
+    /* ফুটার */
+    html[data-theme="light"] footer {
+      background: #ffffff !important;
+      border-top: 1px solid #e2e8f0 !important;
+      color: #334155 !important;
+    }
+    html[data-theme="light"] footer p[style*="#fbbf24"] {
+      color: #b45309 !important;
+    }
+
+    /* ইনপুট, টেবিল ও মডাল */
+    html[data-theme="light"] input[type="text"],
+    html[data-theme="light"] input[type="password"],
+    html[data-theme="light"] input[type="number"],
+    html[data-theme="light"] input[type="date"],
+    html[data-theme="light"] input[type="email"],
+    html[data-theme="light"] input[type="datetime-local"],
+    html[data-theme="light"] select,
+    html[data-theme="light"] textarea {
+      background: #ffffff !important;
+      border-color: #cbd5e1 !important;
+      color: #0f172a !important;
+    }
+    html[data-theme="light"] .modal-overlay {
+      background: rgba(15, 23, 42, 0.45) !important;
+    }
+    html[data-theme="light"] .modal-content {
+      background: #ffffff !important;
+      color: #0f172a !important;
+      border: 1px solid #cbd5e1 !important;
+      box-shadow: 0 25px 60px rgba(15, 23, 42, 0.18) !important;
+    }
+    html[data-theme="light"] .modal-header {
+      background: #f1f5f9 !important;
+      color: #0f172a !important;
+      border-bottom: 1px solid #cbd5e1 !important;
+    }
+    html[data-theme="light"] .modal-header[style*="background:#1e3c72"],
+    html[data-theme="light"] .modal-content > div[style*="background: #ec4899"],
+    html[data-theme="light"] .modal-content > div[style*="linear-gradient"] {
+      color: #ffffff !important;
+    }
+    html[data-theme="light"] .modal-content > div[style*="linear-gradient"] h3,
+    html[data-theme="light"] .modal-header[style*="background:#1e3c72"] h3 {
+      color: #ffffff !important;
+    }
+    html[data-theme="light"] table th {
+      background: #f1f5f9 !important;
+      color: #334155 !important;
+      border-bottom: 1px solid #cbd5e1 !important;
+    }
+    html[data-theme="light"] table td {
+      color: #0f172a !important;
+      border-bottom: 1px solid #e2e8f0 !important;
+    }
+    html[data-theme="light"] tr:hover td {
+      background: rgba(59, 130, 246, 0.06) !important;
+      color: #1d4ed8 !important;
+    }
+    html[data-theme="light"] #paymentModal table {
+      color: #0f172a !important;
+    }
+    html[data-theme="light"] #adminLoginModal .modal-content {
+      background: #ffffff !important;
+      border-color: #cbd5e1 !important;
+    }
+    html[data-theme="light"] #adminLoginModal h2,
+    html[data-theme="light"] #adminLoginModal #savedUsernameLabel {
+      color: #0f172a !important;
+    }
+    html[data-theme="light"] #adminLoginModal #savedCredBadge span {
+      color: #1d4ed8 !important;
+    }
+    html[data-theme="light"] #activityLogModal div[style*="linear-gradient(135deg,#1e3a5f"],
+    html[data-theme="light"] #activityLogModal div[style*="linear-gradient(135deg,#1a3a2a"],
+    html[data-theme="light"] #activityLogModal div[style*="linear-gradient(135deg,#2d1f3d"] {
+      background: #f8fafc !important;
+    }
+
+    /* অ্যাডমিন পপআপ ও ইনলাইন ডার্ক প্যানেল (লাইট মোড) */
+    html[data-theme="light"] #admin-content-area.pm-pop {
+      background: rgba(241, 245, 249, 0.88) !important;
+    }
+    html[data-theme="light"] body.pm-lite #admin-content-area.pm-pop {
+      background: rgba(241, 245, 249, 0.96) !important;
+    }
+    html[data-theme="light"] #admin-content-area.pm-pop > * {
+      box-shadow: 0 24px 60px -16px rgba(15, 23, 42, 0.16), 0 0 0 1px #cbd5e1 !important;
+    }
+    html[data-theme="light"] #apBar {
+      background: rgba(255, 255, 255, 0.96) !important;
+      border-bottom: 1px solid #cbd5e1 !important;
+    }
+    html[data-theme="light"] #apBar .t {
+      color: #0f172a !important;
+    }
+    html[data-theme="light"] #apBar .t small {
+      color: #475569 !important;
+    }
+
+    html[data-theme="light"] :is(.modal-content, #admin-content-area) :is(div, form, section, table, tr)[style*="background:#1e293b"],
+    html[data-theme="light"] :is(.modal-content, #admin-content-area) :is(div, form, section, table, tr)[style*="background: #1e293b"],
+    html[data-theme="light"] :is(.modal-content, #admin-content-area) :is(div, form, section, table, tr)[style*="background:#0f172a"],
+    html[data-theme="light"] :is(.modal-content, #admin-content-area) :is(div, form, section, table, tr)[style*="background: #0f172a"],
+    html[data-theme="light"] :is(.modal-content, #admin-content-area) :is(div, form, section, table, tr)[style*="background:#334155"],
+    html[data-theme="light"] :is(.modal-content, #admin-content-area) :is(div, form, section, table, tr)[style*="background: #334155"],
+    html[data-theme="light"] :is(.modal-content, #admin-content-area) :is(div, form, section, table, tr)[style*="background:rgba(30,41,59"],
+    html[data-theme="light"] :is(.modal-content, #admin-content-area) :is(div, form, section, table, tr)[style*="background: rgba(30, 41, 59"],
+    html[data-theme="light"] :is(.modal-content, #admin-content-area) :is(div, form, section, table, tr)[style*="background:rgba(15,23,42"],
+    html[data-theme="light"] :is(.modal-content, #admin-content-area) :is(div, form, section, table, tr)[style*="background: rgba(15, 23, 42"],
+    html[data-theme="light"] :is(.modal-content, #admin-content-area) :is(div, form, section, table, tr)[style*="background:#0a1628"],
+    html[data-theme="light"] :is(.modal-content, #admin-content-area) :is(div, form, section, table, tr)[style*="background: #0a1628"] {
+      background: #ffffff !important;
+      border-color: #cbd5e1 !important;
+      color: #0f172a !important;
+    }
+
+    html[data-theme="light"] :is(.modal-content, #admin-content-area) :is(h1, h2, h3, h4, h5, p, span, div, label, td, th, b, strong, small)[style*="color:#fff"],
+    html[data-theme="light"] :is(.modal-content, #admin-content-area) :is(h1, h2, h3, h4, p, span, div, label, td, th, b, strong, small)[style*="color: #fff"],
+    html[data-theme="light"] :is(.modal-content, #admin-content-area) :is(h1, h2, h3, h4, p, span, div, label, td, th, b, strong, small)[style*="color:white"],
+    html[data-theme="light"] :is(.modal-content, #admin-content-area) :is(h1, h2, h3, h4, p, span, div, label, td, th, b, strong, small)[style*="color: white"],
+    html[data-theme="light"] :is(.modal-content, #admin-content-area) :is(h1, h2, h3, h4, p, span, div, label, td, th, b, strong, small)[style*="color:#f8fafc"],
+    html[data-theme="light"] :is(.modal-content, #admin-content-area) :is(h1, h2, h3, h4, p, span, div, label, td, th, b, strong, small)[style*="color:#e2e8f0"],
+    html[data-theme="light"] :is(.modal-content, #admin-content-area) :is(h1, h2, h3, h4, p, span, div, label, td, th, b, strong, small)[style*="color:#cbd5e1"],
+    html[data-theme="light"] :is(.modal-content, #admin-content-area) :is(h1, h2, h3, h4, p, span, div, label, td, th, b, strong, small)[style*="color:#f1f5f9"] {
+      color: #0f172a !important;
+    }
+    html[data-theme="light"] :is(.modal-content, #admin-content-area) :is(button, a, .btn-action, [style*="linear-gradient"]),
+    html[data-theme="light"] :is(.modal-content, #admin-content-area) :is(button, a, .btn-action, [style*="linear-gradient"]) * {
+      color: inherit;
+    }
+    html[data-theme="light"] .modal-content > div[style*="linear-gradient"] h3,
+    html[data-theme="light"] .modal-content > div[style*="background: #ec4899"] h3,
+    html[data-theme="light"] .modal-content > div[style*="background: #ec4899"] span,
+    html[data-theme="light"] .modal-content > div[style*="linear-gradient"] span,
+    html[data-theme="light"] .modal-header[style*="background:#1e3c72"] h3,
+    html[data-theme="light"] .modal-header[style*="background:#1e3c72"] span {
+      color: #ffffff !important;
+    }
+
+    /* অন্যান্য মেনু, বার্তা কেন্দ্র, জন্মদিন, ডাউনলোড, নামাজ ও স্পিডোমিটার (লাইট মোড) */
+    html[data-theme="light"] #bmMoreMenu {
+      background: #ffffff !important;
+      border-color: #cbd5e1 !important;
+      box-shadow: 0 18px 45px rgba(15, 23, 42, 0.16) !important;
+    }
+    html[data-theme="light"] #bmMoreMenu .bm-more-item {
+      color: #0f172a !important;
+    }
+    html[data-theme="light"] #bmMoreMenu .bm-more-item:hover,
+    html[data-theme="light"] #bmMoreMenu .bm-more-item:focus {
+      background: #f1f5f9 !important;
+    }
+    html[data-theme="light"] #bmMoreMenu .bm-more-sub {
+      color: #475569 !important;
+    }
+
+    html[data-theme="light"] #tvAppDl > div {
+      background: #ffffff !important;
+      color: #0f172a !important;
+    }
+    html[data-theme="light"] #tvAppClose {
+      background: #e2e8f0 !important;
+      color: #0f172a !important;
+    }
+
+    html[data-theme="light"] #bmBdayModal .bd-box,
+    html[data-theme="light"] #bmBdayModal .bd-body {
+      background: #f8fafc !important;
+      color: #0f172a !important;
+    }
+    html[data-theme="light"] #bmBdayModal .bd-who {
+      color: #0f172a !important;
+    }
+    html[data-theme="light"] #bmBdayModal textarea.bd-msg {
+      background: #ecfdf5 !important;
+      color: #0f172a !important;
+      border: 1px solid #a7f3d0 !important;
+    }
+    html[data-theme="light"] #bmBdayModal .bd-btn:not(.wa):not(.grp) {
+      background: #e2e8f0 !important;
+      color: #0f172a !important;
+    }
+    html[data-theme="light"] #bmBdayModal .bd-sep {
+      background: #cbd5e1 !important;
+    }
+
+    html[data-theme="light"] #bmBdListModal .bl-box,
+    html[data-theme="light"] #bmDmModal .dm-box,
+    html[data-theme="light"] #bmMcModal .mc-box,
+    html[data-theme="light"] #pwaCenterBox,
+    html[data-theme="light"] .pwa-preview-box,
+    html[data-theme="light"] #bmPrayerModal .bm-p-box,
+    html[data-theme="light"] #spdModal .spd-box {
+      background: #ffffff !important;
+      color: #0f172a !important;
+      border-color: #cbd5e1 !important;
+    }
+    html[data-theme="light"] #bmBdListModal .bl-row,
+    html[data-theme="light"] #bmDmModal .dm-tab,
+    html[data-theme="light"] #bmMcModal .mc-tab,
+    html[data-theme="light"] #bmMcModal .mc-item,
+    html[data-theme="light"] #bmMcModal .mc-msg,
+    html[data-theme="light"] #bmMcModal .pl,
+    html[data-theme="light"] #bmMcModal .po,
+    html[data-theme="light"] #bmMcModal .rv,
+    html[data-theme="light"] .pwa-stat,
+    html[data-theme="light"] .pwa-row,
+    html[data-theme="light"] #bmPrayerModal .bm-p-locbar,
+    html[data-theme="light"] #bmPrayerModal .bm-p-azan-panel,
+    html[data-theme="light"] #bmPrayerModal .bm-p-azan-toggle-btn:not(.on):not(.ramadan-auto),
+    html[data-theme="light"] #spdModal .spd-stat,
+    html[data-theme="light"] #spdModal .spd-limit {
+      background: #f8fafc !important;
+      color: #0f172a !important;
+      border-color: #cbd5e1 !important;
+    }
+    html[data-theme="light"] #bmDmModal .dm-tab.on,
+    html[data-theme="light"] #bmMcModal .mc-tab.on {
+      background: #0f766e !important;
+      color: #ffffff !important;
+      border-color: #0f766e !important;
+    }
+    html[data-theme="light"] #bmMcModal .mc-foot,
+    html[data-theme="light"] #bmMcModal .rvbar,
+    html[data-theme="light"] #bmMcModal .mc-shot,
+    html[data-theme="light"] #bmMcModal .rv .thumb,
+    html[data-theme="light"] #bmDmModal .dm-wrap,
+    html[data-theme="light"] .pwa-preview-text {
+      background: #f1f5f9 !important;
+      color: #0f172a !important;
+      border-color: #cbd5e1 !important;
+    }
+    html[data-theme="light"] #bmDmModal th,
+    html[data-theme="light"] #bmDmModal tr.tot td {
+      background: #e2e8f0 !important;
+      color: #0f172a !important;
+    }
+    html[data-theme="light"] #bmDmModal td {
+      border-bottom-color: #e2e8f0 !important;
+    }
+    html[data-theme="light"] #bmMcModal .mc-top b,
+    html[data-theme="light"] #bmMcModal .mc-item .tx,
+    html[data-theme="light"] #bmMcModal .pl h4,
+    html[data-theme="light"] #bmMcModal .rv .nm,
+    html[data-theme="light"] #bmMcModal .mc-who,
+    html[data-theme="light"] #bmMcModal .chk,
+    html[data-theme="light"] .pwa-row-title b,
+    html[data-theme="light"] #spdModal .spd-num,
+    html[data-theme="light"] #spdModal .spd-stat b {
+      color: #0f172a !important;
+    }
+    html[data-theme="light"] #bmMcModal .mc-meta,
+    html[data-theme="light"] #bmMcModal .pmeta,
+    html[data-theme="light"] #bmDmModal .dm-sum,
+    html[data-theme="light"] #spdModal .spd-unit {
+      color: #1d4ed8 !important;
+    }
+    html[data-theme="light"] #bmMcModal .mc-kisti,
+    html[data-theme="light"] #bmMcModal .mc-form,
+    html[data-theme="light"] #bmDmModal .dm-share,
+    html[data-theme="light"] #bmMcModal .rv .sum span:not(.amt) {
+      background: #ecfdf5 !important;
+      border-color: #10b981 !important;
+      color: #065f46 !important;
+    }
+    html[data-theme="light"] #bmMcModal .mc-kisti label,
+    html[data-theme="light"] #bmMcModal .mc-form label {
+      color: #065f46 !important;
+    }
+    html[data-theme="light"] #bmMcModal .mc-pend {
+      background: #fef3c7 !important;
+      border-color: #f59e0b !important;
+    }
+    html[data-theme="light"] #bmMcModal .mc-msg.me {
+      background: #ecfdf5 !important;
+      border-color: #10b981 !important;
+    }
+    html[data-theme="light"] #bmMcModal .mc-msg.system {
+      background: #f5f3ff !important;
+      border-color: #8b5cf6 !important;
+    }
+    html[data-theme="light"] #bmBdListModal .bl-day {
+      background: #e2e8f0 !important;
+      color: #0f172a !important;
+    }
+    html[data-theme="light"] #bmBdListModal .bl-row.today {
+      background: #fee2e2 !important;
+      border-color: #ef4444 !important;
+    }
+    html[data-theme="light"] #bmBdListModal .bl-row.today .bl-day {
+      background: #ef4444 !important;
+      color: #ffffff !important;
+    }
+    html[data-theme="light"] #spdModal .spd-track {
+      stroke: #e2e8f0 !important;
+    }
+    html[data-theme="light"] #spdMini {
+      background: #ffffff !important;
+      color: #0f172a !important;
+      border-color: #cbd5e1 !important;
+      box-shadow: 0 12px 30px rgba(15, 23, 42, 0.16) !important;
+    }
+    html[data-theme="light"] #spdMini .m-unit {
+      color: #1d4ed8 !important;
+    }
+    html[data-theme="light"] #spdMini .m-btns button {
+      background: #e2e8f0 !important;
+      color: #0f172a !important;
+    }
+    html[data-theme="light"] #pmTop {
+      background: #ffffff !important;
+      color: #0f172a !important;
+      border-color: #cbd5e1 !important;
+      box-shadow: 0 10px 26px rgba(15, 23, 42, 0.16) !important;
+    }
+    html[data-theme="light"] ::-webkit-scrollbar-track {
+      background: #f1f5f9 !important;
+    }
+    html[data-theme="light"] ::-webkit-scrollbar-thumb {
+      background: #cbd5e1 !important;
+    }
+  </style>
+  <script>
+    (function () {
+      function applyAppTheme(theme) {
+        var t = theme === 'light' ? 'light' : 'dark';
+        document.documentElement.setAttribute('data-theme', t);
+        try { localStorage.setItem('BM_SAMITI_THEME', t); } catch (e) {}
+        var ic = document.getElementById('themeToggleIcon');
+        var lb = document.getElementById('themeToggleLabel');
+        if (ic) ic.className = t === 'light' ? 'fas fa-moon' : 'fas fa-sun';
+        if (lb) lb.textContent = t === 'light' ? 'ডার্ক' : 'লাইট';
+        var mc = document.querySelector('meta[name="theme-color"]');
+        if (mc) mc.setAttribute('content', t === 'light' ? '#f1f5f9' : '#0f172a');
+      }
+      window.applyAppTheme = applyAppTheme;
+      window.toggleAppTheme = function () {
+        var cur = document.documentElement.getAttribute('data-theme') || 'dark';
+        applyAppTheme(cur === 'light' ? 'dark' : 'light');
+      };
+      var saved = 'dark';
+      try { saved = localStorage.getItem('BM_SAMITI_THEME') || 'dark'; } catch (e) {}
+      applyAppTheme(saved);
+      document.addEventListener('DOMContentLoaded', function () {
+        var cur = 'dark';
+        try { cur = localStorage.getItem('BM_SAMITI_THEME') || document.documentElement.getAttribute('data-theme') || 'dark'; } catch (e) {}
+        applyAppTheme(cur);
+      });
+    })();
   </script>
 </body>
 </html>
