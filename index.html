@@ -8980,7 +8980,7 @@ function _tProfitApproval() {
 <script>
 (function () {
   "use strict";
-  var GROUP_URL = "https://chat.whatsapp.com/IzEzkOW7gQD0JtsxDjq25L?s=cl&p=a&mlu=0&ilr=0";
+  var GROUP_URL = "https://chat.whatsapp.com/Ec5Pt4FaJvIJhefoAck32q?s=cl&p=a&iam=2";
   var queue = [], selected = {}, preview = null, groupPreview = false, lastStats = {};
   var queueRequestActive = false, lastQueueRefreshAt = 0;
   // ── "প্রেরিত ও Resend" ট্যাব-এর জন্য আলাদা state (Pending তালিকার state-কে ছোঁয়া হয় না) ──
@@ -13936,23 +13936,54 @@ function _tProfitApproval() {
         flex: none !important;
         width: 100% !important;
         display: flex !important;
-        flex-wrap: wrap !important;
+        flex-wrap: nowrap !important;
         align-items: center !important;
-        justify-content: flex-start !important;
+        justify-content: space-between !important;
         gap: 6px !important;
       }
       .nav-actions > button {
-        flex: 0 1 auto !important;
+        flex: 1 1 0 !important;
         width: auto !important;
-        min-height: 36px !important;
-        padding: 7px 11px !important;
-        font-size: 12.5px !important;
-        line-height: 1.2 !important;
-        border-radius: 8px !important;
+        min-width: 0 !important;
+        min-height: 38px !important;
+        padding: 8px 6px !important;
+        font-size: 0 !important;
+        line-height: 1 !important;
+        gap: 0 !important;
+        border-radius: 10px !important;
         white-space: nowrap !important;
+        display: inline-flex !important;
+        align-items: center !important;
+        justify-content: center !important;
       }
-      .btn-tv span.tv-label {
-        display: inline !important;
+      .nav-actions > button i {
+        font-size: 16px !important;
+        line-height: 1 !important;
+        margin: 0 !important;
+        flex: 0 0 auto !important;
+      }
+      .nav-actions > button .bm-more-caret {
+        font-size: 11px !important;
+        margin-left: 5px !important;
+        opacity: 0.9;
+      }
+      .nav-actions > button .live-dot {
+        width: 7px !important;
+        height: 7px !important;
+        margin-left: 5px !important;
+        flex: 0 0 auto !important;
+      }
+      .btn-tv span.tv-label,
+      #themeToggleLabel {
+        display: none !important;
+      }
+      #moreMenuBtn.bm-bday-alert {
+        overflow: visible !important;
+      }
+      #moreMenuBtn.bm-bday-alert::after {
+        font-size: 10px !important;
+        top: -5px !important;
+        right: -4px !important;
       }
     }
 
