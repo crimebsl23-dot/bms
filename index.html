@@ -1090,6 +1090,25 @@ let currentSessionToken = null; // নতুন: লগইন সেশন ট�
     document.head.appendChild(style);
 })();
 
+function bmFixPhone(v) {
+    if (v === null || v === undefined) return "";
+    let s = String(v).trim();
+    if (!s || s === "N/A") return s;
+    const bn = "০১২৩৪৫৬৭৮৯";
+    s = s.replace(/[০-৯]/g, d => String(bn.indexOf(d)));
+    s = s.replace(/^\x27+/, "").trim();
+    const digits = s.replace(/[^\d]/g, "");
+    if (/^8801\d{9}$/.test(digits)) return "0" + digits.slice(3);
+    if (/^1\d{9}$/.test(digits)) return "0" + digits;
+    if (/^01\d{9}$/.test(digits)) return digits;
+    return s;
+}
+function bmSheetPhone(v) {
+    const p = bmFixPhone(v);
+    if (!p || p === "N/A") return "";
+    return /^0\d{8,14}$/.test(p) ? "\x27" + p : p;
+}
+
 function toast(message, type) {
     let container = document.getElementById('toastContainer');
     if (!container) {
@@ -1524,13 +1543,14 @@ function renderMembersTable(data) {
 
     data.forEach(m => {
         const row = document.createElement("tr");
+        const safeMobile = bmFixPhone(m.mobile || "N/A") || "N/A";
 
         const isOwnAccount = String(m.serial) === String(currentAdminId);
         // বিস্তারিত দেখার অনুমতি শুধুমাত্র সুপার এডমিন বা নিজের একাউন্টের জন্য
         const canViewDetail = isAdminLoggedIn && (isSuperAdmin || isOwnAccount);
 
         const detailBtn = canViewDetail 
-            ? `<button onclick="openMemberDetailModal('${m.serial}', '${m.name.replace(/'/g,"\\'")}', '${m.mobile}')" class="btn-action" style="padding:6px 12px; font-size:12px; background:#10b981; border:none; color:white; cursor:pointer; border-radius:4px;"><i class="fas fa-eye"></i> বিস্তারিত</button>` 
+            ? `<button onclick="openMemberDetailModal('${m.serial}', '${m.name.replace(/'/g,"\\'")}', '${safeMobile}')" class="btn-action" style="padding:6px 12px; font-size:12px; background:#10b981; border:none; color:white; cursor:pointer; border-radius:4px;"><i class="fas fa-eye"></i> বিস্তারিত</button>` 
             : `<span style="color:#64748b; font-size:11px;"><i class="fas fa-lock"></i> লকড</span>`;
 
         const canEdit = isAdminLoggedIn && (isSuperAdmin || userPermissions.includes("NewMember"));
@@ -1545,13 +1565,13 @@ function renderMembersTable(data) {
 
         const canRefund = isAdminLoggedIn && (isSuperAdmin || (typeof userPermissions !== 'undefined' && userPermissions.includes("MemberInvest")));
         const refundBtn = canRefund
-            ? `<button onclick="openMemberDetailModal('${m.serial}', '${m.name.replace(/'/g,"\\'")}', '${m.mobile}')" class="btn-action" style="padding:6px 12px; font-size:12px; background:#f59e0b; border:none; color:white; cursor:pointer; border-radius:4px; margin-left:5px;" title="বিনিয়োগ ও লাভ ব্যবস্থাপনা"><i class="fas fa-coins"></i></button>`
+            ? `<button onclick="openMemberDetailModal('${m.serial}', '${m.name.replace(/'/g,"\\'")}', '${safeMobile}')" class="btn-action" style="padding:6px 12px; font-size:12px; background:#f59e0b; border:none; color:white; cursor:pointer; border-radius:4px; margin-left:5px;" title="বিনিয়োগ ও লাভ ব্যবস্থাপনা"><i class="fas fa-coins"></i></button>`
             : "";
 
         row.innerHTML = `
             <td style="padding:15px; font-weight:bold; color:#fbbf24;">${m.serial}</td>
             <td>${m.name}</td>
-            <td class="hide-mobile">${m.mobile}</td>
+            <td class="hide-mobile">${safeMobile}</td>
             <td>
                 <div style="display:flex; align-items:center; flex-wrap:wrap; gap:3px;">
                     ${detailBtn} 
@@ -1569,6 +1589,7 @@ function closeModal() { document.querySelectorAll(".modal-overlay").forEach(m =>
 /* ========================= সদস্যের বিস্তারিত মোডাল ========================= */
 
 function openMemberDetailModal(serial, name, mobile) {
+    mobile = bmFixPhone(mobile);
     logAction("VIEW", "সদস্যের বিস্তারিত মোডাল খোলা | ID: " + serial);
 
     const existing = document.getElementById("memberDetailModal");
@@ -2963,7 +2984,7 @@ function loadMemberNames() {
     google.script.run
         .withSuccessHandler(function(members) {
             __memberDropdownData = (members || []).map(m => ({
-                display: `${m.id} - ${m.name} (${m.phone})`,
+                display: `${m.id} - ${m.name} (${bmFixPhone(m.phone)})`,
                 value: `${m.name} [ID: ${m.id}]`
             }));
             renderMemberDropdownItems(__memberDropdownData);
@@ -3105,19 +3126,21 @@ if (res.success) {
 
 function saveNewMember() {
     const btn = document.getElementById("saveBtn");
+    const cleanMemPhone = bmFixPhone(document.getElementById("memPhone").value);
+    const cleanNomPhone = bmFixPhone(document.getElementById("nomPhone").value);
     const data = {
         a: document.getElementById("memID").value, b: document.getElementById("memName").value, c: document.getElementById("memFather").value,
         d: document.getElementById("memMother").value, e: document.getElementById("memVill").value, f: document.getElementById("memThana").value,
         g: document.getElementById("memDist").value, h: document.getElementById("memDOB").value, i: document.getElementById("memNID").value,
-        j: document.getElementById("memPhone").value, k: document.getElementById("memJob").value, l: document.getElementById("nomName").value,
+        j: cleanMemPhone, k: document.getElementById("memJob").value, l: document.getElementById("nomName").value,
         m: document.getElementById("nomFather").value, n: document.getElementById("nomMother").value, o: document.getElementById("nomVill").value,
         p: document.getElementById("nomThana").value, q: document.getElementById("nomDist").value, r: document.getElementById("nomDOB").value,
-        s: document.getElementById("nomNID").value, t: document.getElementById("nomPhone").value, u: document.getElementById("nomRelation").value,
+        s: document.getElementById("nomNID").value, t: bmSheetPhone(cleanNomPhone), u: document.getElementById("nomRelation").value,
         v: document.getElementById("joinDate").value, w: document.getElementById("memEmail").value,
         signature: document.getElementById("memSignature") ? document.getElementById("memSignature").value : "",
         photo: document.getElementById("memPhoto") ? document.getElementById("memPhoto").value : ""
     };
-    if(!data.b || !data.j) return toast("নাম এবং মোবাইল নম্বর অবশ্যই দিতে হবে!");
+    if(!data.b || !cleanMemPhone) return toast("নাম এবং মোবাইল নম্বর অবশ্যই দিতে হবে!");
     btn.disabled = true;
     btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> সেভ হচ্ছে...';
     google.script.run.withSuccessHandler(() => {
@@ -3365,7 +3388,7 @@ function showPendingMembers() {
             data.forEach(m => {
                 html += `<tr style="border-bottom:1px solid #334155;">
                         <td style="padding:10px;">${m.name}</td>
-                        <td style="padding:10px;">${m.mobile}</td>
+                        <td style="padding:10px;">${bmFixPhone(m.mobile)}</td>
                         <td style="padding:10px;">
                             <button onclick="approveMember(${m.rowIndex})" style="background:#10b981; color:white; border:none; padding:5px 10px; border-radius:4px; cursor:pointer; margin-right:5px;">Approve</button>
                             <button onclick="rejectMember(${m.rowIndex})" style="background:#ef4444; color:white; border:none; padding:5px 10px; border-radius:4px; cursor:pointer;">Reject</button>
@@ -3451,7 +3474,7 @@ function showDueList() {
             res.data.forEach(m => {
                 html += `<tr style="border-bottom:1px solid #334155;">
                             <td style="padding:10px; font-weight:bold; color:#fbbf24;">${m.id}</td>
-                            <td style="padding:10px;">${m.name}<br><small style="color:#94a3b8;">${m.phone}</small></td>
+                            <td style="padding:10px;">${m.name}<br><small style="color:#94a3b8;">${bmFixPhone(m.phone)}</small></td>
                             <td style="padding:10px; color:#ef4444; font-weight:bold;">${m.dues}</td></tr>`;
             });
 
@@ -4099,7 +4122,7 @@ function openEditMemberForm(serial) {
             document.getElementById("memDist").value = m.district;
             if (m.dob) document.getElementById("memDOB").value = formatToInputDate(m.dob);
             document.getElementById("memNID").value = m.nid;
-            document.getElementById("memPhone").value = m.mobile;
+            document.getElementById("memPhone").value = bmFixPhone(m.mobile);
             document.getElementById("memJob").value = m.occupation;
             document.getElementById("nomName").value = m.nomineeName;
             document.getElementById("nomFather").value = m.nomineeFather;
@@ -4109,7 +4132,7 @@ function openEditMemberForm(serial) {
             document.getElementById("nomDist").value = m.nomineeDistrict;
             if (m.nomineeDob) document.getElementById("nomDOB").value = formatToInputDate(m.nomineeDob);
             document.getElementById("nomNID").value = m.nomineeNid;
-            document.getElementById("nomPhone").value = m.nomineeMobile;
+            document.getElementById("nomPhone").value = bmFixPhone(m.nomineeMobile);
             document.getElementById("nomRelation").value = m.relation;
             if (m.joinDate) document.getElementById("joinDate").value = formatToInputDate(m.joinDate);
             document.getElementById("memEmail").value = m.email;
@@ -4138,16 +4161,16 @@ function updateExistingMember() {
         a: document.getElementById("memID").value, b: document.getElementById("memName").value, c: document.getElementById("memFather").value,
         d: document.getElementById("memMother").value, e: document.getElementById("memVill").value, f: document.getElementById("memThana").value,
         g: document.getElementById("memDist").value, h: document.getElementById("memDOB").value, i: document.getElementById("memNID").value,
-        j: document.getElementById("memPhone").value, k: document.getElementById("memJob").value, l: document.getElementById("nomName").value,
+        j: bmSheetPhone(document.getElementById("memPhone").value), k: document.getElementById("memJob").value, l: document.getElementById("nomName").value,
         m: document.getElementById("nomFather").value, n: document.getElementById("nomMother").value, o: document.getElementById("nomVill").value,
         p: document.getElementById("nomThana").value, q: document.getElementById("nomDist").value, r: document.getElementById("nomDOB").value,
-        s: document.getElementById("nomNID").value, t: document.getElementById("nomPhone").value, u: document.getElementById("nomRelation").value,
+        s: document.getElementById("nomNID").value, t: bmSheetPhone(document.getElementById("nomPhone").value), u: document.getElementById("nomRelation").value,
         v: document.getElementById("joinDate").value, w: document.getElementById("memEmail").value,
         signature: document.getElementById("memSignature") ? document.getElementById("memSignature").value : "",
         photo: document.getElementById("memPhoto") ? document.getElementById("memPhoto").value : ""
     };
 
-    if(!data.b || !data.j) return toast("নাম এবং মোবাইল নম্বর অবশ্যই দিতে হবে!");
+    if(!data.b || !bmFixPhone(data.j)) return toast("নাম এবং মোবাইল নম্বর অবশ্যই দিতে হবে!");
     
     btn.disabled = true;
     btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> আপডেট হচ্ছে...';
@@ -7147,7 +7170,7 @@ function performGlobalSearch() {
                     <h4 style="color:#3b82f6; margin-bottom:10px;"><i class="fas fa-user"></i> সদস্য প্রোফাইল</h4>
                     <p style="font-size:12px; margin:5px 0;"><b>নাম:</b> ${m.name}</p>
                     <p style="font-size:12px; margin:5px 0;"><b>আইডি:</b> ${m.serial}</p>
-                    <p style="font-size:12px; margin:5px 0;"><b>মোবাইল:</b> ${m.mobile}</p>
+                    <p style="font-size:12px; margin:5px 0;"><b>মোবাইল:</b> ${bmFixPhone(m.mobile)}</p>
                     <p style="font-size:12px; margin:5px 0;"><b>যোগদান:</b> ${m.joinDate || 'N/A'}</p>
                 </div>
                 `;
@@ -7525,7 +7548,7 @@ function loadMembersForTransfer() {
         html += `<tr style="border-bottom:1px solid #444;">
                   <td style="padding:10px; color:#fbbf24; font-weight:bold;">${m.serial}</td>
                   <td style="padding:10px;">${m.name}</td>
-                  <td style="padding:10px;">${m.mobile}</td>
+                  <td style="padding:10px;">${bmFixPhone(m.mobile)}</td>
                   <td style="padding:10px; text-align:center;">
                     <button onclick="openTransferForm('${m.serial}', '${safeName}')" 
                             style="background:#6d28d9; color:white; border:none; padding:8px 12px; border-radius:5px; cursor:pointer; font-weight:bold; font-size:13px;">
@@ -7609,10 +7632,10 @@ function submitMembershipTransfer(oldMemberSerial) {
     a: document.getElementById("memID").value, b: document.getElementById("memName").value, c: document.getElementById("memFather").value,
     d: document.getElementById("memMother").value, e: document.getElementById("memVill").value, f: document.getElementById("memThana").value,
     g: document.getElementById("memDist").value, h: document.getElementById("memDOB").value, i: document.getElementById("memNID").value,
-    j: document.getElementById("memPhone").value, k: document.getElementById("memJob").value, l: document.getElementById("nomName").value,
+    j: bmFixPhone(document.getElementById("memPhone").value), k: document.getElementById("memJob").value, l: document.getElementById("nomName").value,
     m: document.getElementById("nomFather").value, n: document.getElementById("nomMother").value, o: document.getElementById("nomVill").value,
     p: document.getElementById("nomThana").value, q: document.getElementById("nomDist").value, r: document.getElementById("nomDOB").value,
-    s: document.getElementById("nomNID").value, t: document.getElementById("nomPhone").value, u: document.getElementById("nomRelation").value,
+    s: document.getElementById("nomNID").value, t: bmSheetPhone(document.getElementById("nomPhone").value), u: document.getElementById("nomRelation").value,
     v: document.getElementById("joinDate").value, w: document.getElementById("memEmail").value,
     signature: document.getElementById("memSignature") ? document.getElementById("memSignature").value : "",
     photo: document.getElementById("memPhoto") ? document.getElementById("memPhoto").value : ""
@@ -8983,7 +9006,7 @@ function _tProfitApproval() {
     runner[fn].apply(runner, args);
   }
   function months(item) { var list = (item.months || []).filter(function (v, i, a) { return v && a.indexOf(v) === i; }); return list.length < 2 ? (list[0] || "কিস্তি") : list.length === 2 ? list[0] + " ও " + list[1] : list.slice(0, -1).join(", ") + " ও " + list[list.length - 1]; }
-  function fill(template, item) { return tx(template).replace(/\[নাম\]/g, item.memberName || "সদস্য").replace(/\[সদস্য_ID\]/g, item.memberId || "").replace(/\[মোবাইল\]/g, item.phone || "").replace(/\[মাস\]/g, months(item)).replace(/\[কিস্তি\]/g, months(item)).replace(/\[টাকার পরিমাণ\]/g, item.amount ? "৳" + item.amount : "").replace(/\[তারিখ\]/g, item.date || "").replace(/\[রসিদ নম্বর\]/g, (item.receipts || []).join(", ")); }
+  function fill(template, item) { return tx(template).replace(/\[নাম\]/g, item.memberName || "সদস্য").replace(/\[সদস্য_ID\]/g, item.memberId || "").replace(/\[মোবাইল\]/g, bmFixPhone(item.phone || "")).replace(/\[মাস\]/g, months(item)).replace(/\[কিস্তি\]/g, months(item)).replace(/\[টাকার পরিমাণ\]/g, item.amount ? "৳" + item.amount : "").replace(/\[তারিখ\]/g, item.date || "").replace(/\[রসিদ নম্বর\]/g, (item.receipts || []).join(", ")); }
   function selectedItems() { return queue.filter(function (item) { return selected[item.id]; }); }
   function count() { return selectedItems().length; }
   function stats(data) { lastStats = data || lastStats; el("pwaTodayCount").textContent = Number(lastStats.todayPayments || 0).toLocaleString("bn-BD"); el("pwaPendingCount").textContent = Number(lastStats.pending || 0).toLocaleString("bn-BD"); el("pwaProcessedCount").textContent = Number(lastStats.processed || 0).toLocaleString("bn-BD"); el("pwaSelectedText").textContent = "Selected: " + count().toLocaleString("bn-BD"); el("pwaGroupSendBtn").disabled = count() < 1; }
@@ -9113,7 +9136,7 @@ function _tProfitApproval() {
       var statusBadge = wasResent
         ? '<span class="pwa-status pwa-status-sent">🔁 Resent</span>'
         : '<span class="pwa-status pwa-status-sent">✅ SENT</span>';
-      return '<div class="pwa-row"><input class="pwa-check" type="checkbox" data-pwa-sent-id="' + esc(item.id) + '"' + (sentSelected[item.id] ? " checked" : "") + (isSuperAdmin ? "" : " disabled") + ' onchange="pwaToggleSentSelection(this)"><div class="pwa-row-main"><div class="pwa-row-title"><b>' + esc(item.memberName) + '</b><span class="pwa-id">ID: ' + esc(item.memberId) + '</span>' + statusBadge + (relative ? '<span class="pwa-id">' + esc(relative) + '</span>' : "") + '</div><div class="pwa-row-meta">মাস: ' + esc((item.months || []).join(" + ")) + " · " + esc(item.amount || "") + " · প্রথম/সর্বশেষ পাঠানো: " + esc(item.sentAt || "") + " · " + (item.phone ? esc(item.phone) : "মোবাইল নেই") + '</div></div><div class="pwa-row-actions">' + resendBtn + '</div></div>';
+      return '<div class="pwa-row"><input class="pwa-check" type="checkbox" data-pwa-sent-id="' + esc(item.id) + '"' + (sentSelected[item.id] ? " checked" : "") + (isSuperAdmin ? "" : " disabled") + ' onchange="pwaToggleSentSelection(this)"><div class="pwa-row-main"><div class="pwa-row-title"><b>' + esc(item.memberName) + '</b><span class="pwa-id">ID: ' + esc(item.memberId) + '</span>' + statusBadge + (relative ? '<span class="pwa-id">' + esc(relative) + '</span>' : "") + '</div><div class="pwa-row-meta">মাস: ' + esc((item.months || []).join(" + ")) + " · " + esc(item.amount || "") + " · প্রথম/সর্বশেষ পাঠানো: " + esc(item.sentAt || "") + " · " + (item.phone ? esc(bmFixPhone(item.phone)) : "মোবাইল নেই") + '</div></div><div class="pwa-row-actions">' + resendBtn + '</div></div>';
     }).join("");
     pwarSentStats();
   };
@@ -9180,7 +9203,7 @@ function _tProfitApproval() {
       toast("সার্ভার এরর: " + (error && error.message || error), "error");
     });
   };
-  window.pwaRenderList = function () { var query = tx(el("pwaSearch").value).toLowerCase(); var list = queue.filter(function (item) { return !query || [item.memberName, item.memberId, item.phone, (item.months || []).join(" ")].join(" ").toLowerCase().indexOf(query) >= 0; }); if (!list.length) { el("pwaList").innerHTML = '<div class="pwa-empty">কোনো Pending WhatsApp notification নেই।</div>'; stats(lastStats); return; } el("pwaList").innerHTML = list.map(function (item) { return '<div class="pwa-row"><input class="pwa-check" type="checkbox" data-pwa-id="' + esc(item.id) + '"' + (selected[item.id] ? " checked" : "") + ' onchange="pwaToggleSelection(this)"><div class="pwa-row-main"><div class="pwa-row-title"><b>' + esc(item.memberName) + '</b><span class="pwa-id">ID: ' + esc(item.memberId) + '</span><span class="pwa-status">● Pending</span></div><div class="pwa-row-meta">মাস: ' + esc((item.months || []).join(" + ")) + " · " + esc(item.amount || "") + " · " + esc(item.date || "") + " · " + (item.phone ? esc(item.phone) : "মোবাইল নেই") + '</div></div><div class="pwa-row-actions"><button class="pwa-btn pwa-btn-wa" type="button" onclick="pwaOpenPreview(\'' + esc(item.id) + '\')" ' + (item.hasPhone ? "" : "disabled") + '>💬 WhatsApp</button></div></div>'; }).join(""); stats(lastStats); };
+  window.pwaRenderList = function () { var query = tx(el("pwaSearch").value).toLowerCase(); var list = queue.filter(function (item) { return !query || [item.memberName, item.memberId, item.phone, (item.months || []).join(" ")].join(" ").toLowerCase().indexOf(query) >= 0; }); if (!list.length) { el("pwaList").innerHTML = '<div class="pwa-empty">কোনো Pending WhatsApp notification নেই।</div>'; stats(lastStats); return; } el("pwaList").innerHTML = list.map(function (item) { return '<div class="pwa-row"><input class="pwa-check" type="checkbox" data-pwa-id="' + esc(item.id) + '"' + (selected[item.id] ? " checked" : "") + ' onchange="pwaToggleSelection(this)"><div class="pwa-row-main"><div class="pwa-row-title"><b>' + esc(item.memberName) + '</b><span class="pwa-id">ID: ' + esc(item.memberId) + '</span><span class="pwa-status">● Pending</span></div><div class="pwa-row-meta">মাস: ' + esc((item.months || []).join(" + ")) + " · " + esc(item.amount || "") + " · " + esc(item.date || "") + " · " + (item.phone ? esc(bmFixPhone(item.phone)) : "মোবাইল নেই") + '</div></div><div class="pwa-row-actions"><button class="pwa-btn pwa-btn-wa" type="button" onclick="pwaOpenPreview(\'' + esc(item.id) + '\')" ' + (item.hasPhone ? "" : "disabled") + '>💬 WhatsApp</button></div></div>'; }).join(""); stats(lastStats); };
   window.pwaToggleSelection = function (checkbox) { var id = checkbox.getAttribute("data-pwa-id"); if (checkbox.checked) selected[id] = true; else delete selected[id]; stats(lastStats); };
   window.pwaSelectAll = function () { queue.forEach(function (item) { selected[item.id] = true; }); pwaRenderList(); };
   window.pwaClearSelection = function () { selected = {}; pwaRenderList(); };
@@ -12848,7 +12871,7 @@ function _tProfitApproval() {
       var q = String($("ppSearch").value || "").toLowerCase(), src = isV ? r.voters : r.list;
       var a = src.filter(function (m) { return (m.name + " " + m.id + " " + m.phone).toLowerCase().indexOf(q) !== -1; });
       $("ppList").innerHTML = a.map(function (m) {
-        if (!isV) return '<div class="pl" style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap"><div>' + who(m) + (m.phone ? '<div class="pmeta">📞 ' + esc(m.phone) + '</div>' : "") + '</div><div class="mc-row"><button class="mc-btn blue" data-wi="' + esc(m.id) + '">📤 WhatsApp</button><button class="mc-btn" data-pm="' + esc(m.id) + '">🗳 ভোট দিন</button></div></div>';
+        if (!isV) return '<div class="pl" style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap"><div>' + who(m) + (m.phone ? '<div class="pmeta">📞 ' + esc(bmFixPhone(m.phone)) + '</div>' : "") + '</div><div class="mc-row"><button class="mc-btn blue" data-wi="' + esc(m.id) + '">📤 WhatsApp</button><button class="mc-btn" data-pm="' + esc(m.id) + '">🗳 ভোট দিন</button></div></div>';
         return '<div class="pl" style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap"><label style="display:flex;gap:8px;align-items:flex-start;margin:0"><input type="checkbox" data-ck="' + esc(m.id) + '"' + (checked[m.id] ? " checked" : "") + '><span>' + who(m) + (m.proxy ? " 📞" : "") +
           '<div class="pmeta">নির্বাচন: ' + m.choices.map(function (i) { return "অপশন " + BN_L[i]; }).join("، ") + '</div></span></label><button class="mc-btn blue" data-ws="' + esc(m.id) + '">📤 WhatsApp</button></div>';
       }).join("") || '<div class="mc-empty">কেউ নেই।</div>';
@@ -13933,7 +13956,7 @@ function _tProfitApproval() {
       }
     }
 
-    /* ══ লাইট মোড (DUPMP-এর মতো পরিচ্ছন্ন ও উজ্জ্বল থিম) ══ */
+    /* ══ লাইট মোড (DUPMP-এর মতো পরিচ্ছন্ন, উজ্জ্বল ও স্বয়ংক্রিয় থিম) ══ */
     html[data-theme="light"],
     html[data-theme="light"] body {
       color-scheme: light;
@@ -14194,18 +14217,22 @@ function _tProfitApproval() {
       border: 1px solid #cbd5e1 !important;
       box-shadow: 0 25px 60px rgba(15, 23, 42, 0.18) !important;
     }
-    html[data-theme="light"] .modal-header {
+    html[data-theme="light"] .modal-header:not([style*="background"]) {
       background: #f1f5f9 !important;
       color: #0f172a !important;
       border-bottom: 1px solid #cbd5e1 !important;
     }
-    html[data-theme="light"] .modal-header[style*="background:#1e3c72"],
+    html[data-theme="light"] .modal-header[style*="background"],
+    html[data-theme="light"] .modal-header[style*="background"] h2,
+    html[data-theme="light"] .modal-header[style*="background"] h3,
+    html[data-theme="light"] .modal-header[style*="background"] span,
+    html[data-theme="light"] .modal-header[style*="background"] i,
     html[data-theme="light"] .modal-content > div[style*="background: #ec4899"],
-    html[data-theme="light"] .modal-content > div[style*="linear-gradient"] {
-      color: #ffffff !important;
-    }
+    html[data-theme="light"] .modal-content > div[style*="linear-gradient"],
     html[data-theme="light"] .modal-content > div[style*="linear-gradient"] h3,
-    html[data-theme="light"] .modal-header[style*="background:#1e3c72"] h3 {
+    html[data-theme="light"] .modal-content > div[style*="linear-gradient"] span,
+    html[data-theme="light"] .modal-content > div[style*="background: #ec4899"] h3,
+    html[data-theme="light"] .modal-content > div[style*="background: #ec4899"] span {
       color: #ffffff !important;
     }
     html[data-theme="light"] table th {
@@ -14221,8 +14248,14 @@ function _tProfitApproval() {
       background: rgba(59, 130, 246, 0.06) !important;
       color: #1d4ed8 !important;
     }
-    html[data-theme="light"] #paymentModal table {
+    html[data-theme="light"] #paymentModal table,
+    html[data-theme="light"] #bmFineModal table {
       color: #0f172a !important;
+    }
+    html[data-theme="light"] #bmFineSum {
+      color: #334155 !important;
+      background: #fffbeb !important;
+      border-bottom: 1px solid #fde68a !important;
     }
     html[data-theme="light"] #adminLoginModal .modal-content {
       background: #ffffff !important;
@@ -14262,44 +14295,71 @@ function _tProfitApproval() {
       color: #475569 !important;
     }
 
-    html[data-theme="light"] :is(.modal-content, #admin-content-area) :is(div, form, section, table, tr)[style*="background:#1e293b"],
-    html[data-theme="light"] :is(.modal-content, #admin-content-area) :is(div, form, section, table, tr)[style*="background: #1e293b"],
-    html[data-theme="light"] :is(.modal-content, #admin-content-area) :is(div, form, section, table, tr)[style*="background:#0f172a"],
-    html[data-theme="light"] :is(.modal-content, #admin-content-area) :is(div, form, section, table, tr)[style*="background: #0f172a"],
-    html[data-theme="light"] :is(.modal-content, #admin-content-area) :is(div, form, section, table, tr)[style*="background:#334155"],
-    html[data-theme="light"] :is(.modal-content, #admin-content-area) :is(div, form, section, table, tr)[style*="background: #334155"],
-    html[data-theme="light"] :is(.modal-content, #admin-content-area) :is(div, form, section, table, tr)[style*="background:rgba(30,41,59"],
-    html[data-theme="light"] :is(.modal-content, #admin-content-area) :is(div, form, section, table, tr)[style*="background: rgba(30, 41, 59"],
-    html[data-theme="light"] :is(.modal-content, #admin-content-area) :is(div, form, section, table, tr)[style*="background:rgba(15,23,42"],
-    html[data-theme="light"] :is(.modal-content, #admin-content-area) :is(div, form, section, table, tr)[style*="background: rgba(15, 23, 42"],
-    html[data-theme="light"] :is(.modal-content, #admin-content-area) :is(div, form, section, table, tr)[style*="background:#0a1628"],
-    html[data-theme="light"] :is(.modal-content, #admin-content-area) :is(div, form, section, table, tr)[style*="background: #0a1628"] {
-      background: #ffffff !important;
-      border-color: #cbd5e1 !important;
+    /* স্বাগতম কার্ড (#bmWelcome) */
+    html[data-theme="light"] #bmWelcome {
+      background: rgba(15, 23, 42, 0.5) !important;
+    }
+    html[data-theme="light"] #bmWelcome .w-card {
+      background: linear-gradient(180deg, #ffffff 0%, #f8fafc 100%) !important;
+      color: #0f172a !important;
+      border: 1px solid #cbd5e1 !important;
+      box-shadow: 0 28px 70px rgba(15, 23, 42, 0.22) !important;
+    }
+    html[data-theme="light"] #bmWelcome .w-top {
+      color: #1d4ed8 !important;
+      font-weight: 700;
+    }
+    html[data-theme="light"] #bmWelcome .w-x {
+      background: #f1f5f9 !important;
+      color: #0f172a !important;
+      border: 1px solid #cbd5e1 !important;
+    }
+    html[data-theme="light"] #bmWelcome .w-x:hover {
+      background: #fee2e2 !important;
+      color: #dc2626 !important;
+    }
+    html[data-theme="light"] #bmWelcome .w-photo > *,
+    html[data-theme="light"] #bmWelcome .w-cph > * {
+      background: #eff6ff !important;
+      color: #1e3a8a !important;
+      border-color: #ffffff !important;
+    }
+    html[data-theme="light"] #bmWelcome .w-hello {
+      color: #b45309 !important;
+    }
+    html[data-theme="light"] #bmWelcome .w-title {
       color: #0f172a !important;
     }
-
-    html[data-theme="light"] :is(.modal-content, #admin-content-area) :is(h1, h2, h3, h4, h5, p, span, div, label, td, th, b, strong, small)[style*="color:#fff"],
-    html[data-theme="light"] :is(.modal-content, #admin-content-area) :is(h1, h2, h3, h4, p, span, div, label, td, th, b, strong, small)[style*="color: #fff"],
-    html[data-theme="light"] :is(.modal-content, #admin-content-area) :is(h1, h2, h3, h4, p, span, div, label, td, th, b, strong, small)[style*="color:white"],
-    html[data-theme="light"] :is(.modal-content, #admin-content-area) :is(h1, h2, h3, h4, p, span, div, label, td, th, b, strong, small)[style*="color: white"],
-    html[data-theme="light"] :is(.modal-content, #admin-content-area) :is(h1, h2, h3, h4, p, span, div, label, td, th, b, strong, small)[style*="color:#f8fafc"],
-    html[data-theme="light"] :is(.modal-content, #admin-content-area) :is(h1, h2, h3, h4, p, span, div, label, td, th, b, strong, small)[style*="color:#e2e8f0"],
-    html[data-theme="light"] :is(.modal-content, #admin-content-area) :is(h1, h2, h3, h4, p, span, div, label, td, th, b, strong, small)[style*="color:#cbd5e1"],
-    html[data-theme="light"] :is(.modal-content, #admin-content-area) :is(h1, h2, h3, h4, p, span, div, label, td, th, b, strong, small)[style*="color:#f1f5f9"] {
+    html[data-theme="light"] #bmWelcome .w-name {
+      color: #047857 !important;
+    }
+    html[data-theme="light"] #bmWelcome .w-chip {
+      background: #ecfdf5 !important;
+      color: #047857 !important;
+      border-color: #a7f3d0 !important;
+    }
+    html[data-theme="light"] #bmWelcome .w-chip.bd {
+      background: #fdf2f8 !important;
+      color: #be185d !important;
+      border-color: #fbcfe8 !important;
+    }
+    html[data-theme="light"] #bmWelcome .w-body {
+      color: #334155 !important;
+    }
+    html[data-theme="light"] #bmWelcome .w-body b {
+      color: #b45309 !important;
+    }
+    html[data-theme="light"] #bmWelcome .w-dua {
+      color: #475569 !important;
+    }
+    html[data-theme="light"] #bmWelcome .w-sign {
+      border-top-color: #cbd5e1 !important;
+    }
+    html[data-theme="light"] #bmWelcome .w-cn {
       color: #0f172a !important;
     }
-    html[data-theme="light"] :is(.modal-content, #admin-content-area) :is(button, a, .btn-action, [style*="linear-gradient"]),
-    html[data-theme="light"] :is(.modal-content, #admin-content-area) :is(button, a, .btn-action, [style*="linear-gradient"]) * {
-      color: inherit;
-    }
-    html[data-theme="light"] .modal-content > div[style*="linear-gradient"] h3,
-    html[data-theme="light"] .modal-content > div[style*="background: #ec4899"] h3,
-    html[data-theme="light"] .modal-content > div[style*="background: #ec4899"] span,
-    html[data-theme="light"] .modal-content > div[style*="linear-gradient"] span,
-    html[data-theme="light"] .modal-header[style*="background:#1e3c72"] h3,
-    html[data-theme="light"] .modal-header[style*="background:#1e3c72"] span {
-      color: #ffffff !important;
+    html[data-theme="light"] #bmWelcome .w-cr {
+      color: #0369a1 !important;
     }
 
     /* অন্যান্য মেনু, বার্তা কেন্দ্র, জন্মদিন, ডাউনলোড, নামাজ ও স্পিডোমিটার (লাইট মোড) */
@@ -14484,13 +14544,74 @@ function _tProfitApproval() {
     html[data-theme="light"] ::-webkit-scrollbar-thumb {
       background: #cbd5e1 !important;
     }
+
+    /* স্বয়ংক্রিয় ইউনিভার্সাল ক্লাসিফায়ার ক্লাস (যেকোনো নতুন/ডায়নামিক মডাল ও অংশের জন্য) */
+    html[data-theme="light"] .bm-lt-bg {
+      background: #ffffff !important;
+      background-color: #ffffff !important;
+      background-image: none !important;
+      color: #0f172a !important;
+    }
+    html[data-theme="light"] .bm-lt-bg-sub {
+      background: #f1f5f9 !important;
+      background-color: #f1f5f9 !important;
+      background-image: none !important;
+      color: #0f172a !important;
+    }
+    html[data-theme="light"] .bm-lt-border {
+      border-color: #cbd5e1 !important;
+    }
+    html[data-theme="light"] .bm-lt-fg { color: #0f172a !important; }
+    html[data-theme="light"] .bm-lt-muted { color: #475569 !important; }
+    html[data-theme="light"] .bm-lt-amber { color: #b45309 !important; }
+    html[data-theme="light"] .bm-lt-green { color: #047857 !important; }
+    html[data-theme="light"] .bm-lt-blue { color: #0369a1 !important; }
+    html[data-theme="light"] .bm-lt-purple { color: #7e22ce !important; }
+    html[data-theme="light"] .bm-lt-pink { color: #be185d !important; }
+    html[data-theme="light"] .bm-lt-red { color: #dc2626 !important; }
   </style>
   <script>
     (function () {
-      function applyAppTheme(theme) {
-        var t = theme === 'light' ? 'light' : 'dark';
-        document.documentElement.setAttribute('data-theme', t);
-        try { localStorage.setItem('BM_SAMITI_THEME', t); } catch (e) {}
+      var KEY = 'BM_SAMITI_THEME';
+      var ALT_KEY = 'bm2013_theme';
+      var LT_CLS = ['bm-lt-bg','bm-lt-bg-sub','bm-lt-border','bm-lt-fg','bm-lt-muted','bm-lt-amber','bm-lt-green','bm-lt-blue','bm-lt-purple','bm-lt-pink','bm-lt-red'];
+      var SKIP_TAGS = { HEAD:1, SCRIPT:1, STYLE:1, LINK:1, META:1, NOSCRIPT:1, SVG:1, PATH:1, CIRCLE:1, RECT:1, LINE:1, POLYGON:1, POLYLINE:1, ELLIPSE:1, IMG:1, VIDEO:1, AUDIO:1, CANVAS:1, IFRAME:1, BR:1, HR:1, SOURCE:1, PICTURE:1, OPTION:1, OPTGROUP:1 };
+      var BG_SKIP_TAGS = { HTML:1, BODY:1, INPUT:1, SELECT:1, TEXTAREA:1, BUTTON:1, A:1 };
+      var obs = null;
+      var rafId = 0;
+      var pending = [];
+
+      function readSaved() {
+        try {
+          var v = localStorage.getItem(KEY) || localStorage.getItem(ALT_KEY);
+          return v === 'light' ? 'light' : 'dark';
+        } catch (e) { return 'dark'; }
+      }
+
+      function saveTheme(t) {
+        try {
+          localStorage.setItem(KEY, t);
+          localStorage.setItem(ALT_KEY, t);
+        } catch (e) {}
+      }
+
+      function mountThemeButton() {
+        var btn = document.getElementById('themeToggleBtn');
+        if (btn) return btn;
+        var nav = document.querySelector('.nav-actions');
+        if (!nav) return null;
+        btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'btn-theme';
+        btn.id = 'themeToggleBtn';
+        btn.title = 'ডার্ক / লাইট থিম পরিবর্তন';
+        btn.onclick = function () { window.toggleAppTheme(); };
+        btn.innerHTML = '<i class="fas fa-sun" id="themeToggleIcon"></i> <span id="themeToggleLabel">লাইট</span>';
+        nav.insertBefore(btn, nav.firstChild);
+        return btn;
+      }
+
+      function updateToggleUI(t) {
         var ic = document.getElementById('themeToggleIcon');
         var lb = document.getElementById('themeToggleLabel');
         if (ic) ic.className = t === 'light' ? 'fas fa-moon' : 'fas fa-sun';
@@ -14498,19 +14619,211 @@ function _tProfitApproval() {
         var mc = document.querySelector('meta[name="theme-color"]');
         if (mc) mc.setAttribute('content', t === 'light' ? '#f1f5f9' : '#0f172a');
       }
+
+      function parseRgb(str) {
+        if (!str || str === 'transparent') return null;
+        var m = str.match(/rgba?\((\d+),\s*(\d+),\s*(\d+)(?:,\s*([\d.]+))?\)/);
+        if (!m) return null;
+        var a = m[4] === undefined ? 1 : parseFloat(m[4]);
+        if (isNaN(a) || a === 0) return null;
+        return { r: +m[1], g: +m[2], b: +m[3], a: a };
+      }
+
+      function lumOf(c) { return (0.299 * c.r + 0.587 * c.g + 0.114 * c.b) / 255; }
+      function spreadOf(c) { return Math.max(c.r, c.g, c.b) - Math.min(c.r, c.g, c.b); }
+
+      function clearLt(el) {
+        if (!el.classList || !el.classList.length) return;
+        for (var i = 0; i < LT_CLS.length; i++) {
+          if (el.classList.contains(LT_CLS[i])) el.classList.remove(LT_CLS[i]);
+        }
+      }
+
+      function isProtectedControl(el) {
+        if (!el || !el.classList) return false;
+        return el.classList.contains('highlight-card') ||
+               el.classList.contains('btn-action') ||
+               el.classList.contains('btn-tv') ||
+               el.classList.contains('btn-login') ||
+               el.classList.contains('btn-theme') ||
+               el.classList.contains('btn-sm') ||
+               el.id === 'moreMenuBtn' ||
+               el.id === 'nt-label' ||
+               el.classList.contains('nt-bullet') ||
+               el.id === 'bmMcFab' ||
+               el.id === 'pmTop';
+      }
+
+      function hasDarkOrColoredBgAncestor(el) {
+        var cur = el;
+        for (var d = 0; d < 12 && cur && cur.nodeType === 1; d++, cur = cur.parentElement) {
+          if (cur.tagName === 'HTML' || cur.tagName === 'BODY' || cur.id === 'pmAurora' || cur.classList.contains('hero-banner')) break;
+          if (isProtectedControl(cur)) return true;
+          if (cur.tagName === 'BUTTON') {
+            var bcs = window.getComputedStyle(cur);
+            var bbg = parseRgb(bcs.backgroundColor);
+            if ((bcs.backgroundImage && bcs.backgroundImage !== 'none') || (bbg && bbg.a >= 0.35 && (lumOf(bbg) < 0.65 || spreadOf(bbg) > 60))) return true;
+          }
+          var cs = window.getComputedStyle(cur);
+          if (cs.backgroundImage && cs.backgroundImage !== 'none' && !cur.classList.contains('bm-lt-bg') && !cur.classList.contains('bm-lt-bg-sub')) {
+            return true;
+          }
+          var bg = parseRgb(cs.backgroundColor);
+          if (bg && bg.a >= 0.45) {
+            var lum = lumOf(bg), sp = spreadOf(bg);
+            if (lum < 0.52 || (sp > 85 && lum < 0.72)) return true;
+            return false;
+          }
+        }
+        return false;
+      }
+
+      function classifyNode(el) {
+        if (!el || el.nodeType !== 1 || SKIP_TAGS[el.tagName]) return;
+        clearLt(el);
+        if (document.documentElement.getAttribute('data-theme') !== 'light') return;
+
+        var tag = el.tagName;
+        var cs = window.getComputedStyle(el);
+
+        /* ১) ডার্ক স্লেট/নিউট্রাল ব্যাকগ্রাউন্ড ও ডার্ক বর্ডার */
+        if (!BG_SKIP_TAGS[tag] && !isProtectedControl(el) && !el.classList.contains('stat-card') && !el.classList.contains('modal-overlay') && !el.classList.contains('top-nav') && el.getAttribute('role') !== 'button') {
+          var isOverlay = cs.position === 'fixed' && el.clientWidth >= window.innerWidth * 0.85 && el.clientHeight >= window.innerHeight * 0.85;
+          if (!isOverlay && (!cs.backgroundImage || cs.backgroundImage === 'none')) {
+            var bg = parseRgb(cs.backgroundColor);
+            if (bg) {
+              var sp = spreadOf(bg), lum = lumOf(bg);
+              if (bg.a >= 0.45 && sp <= 62 && lum < 0.28) {
+                if (tag === 'TR' || tag === 'TH' || tag === 'THEAD' || (el.closest && el.closest('thead')) || lum > 0.165) {
+                  el.classList.add('bm-lt-bg-sub');
+                } else {
+                  el.classList.add('bm-lt-bg');
+                }
+                cs = window.getComputedStyle(el);
+              } else if (bg.r >= 225 && bg.g >= 225 && bg.b >= 225 && bg.a > 0.01 && bg.a <= 0.18) {
+                el.classList.add('bm-lt-bg-sub');
+                cs = window.getComputedStyle(el);
+              }
+            }
+          }
+
+          /* বর্ডার ঠিক করা (রঙিন বাঁ-পাশের দাগ বাদ দিয়ে) */
+          var bw = parseFloat(cs.borderTopWidth) || parseFloat(cs.borderBottomWidth) || 0;
+          if (bw > 0) {
+            var bc = parseRgb(parseFloat(cs.borderTopWidth) > 0 ? cs.borderTopColor : cs.borderBottomColor);
+            var blc = parseRgb(cs.borderLeftColor);
+            var coloredLeft = parseFloat(cs.borderLeftWidth) >= 3 && blc && blc.a > 0.3 && spreadOf(blc) > 45;
+            if (!coloredLeft && bc && bc.a >= 0.3 && spreadOf(bc) <= 40 && lumOf(bc) < 0.34) {
+              el.classList.add('bm-lt-border');
+            }
+          }
+        }
+
+        /* ২) লাইট ব্যাকগ্রাউন্ডের ওপর হালকা/সাদা/ফ্যাকাশে লেখার কনট্রাস্ট */
+        if (tag !== 'INPUT' && tag !== 'SELECT' && tag !== 'TEXTAREA' && tag !== 'BUTTON' && !isProtectedControl(el)) {
+          if (cs.webkitTextFillColor !== 'transparent' && cs.webkitTextFillColor !== 'rgba(0, 0, 0, 0)') {
+            if (!hasDarkOrColoredBgAncestor(el)) {
+              var fg = parseRgb(cs.color);
+              if (fg && fg.a >= 0.3) {
+                var fSp = spreadOf(fg), fLum = lumOf(fg);
+                if (fSp <= 45 && fLum > 0.62) {
+                  el.classList.add('bm-lt-fg');
+                } else if (fSp <= 45 && fLum >= 0.45 && fLum <= 0.62) {
+                  el.classList.add('bm-lt-muted');
+                } else if (fg.r > 200 && fg.g > 155 && fg.b < 185 && fLum > 0.58) {
+                  el.classList.add('bm-lt-amber');
+                } else if (fg.g > 180 && fg.g >= fg.r && fg.b < 230 && fLum > 0.58) {
+                  el.classList.add('bm-lt-green');
+                } else if (fg.b > 205 && fg.r < 210 && fLum > 0.56) {
+                  el.classList.add('bm-lt-blue');
+                } else if (fg.r > 165 && fg.b > 205 && fg.g < 175 && fLum > 0.55) {
+                  el.classList.add('bm-lt-purple');
+                } else if (fg.r > 210 && fg.b > 150 && fg.g > 130 && fLum > 0.60) {
+                  el.classList.add('bm-lt-pink');
+                } else if (fg.r > 215 && fg.g > 100 && fg.b > 100 && fg.g < 175 && fLum > 0.55) {
+                  el.classList.add('bm-lt-red');
+                }
+              }
+            }
+          }
+        }
+      }
+
+      function scanTree(root) {
+        if (!root || root.nodeType !== 1 || document.documentElement.getAttribute('data-theme') !== 'light') return;
+        classifyNode(root);
+        var els = root.querySelectorAll('*');
+        for (var i = 0; i < els.length; i++) classifyNode(els[i]);
+      }
+
+      function flushQueue() {
+        rafId = 0;
+        if (document.documentElement.getAttribute('data-theme') !== 'light') {
+          pending.length = 0;
+          return;
+        }
+        var batch = pending.splice(0, pending.length);
+        for (var i = 0; i < batch.length; i++) scanTree(batch[i]);
+      }
+
+      function enqueue(node) {
+        if (!node || node.nodeType !== 1 || SKIP_TAGS[node.tagName]) return;
+        if (pending.indexOf(node) === -1) pending.push(node);
+        if (!rafId) {
+          var raf = window.requestAnimationFrame || function (fn) { return setTimeout(fn, 16); };
+          rafId = raf(flushQueue);
+        }
+      }
+
+      function startObserver() {
+        if (obs || !document.body || typeof MutationObserver === 'undefined') return;
+        obs = new MutationObserver(function (muts) {
+          if (document.documentElement.getAttribute('data-theme') !== 'light') return;
+          for (var i = 0; i < muts.length; i++) {
+            var m = muts[i];
+            if (m.type === 'attributes') {
+              enqueue(m.target);
+            } else if (m.addedNodes && m.addedNodes.length) {
+              for (var j = 0; j < m.addedNodes.length; j++) {
+                if (m.addedNodes[j].nodeType === 1) enqueue(m.addedNodes[j]);
+              }
+            }
+          }
+        });
+        obs.observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ['style'] });
+      }
+
+      function applyAppTheme(theme) {
+        var t = theme === 'light' ? 'light' : 'dark';
+        document.documentElement.setAttribute('data-theme', t);
+        saveTheme(t);
+        mountThemeButton();
+        updateToggleUI(t);
+        if (document.body) {
+          startObserver();
+          if (t === 'light') scanTree(document.body);
+        }
+      }
+
       window.applyAppTheme = applyAppTheme;
       window.toggleAppTheme = function () {
         var cur = document.documentElement.getAttribute('data-theme') || 'dark';
         applyAppTheme(cur === 'light' ? 'dark' : 'light');
       };
-      var saved = 'dark';
-      try { saved = localStorage.getItem('BM_SAMITI_THEME') || 'dark'; } catch (e) {}
-      applyAppTheme(saved);
-      document.addEventListener('DOMContentLoaded', function () {
-        var cur = 'dark';
-        try { cur = localStorage.getItem('BM_SAMITI_THEME') || document.documentElement.getAttribute('data-theme') || 'dark'; } catch (e) {}
+
+      applyAppTheme(readSaved());
+
+      function onReady() {
+        mountThemeButton();
+        var cur = readSaved();
         applyAppTheme(cur);
-      });
+      }
+
+      if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', onReady);
+      } else {
+        onReady();
+      }
     })();
   </script>
 </body>
