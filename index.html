@@ -973,11 +973,15 @@
   // 👇 এখানে আপনার Google Apps Script Web App (/exec) URL বসান:
   var DEFAULT_GAS_WEB_APP_URL = "https://script.google.com/macros/s/AKfycbxL_m2JwfPI0Lf9aiLe8avudomBHz8xd7iG8pgUJtoYsyyDhB7zxnuy7y5qIN4QoYA2GQ/exec";
 
+  function isValidHttpUrl(v) {
+    return typeof v === "string" && /^https?:\/\/.+/i.test(v.trim());
+  }
+
   function getGasUrl() {
-    var u = window.GAS_WEB_APP_URL || DEFAULT_GAS_WEB_APP_URL;
+    var u = isValidHttpUrl(window.GAS_WEB_APP_URL) ? String(window.GAS_WEB_APP_URL).trim() : DEFAULT_GAS_WEB_APP_URL;
     if ((!u || u.indexOf("YOUR_DEPLOYMENT_ID") !== -1) && typeof localStorage !== "undefined") {
       var saved = localStorage.getItem("bm_gas_webapp_url");
-      if (saved) u = saved;
+      if (isValidHttpUrl(saved)) u = saved.trim();
     }
     return u;
   }
@@ -2088,6 +2092,9 @@ async function adminLogin() {
         } else {
             msg.innerText = res.message;
         }
+    }).withFailureHandler(err => {
+        if (btn) { btn.disabled = false; btn.innerHTML = '🔐 লগইন করুন'; }
+        msg.innerText = "সার্ভারের সাথে সংযোগ ব্যর্থ হয়েছে" + (err && err.message ? ": " + err.message : "। আবার চেষ্টা করুন।");
     }).checkLogin(u, p, _deviceId, _deviceLabel);
 }
 
@@ -2706,13 +2713,23 @@ function showUserManager() {
                 </button>
             </div>`;
 
-        let html = `<div style="background:rgba(30,41,59,0.9); padding:20px; border-radius:15px; color:white;">
-            <h3 style="text-align:center; color:#3b82f6; margin-bottom:15px;">
+        const escHtml = (s) => String(s == null ? "" : s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");
+        const optNameMap = {};
+        allOptions.forEach(o => { optNameMap[o.id] = o.name; });
+
+        let html = `<div class="bm-um-wrap" style="background:rgba(30,41,59,0.9); padding:16px; border-radius:15px; color:white;">
+            <h3 style="text-align:center; color:#3b82f6; margin-bottom:12px;">
                 <i class="fas fa-users-cog"></i> সদস্য অ্যাক্সেস কন্ট্রোল
             </h3>
             ${lockBar}
+            <div class="bm-um-search-wrap">
+                <input type="text" id="bmUmSearch" class="bm-um-search-input"
+                    placeholder="🔍 আইডি বা নাম দিয়ে সদস্য খুঁজুন..."
+                    oninput="filterUserManagerRows(this.value)">
+                <span id="bmUmCount" style="font-size:12px; color:#94a3b8; white-space:nowrap;">মোট: ${users.length} জন</span>
+            </div>
             <div style="overflow-x:auto;">
-            <table style="width:100%; border-collapse:collapse; font-size:12px;">
+            <table class="bm-um-table" style="width:100%; border-collapse:collapse; font-size:12px;">
                 <thead>
                     <tr style="background:#1e293b;">
                         <th style="padding:10px; text-align:left;">ID & নাম</th>
@@ -2724,85 +2741,137 @@ function showUserManager() {
                 <tbody>`;
 
         users.forEach(u => {
-            let checkboxes = `<div style="display:grid; grid-template-columns:1fr 1fr; gap:5px;">`;
+            const activeNames = (u.permissions || []).map(pid => optNameMap[pid] || pid);
+            const sumPreview = activeNames.length === 0
+                ? "কোনো পারমিশন নেই"
+                : activeNames.slice(0, 3).join(", ") + (activeNames.length > 3 ? ` ও আরও ${activeNames.length - 3}টি` : "");
+
+            let checkboxes = `<div class="bm-perm-grid">`;
             allOptions.forEach(opt => {
                 const checked = u.permissions.includes(opt.id) ? "checked" : "";
-                checkboxes += `<label style="display:flex; align-items:center; gap:5px; font-size:11px; cursor:pointer;">
-                    <input type="checkbox" class="perm-${u.id}" value="${opt.id}" ${checked}> ${opt.name}
+                checkboxes += `<label>
+                    <input type="checkbox" class="perm-${u.id}" data-label="${escHtml(opt.name)}" value="${opt.id}" ${checked} onchange="refreshUmPermSummary(this)"> <span>${escHtml(opt.name)}</span>
                 </label>`;
             });
             checkboxes += `</div>`;
 
+            const permBlock = `<button type="button" class="bm-um-perm-toggle" onclick="toggleUmPermPanel(this)" aria-expanded="false">
+                    <span class="bm-um-sum">🛡️ পারমিশন (${activeNames.length}টি): ${escHtml(sumPreview)}</span>
+                    <span class="bm-um-chev">▾</span>
+                </button>
+                <div class="bm-um-perm-panel">${checkboxes}</div>`;
+
             const isSelf = String(u.id) === String(currentAdminId);
+            const safeNameJs = String(u.name || "").replace(/\\/g, "\\\\").replace(/'/g, "\\'");
             const resetBtn = isSelf
                 ? `<button disabled title="নিজের পাসওয়ার্ড 'পাসওয়ার্ড পরিবর্তন' অপশন থেকে করুন"
                         style="background:#334155; color:#64748b; border:none; padding:8px 10px;
-                               border-radius:4px; cursor:not-allowed; font-size:11px; width:100%; margin-top:5px;">
+                               border-radius:6px; cursor:not-allowed; font-size:11px; width:100%;">
                         🔒 নিজে রিসেট
                    </button>`
-                : `<button onclick="quickResetPassword('${u.id}', '${u.name.replace(/'/g, "\'")}')"
+                : `<button onclick="quickResetPassword('${u.id}', '${safeNameJs}')"
                         style="background:linear-gradient(135deg,#f59e0b,#d97706); color:#0f172a;
-                               border:none; padding:8px 10px; border-radius:4px; cursor:pointer;
-                               font-weight:bold; font-size:11px; width:100%; margin-top:5px;">
+                               border:none; padding:8px 10px; border-radius:6px; cursor:pointer;
+                               font-weight:bold; font-size:11px; width:100%;">
                         🔄 পাসওয়ার্ড রিসেট
                    </button>`;
 
             // ─── ডিভাইস তালিকা ───
             const devs = u.devices || [];
             let deviceHtml = devs.length === 0
-                ? '<span style="color:#64748b;font-size:11px;">কোনো ডিভাইস নেই</span>'
-                : devs.map((d, idx) => `<div style="background:#0f172a;border-radius:5px;padding:5px 7px;margin-bottom:4px;font-size:11px;">
-                        <span style="color:#10b981;">📱 ডিভাইস-${idx+1}:</span> <b>${d.label}</b><br>
-                        <span style="color:#94a3b8;">নিবন্ধিত: ${d.registeredAt}</span><br>
-                        <span style="color:#64748b;">সর্বশেষ: ${d.lastUsed}</span><br>
-                        <button onclick="revokeDeviceUI('${u.id}','${u.name.replace(/'/g,String.fromCharCode(39))}','${d.deviceId}')"
-                            style="background:#ef4444;color:white;border:none;padding:2px 7px;border-radius:3px;cursor:pointer;font-size:10px;margin-top:3px;">✖ বাতিল</button>
+                ? '<span style="color:#64748b;font-size:11px;">📱 কোনো বিশ্বস্ত ডিভাইস নেই</span>'
+                : devs.map((d, idx) => `<div class="bm-um-dev-card">
+                        <span style="color:#10b981;">📱 ডিভাইস-${idx+1}:</span> <b>${escHtml(d.label)}</b><br>
+                        <span style="color:#94a3b8;">নিবন্ধিত: ${escHtml(d.registeredAt)}</span><br>
+                        <span style="color:#64748b;">সর্বশেষ: ${escHtml(d.lastUsed)}</span><br>
+                        <button onclick="revokeDeviceUI('${u.id}','${safeNameJs}','${d.deviceId}')"
+                            style="background:#ef4444;color:white;border:none;padding:3px 9px;border-radius:4px;cursor:pointer;font-size:11px;margin-top:4px;">✖ বাতিল</button>
                     </div>`).join('');
             const revokeAllBtn2 = devs.length > 0
-                ? `<button onclick="revokeAllDevicesUI('${u.id}','${u.name.replace(/'/g,"\\'")}')"
-                       style="background:#7f1d1d;color:#fca5a5;border:none;padding:4px 7px;border-radius:3px;cursor:pointer;font-size:10px;width:100%;margin-top:3px;">🗑 সব বাতিল</button>` : '';
+                ? `<button onclick="revokeAllDevicesUI('${u.id}','${safeNameJs}')"
+                       style="background:#7f1d1d;color:#fca5a5;border:none;padding:6px 10px;border-radius:6px;cursor:pointer;font-size:11px;font-weight:600;width:100%;margin-top:4px;">🗑 সব ডিভাইস বাতিল</button>` : '';
 
             // লক ট্যাগ ও আনলক বাটন — শুধু লক থাকা ইউজারের জন্য
             const lockTag = u.locked
-                ? `<br><span style="display:inline-block;margin-top:4px;background:#7f1d1d;color:#fecaca;border-radius:10px;padding:2px 8px;font-size:10px;font-weight:bold;">
-                       🔒 ${u.lockType === "inactive" ? "ইনঅ্যাক্টিভ — লগইন না করায় লক" : "ভুল পাসওয়ার্ডে লক"}</span>
-                   <br><label style="display:inline-flex; align-items:center; gap:4px; margin-top:4px; font-size:11px; color:#fecaca; cursor:pointer;">
-                       <input type="checkbox" class="lockck" value="${u.id}" onchange="updateLockSel()"> আনলকের জন্য মার্ক</label>`
+                ? `<div style="margin-top:4px;"><span style="display:inline-block;background:#7f1d1d;color:#fecaca;border-radius:6px;padding:3px 8px;font-size:10.5px;font-weight:bold;">
+                       🔒 ${u.lockType === "inactive" ? "ইনঅ্যাক্টিভ — লগইন না করায় লক" : "ভুল পাসওয়ার্ডে লক"}</span></div>
+                   <label style="display:inline-flex; align-items:center; gap:5px; margin-top:5px; font-size:11.5px; color:#fecaca; cursor:pointer;">
+                       <input type="checkbox" class="lockck" value="${u.id}" onchange="updateLockSel()" style="width:auto;"> আনলকের জন্য মার্ক</label>`
                 : "";
             const unlockBtn = u.locked
-                ? `<button onclick="unlockUserAccountUI('${u.id}', '${u.name.replace(/'/g, "\'")}')"
+                ? `<button onclick="unlockUserAccountUI('${u.id}', '${safeNameJs}')"
                         style="background:linear-gradient(135deg,#0891b2,#0e7490); color:white;
-                               border:none; padding:8px 10px; border-radius:4px; cursor:pointer;
-                               font-weight:bold; font-size:11px; width:100%; margin-top:5px;">
+                               border:none; padding:8px 10px; border-radius:6px; cursor:pointer;
+                               font-weight:bold; font-size:11px; width:100%;">
                         🔓 লগইন আনলক
                     </button>`
                 : "";
 
-            html += `<tr style="border-bottom:1px solid #334155;${u.locked ? 'background:rgba(239,68,68,.08);' : ''}">
+            html += `<tr data-um-search="${escHtml((u.id + ' ' + u.name).toLowerCase())}" style="border-bottom:1px solid #334155;${u.locked ? 'background:rgba(239,68,68,.08);' : ''}">
                 <td style="padding:10px; white-space:nowrap;">
-                    <span style="color:#fbbf24; font-weight:bold;">${u.id}</span><br>
-                    <b>${u.name}</b>${lockTag}
+                    <span style="color:#fbbf24; font-weight:bold; font-size:13px;">#${u.id}</span>
+                    <b style="margin-left:4px; font-size:13.5px;">${escHtml(u.name)}</b>${lockTag}
                 </td>
-                <td style="padding:10px;">${checkboxes}</td>
+                <td style="padding:10px;">${permBlock}</td>
                 <td style="padding:10px; vertical-align:top; min-width:180px; font-size:11px;">
                     ${deviceHtml}
                     ${revokeAllBtn2}
                 </td>
                 <td style="padding:10px; text-align:center;">
-                    <button onclick="updateMemberAccess('${u.id}', '${u.name.replace(/'/g, "\'")}')"
-                        style="background:linear-gradient(135deg,#10b981,#047857); color:white;
-                               border:none; padding:8px 10px; border-radius:4px; cursor:pointer;
-                               font-weight:bold; font-size:11px; width:100%;">
-                        ✔ পারমিশন আপডেট
-                    </button>
-                    ${resetBtn}
-                    ${unlockBtn}
+                    <div class="bm-um-actions">
+                        <button onclick="updateMemberAccess('${u.id}', '${safeNameJs}')"
+                            style="background:linear-gradient(135deg,#10b981,#047857); color:white;
+                                   border:none; padding:8px 10px; border-radius:6px; cursor:pointer;
+                                   font-weight:bold; font-size:11.5px; width:100%;">
+                            ✔ পারমিশন আপডেট
+                        </button>
+                        ${resetBtn}
+                        ${unlockBtn}
+                    </div>
                 </td>
             </tr>`;
         });
 
         contentArea.innerHTML = html + `</tbody></table></div></div>`;
     }).getUserManagementListWithOptions();
+}
+
+function toggleUmPermPanel(btn) {
+    if (!btn) return;
+    const panel = btn.nextElementSibling;
+    if (!panel) return;
+    const isOpen = panel.classList.toggle("open");
+    btn.setAttribute("aria-expanded", isOpen ? "true" : "false");
+    const chev = btn.querySelector(".bm-um-chev");
+    if (chev) chev.textContent = isOpen ? "▴" : "▾";
+}
+
+function refreshUmPermSummary(cb) {
+    if (!cb) return;
+    const cell = cb.closest("td");
+    if (!cell) return;
+    const sum = cell.querySelector(".bm-um-sum");
+    if (!sum) return;
+    const checked = Array.from(cell.querySelectorAll('input[type="checkbox"]:checked'))
+        .map(el => el.getAttribute("data-label") || el.value);
+    const preview = checked.length === 0
+        ? "কোনো পারমিশন নেই"
+        : checked.slice(0, 3).join(", ") + (checked.length > 3 ? ` ও আরও ${checked.length - 3}টি` : "");
+    sum.textContent = `🛡️ পারমিশন (${checked.length}টি): ${preview}`;
+}
+
+function filterUserManagerRows(q) {
+    const query = String(q || "").trim().toLowerCase();
+    const rows = document.querySelectorAll(".bm-um-table tbody tr");
+    let shown = 0;
+    rows.forEach(tr => {
+        const hay = tr.getAttribute("data-um-search") || "";
+        const match = !query || hay.indexOf(query) !== -1;
+        tr.classList.toggle("bm-um-hidden", !match);
+        if (match) shown++;
+    });
+    const cnt = document.getElementById("bmUmCount");
+    if (cnt) cnt.textContent = query ? `পাওয়া গেছে: ${shown} জন` : `মোট: ${rows.length} জন`;
 }
 
 
@@ -13757,11 +13826,113 @@ function _tProfitApproval() {
   #bmMcFab { z-index: 900 !important; }
   #pmTop { z-index: 900 !important; }
 
-  .bm-tbl-wrap {
+  .bm-tbl-wrap,
+  #admin-content-area [style*="overflow-x:auto"],
+  #admin-content-area [style*="overflow-x: auto"],
+  .modal-content [style*="overflow-x:auto"],
+  .modal-content [style*="overflow-x: auto"] {
     width: 100%;
     max-width: 100%;
-    overflow-x: auto;
+    overflow-x: auto !important;
     -webkit-overflow-scrolling: touch;
+  }
+
+  /* স্ক্রল র‍্যাপারের ভেতরের মাল্টি-কলাম টেবিলগুলো সংকুচিত না হয়ে মসৃণভাবে পাশে স্ক্রল হবে */
+  .bm-tbl-wrap > table,
+  #admin-content-area [style*="overflow-x:auto"] > table:not(.bm-um-table),
+  #admin-content-area [style*="overflow-x: auto"] > table:not(.bm-um-table),
+  .modal-content [style*="overflow-x:auto"] > table,
+  .modal-content [style*="overflow-x: auto"] > table {
+    width: max-content !important;
+    min-width: 100% !important;
+    max-width: none !important;
+  }
+
+  /* সদস্য অ্যাক্সেস কন্ট্রোল (User Manager) — সার্চ ও ২-কলাম পারমিশন গ্রিড */
+  .bm-um-search-wrap {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 12px;
+    flex-wrap: wrap;
+  }
+  .bm-um-search-input {
+    flex: 1;
+    min-width: 180px;
+    padding: 9px 12px !important;
+    border-radius: 8px !important;
+    border: 1px solid #475569 !important;
+    background: #0f172a !important;
+    color: #f8fafc !important;
+    font-size: 13px !important;
+  }
+  .bm-perm-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 6px 10px;
+  }
+  .bm-perm-grid label {
+    display: flex;
+    align-items: flex-start;
+    gap: 6px;
+    font-size: 11.5px;
+    line-height: 1.3;
+    cursor: pointer;
+    word-break: normal;
+  }
+  .bm-perm-grid input[type="checkbox"] {
+    width: auto !important;
+    margin-top: 2px;
+    flex: 0 0 auto;
+  }
+  .bm-um-perm-toggle {
+    display: none;
+  }
+  .bm-um-perm-panel {
+    display: block;
+  }
+  .bm-um-actions {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+  .bm-um-dev-card {
+    background: #0f172a;
+    border: 1px solid #334155;
+    border-radius: 6px;
+    padding: 7px 9px;
+    margin-bottom: 6px;
+    font-size: 11.5px;
+    line-height: 1.45;
+    overflow-wrap: anywhere;
+  }
+  .bm-um-hidden {
+    display: none !important;
+  }
+
+  html[data-theme="light"] .bm-um-search-input {
+    background: #ffffff !important;
+    color: #0f172a !important;
+    border-color: #cbd5e1 !important;
+  }
+  html[data-theme="light"] .bm-um-dev-card {
+    background: #f8fafc !important;
+    border-color: #cbd5e1 !important;
+    color: #0f172a !important;
+  }
+  html[data-theme="light"] .bm-um-perm-toggle {
+    background: #f1f5f9 !important;
+    border-color: #cbd5e1 !important;
+    color: #0f172a !important;
+  }
+  html[data-theme="light"] .bm-um-perm-panel {
+    background: #f8fafc !important;
+    border-color: #cbd5e1 !important;
+  }
+  html[data-theme="light"] .bm-um-table .bm-perm-grid label {
+    background: #ffffff !important;
+    color: #0f172a !important;
+    border: 1px solid #e2e8f0;
   }
 
   @media (max-width: 768px) {
@@ -13799,13 +13970,21 @@ function _tProfitApproval() {
 
     table {
       width: 100%;
-      max-width: 100%;
     }
-    table th,
+    table th {
+      white-space: nowrap;
+      word-break: normal !important;
+      padding: 9px 8px !important;
+      font-size: 12px !important;
+    }
     table td {
-      padding: 9px 7px !important;
+      padding: 9px 8px !important;
       font-size: 12.5px !important;
-      word-break: break-word;
+      word-break: normal !important;
+      overflow-wrap: break-word;
+    }
+    table td button {
+      white-space: nowrap;
     }
     #membersModal table th:first-child,
     #membersModal table td:first-child {
@@ -13825,6 +14004,12 @@ function _tProfitApproval() {
       max-width: 100% !important;
       width: 100% !important;
       box-sizing: border-box !important;
+      padding: 14px 10px !important;
+    }
+    #admin-content-area > div > div[style*="justify-content:space-between"],
+    #admin-content-area > div > div[style*="justify-content: space-between"] {
+      flex-wrap: wrap !important;
+      gap: 8px !important;
     }
     #adminPanel {
       padding: 16px 12px !important;
@@ -13842,6 +14027,113 @@ function _tProfitApproval() {
     .full-width-report {
       flex-direction: row !important;
       min-height: 56px !important;
+    }
+
+    /* User Manager মোবাইলে পরিচ্ছন্ন কার্ড লেআউট */
+    .bm-um-table,
+    .bm-um-table tbody {
+      display: block !important;
+      width: 100% !important;
+      min-width: 0 !important;
+      max-width: 100% !important;
+    }
+    .bm-um-table thead {
+      display: none !important;
+    }
+    .bm-um-table tr {
+      display: block !important;
+      width: 100% !important;
+      box-sizing: border-box !important;
+      background: rgba(15, 23, 42, 0.78) !important;
+      border: 1px solid #334155 !important;
+      border-radius: 10px !important;
+      padding: 12px !important;
+      margin-bottom: 12px !important;
+    }
+    .bm-um-table tr.bm-um-hidden,
+    .bm-um-hidden {
+      display: none !important;
+    }
+    .bm-um-table td {
+      display: block !important;
+      width: 100% !important;
+      min-width: 0 !important;
+      max-width: 100% !important;
+      padding: 7px 0 !important;
+      border-bottom: 1px solid rgba(71, 85, 105, 0.45) !important;
+      white-space: normal !important;
+      text-align: left !important;
+      box-sizing: border-box !important;
+    }
+    .bm-um-table td:last-child {
+      border-bottom: none !important;
+      padding-bottom: 0 !important;
+    }
+    .bm-um-perm-toggle {
+      display: flex !important;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      width: 100%;
+      padding: 9px 10px;
+      border-radius: 8px;
+      border: 1px solid #475569;
+      background: #1e293b;
+      color: #e2e8f0;
+      font-family: 'Hind Siliguri', sans-serif;
+      font-size: 12px;
+      font-weight: 600;
+      text-align: left;
+      cursor: pointer;
+    }
+    .bm-um-perm-toggle .bm-um-sum {
+      flex: 1;
+      min-width: 0;
+      line-height: 1.35;
+      overflow-wrap: break-word;
+    }
+    .bm-um-perm-panel {
+      display: none;
+      margin-top: 8px;
+      padding: 8px;
+      border-radius: 8px;
+      background: rgba(30, 41, 59, 0.7);
+      border: 1px solid #334155;
+    }
+    .bm-um-perm-panel.open {
+      display: block !important;
+    }
+    .bm-um-table .bm-perm-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+      gap: 7px 6px !important;
+    }
+    .bm-um-table .bm-perm-grid label {
+      font-size: 11.5px !important;
+      padding: 5px 6px;
+      border-radius: 6px;
+      background: rgba(15, 23, 42, 0.45);
+    }
+    .bm-um-actions {
+      display: grid !important;
+      grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+      gap: 7px !important;
+    }
+    .bm-um-actions > button {
+      margin-top: 0 !important;
+      white-space: normal !important;
+      line-height: 1.25 !important;
+      min-height: 36px;
+    }
+    .bm-um-actions > button:first-child {
+      grid-column: 1 / -1;
+    }
+    html[data-theme="light"] .bm-um-table tr {
+      background: #ffffff !important;
+      border-color: #cbd5e1 !important;
+      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.06) !important;
+    }
+    html[data-theme="light"] .bm-um-table td {
+      border-bottom-color: #e2e8f0 !important;
     }
 
     #admin-content-area [style*="grid-template-columns:1fr 1fr 1fr auto"],
@@ -13867,10 +14159,11 @@ function _tProfitApproval() {
       var tbls = root.querySelectorAll("table");
       for (var i = 0; i < tbls.length; i++) {
         var t = tbls[i];
+        if (t.classList.contains("bm-um-table")) continue;
         var p = t.parentElement;
         if (!p || p.classList.contains("bm-tbl-wrap") || p.classList.contains("scroll-area")) continue;
-        var st = window.getComputedStyle(p);
-        if (st.overflowX === "auto" || st.overflowX === "scroll") continue;
+        var ovx = (p.style && p.style.overflowX) || "";
+        if (ovx === "auto" || ovx === "scroll") continue;
         var w = document.createElement("div");
         w.className = "bm-tbl-wrap";
         p.insertBefore(w, t);
