@@ -3146,6 +3146,13 @@ function processCollection() {
 
     if (!data.name || !data.amount || !data.date) return toast("সব তথ্য নিশ্চিত করুন!");
 
+    const minKistiAmt = window.bmMinKistiAmt ? window.bmMinKistiAmt(data.month, data.date) : null;
+    if (minKistiAmt !== null && !(Number(data.amount) >= minKistiAmt)) {
+        const amtEl = document.getElementById("collAmount");
+        if (amtEl) { amtEl.value = String(minKistiAmt); amtEl.focus(); }
+        return toast("⛔ " + data.month + " মাসের নির্ধারিত মাসিক কিস্তি কমপক্ষে ৳" + minKistiAmt + " — এর কম এন্ট্রি দেওয়া যাবে না।");
+    }
+
     // দেরির জরিমানা: ১৫ তারিখ রাত ১২টার পর ১০০ টাকা জরিমানা ছাড়া চলবে না
     let lateBlocked = false;
     (function () {
@@ -4563,7 +4570,7 @@ function showRejoinForm(fd) {
     const monthRows = fd.months.map((m, i) =>
         '<tr><td style="padding:6px;"><input type="checkbox" class="rjM" data-i="' + i + '" checked onchange="rejoinRecalc()"></td>'
         + '<td style="padding:6px;">' + m.month + ' ' + m.year + '</td>'
-        + '<td style="padding:6px;text-align:right;"><input type="number" class="rjMA" data-i="' + i + '" value="' + fd.monthly + '" min="0" style="width:90px;padding:4px;border-radius:4px;border:1px solid #cbd5e1;text-align:right;" oninput="rejoinRecalc()"></td></tr>').join('');
+        + '<td style="padding:6px;text-align:right;"><input type="number" class="rjMA" data-i="' + i + '" value="' + (m.amount || fd.monthly) + '" min="0" style="width:90px;padding:4px;border-radius:4px;border:1px solid #cbd5e1;text-align:right;" oninput="rejoinRecalc()"></td></tr>').join('');
     const spRows = fd.specials.map((sp, i) =>
         '<tr><td style="padding:6px;"><input type="checkbox" class="rjS" data-i="' + i + '" checked onchange="rejoinRecalc()"></td>'
         + '<td style="padding:6px;">⭐ ' + sp.name + ' <span style="font-size:11px;color:#64748b;">(' + sp.status + ')</span></td>'
@@ -12676,10 +12683,12 @@ function _tProfitApproval() {
     var y = +m[1], dm = +m[2] - 1, ky = (i - dm > 6) ? y - 1 : y;
     return ky * 12 + i;
   }
+  var DEFAULT_KISTI_RATES = [{ from: "2013-01", amount: 1000 }, { from: "2027-01", amount: 2000 }];
   function kAmtFor(fd, month, ds) {
     var idx = kIdx(month, ds), amt = 1000;
-    if (idx < 0 || !fd || !fd.rates) return amt;
-    fd.rates.slice().sort(function (a, b) { return a.from < b.from ? -1 : 1; }).forEach(function (r) {
+    var list = (fd && fd.rates && fd.rates.length) ? fd.rates : DEFAULT_KISTI_RATES;
+    if (idx < 0) return amt;
+    list.slice().sort(function (a, b) { return a.from < b.from ? -1 : 1; }).forEach(function (r) {
       var p = String(r.from).match(/^(\d{4})-(\d{2})$/);
       if (p && idx >= (+p[1]) * 12 + (+p[2] - 1)) amt = r.amount;
     });
@@ -12687,7 +12696,7 @@ function _tProfitApproval() {
   }
   function wireKisti(fd, isMember) {
     var feeAmt = (fd && fd.lateFee) || 100, lastDay = (fd && fd.lastDay) || 15, seq = 0;
-    function syncSp() { var o = $("kfSp").options[$("kfSp").selectedIndex]; if (o && Number(o.getAttribute("data-t")) > 0) $("kfAmt").value = o.getAttribute("data-t"); }
+    function syncSp() { if ($("kfAmt")) $("kfAmt").min = "1"; var o = $("kfSp").options[$("kfSp").selectedIndex]; if (o && Number(o.getAttribute("data-t")) > 0) $("kfAmt").value = o.getAttribute("data-t"); }
     function isLate() {
       var mn = ["january","february","march","april","may","june","july","august","september","october","november","december"];
       var idx = mn.indexOf(String($("kfMonth").value || "").toLowerCase());
@@ -12708,8 +12717,10 @@ function _tProfitApproval() {
       }
     }
     function amtSync() {                                // সদস্যের ফরমে মাস অনুযায়ী হার (যেমন জানুয়ারি/২৭ থেকে ২০০০)
-      if (!isMember || $("kfType").value === "special") return;
-      $("kfAmt").value = kAmtFor(fd, $("kfMonth").value, $("kfDate").value);
+      if ($("kfType").value === "special") { if ($("kfAmt")) $("kfAmt").min = "1"; return; }
+      var reqAmt = kAmtFor(fd, $("kfMonth").value, $("kfDate").value);
+      if ($("kfAmt")) $("kfAmt").min = String(reqAmt);
+      if (isMember) $("kfAmt").value = reqAmt;
     }
     function prevCheck() {                              // আগের মাস বকেয়া থাকলে ফর্ম খুলেই জানানো
       if (!isMember || !$("kfWarn")) return;
@@ -12727,7 +12738,7 @@ function _tProfitApproval() {
     if ($("kfSp")) $("kfSp").onchange = syncSp;
     $("kfMonth").onchange = onMD;
     $("kfDate").onchange = onMD;
-    if (isMember) onMD(); else lateSync();
+    if (isMember) onMD(); else { amtSync(); lateSync(); }
   }
   function kistiVals() {
     var sp = $("kfType").value === "special";
@@ -12751,6 +12762,10 @@ function _tProfitApproval() {
         var v = kistiVals();
         if (!st.img) { say("টাকা পাঠানোর স্ক্রিনশট দিন।"); return; }
         if (!(v.amount > 0)) { say("টাকার পরিমাণ দিন।"); return; }
+        if (!v.special) {
+          var reqAmt = kAmtFor(fd, v.month, v.date);
+          if (!(v.amount >= reqAmt)) { $("kfAmt").value = reqAmt; say("⛔ " + v.month + " মাসের নির্ধারিত মাসিক কিস্তি কমপক্ষে ৳" + bn(reqAmt) + " — এর কম আবেদন করা যাবে না।"); return; }
+        }
         v.note = $("kfNote").value; v.imageB64 = st.img.split(",")[1]; v.imageMime = "image/jpeg";
         var b = $("kfOk"); b.disabled = true; b.textContent = "পাঠানো হচ্ছে…";
         run("msgSubmitKisti", [v], function (r) {
@@ -12806,7 +12821,7 @@ function _tProfitApproval() {
         '<div><div class="mc-form"><div class="mc-who">' + esc(r.sender) + ' <span class="mc-meta">(সদস্য নং ' + esc(r.senderId) + ')</span></div>' + kistiFields(fd, { month: rq.month, special: rq.special, amount: rq.amount, fee: rq.fee, date: rq.date }) +
         '<div class="mc-meta" style="margin-top:8px">রশিদ নম্বর স্বয়ংক্রিয়ভাবে হবে।</div><div class="mc-row"><button class="mc-btn" id="apOk" style="flex:2;padding:12px">✅ অনুমোদন ও এন্ট্রি</button><button class="mc-btn red" id="apNo" style="flex:1;padding:12px">❌ বাতিল</button></div><div id="apRej"></div></div></div></div>';
       wireKisti(fd, false); loadImages([r]);
-      $("apOk").onclick = function () { doApprove(r, false); };
+      $("apOk").onclick = function () { doApprove(r, false, fd); };
       $("apNo").onclick = function () {
         $("apRej").innerHTML = '<label style="color:#fecaca">বাতিলের কারণ (সদস্য দেখবেন)</label><input type="text" id="apWhy" maxlength="300" placeholder="যেমন: স্ক্রিনশটে টাকার অঙ্ক অস্পষ্ট"><div class="mc-row"><button class="mc-btn red" id="apNo2">বাতিল নিশ্চিত করুন</button></div>';
         $("apNo2").onclick = function () {
@@ -12817,8 +12832,12 @@ function _tProfitApproval() {
       };
     });
   }
-  function doApprove(r, force) {
+  function doApprove(r, force, fd) {
     var v = kistiVals(); if (!(v.amount > 0)) { say("টাকার পরিমাণ দিন।"); return; }
+    if (!v.special) {
+      var reqAmt = kAmtFor(fd, v.month, v.date);
+      if (!(v.amount >= reqAmt)) { $("kfAmt").value = reqAmt; say("⛔ " + v.month + " মাসের নির্ধারিত মাসিক কিস্তি কমপক্ষে ৳" + bn(reqAmt) + " — এর কম এন্ট্রি দেওয়া যাবে না।"); return; }
+    }
     v.force = !!force;
     var b = $("apOk"); b.disabled = true; b.textContent = "এন্ট্রি হচ্ছে…";
     run("msgApproveKisti", [r.id, v], function (x) {
@@ -13603,7 +13622,7 @@ function _tProfitApproval() {
   }
 
   /* ── কিস্তির পরিমাণ: হার সার্ভার থেকে (Code.gs-এর KISTI_RATES), মাস অনুযায়ী ── */
-  var rates = null, EN = ['january','february','march','april','may','june','july','august','september','october','november','december'];
+  var rates = [{ from: '2013-01', amount: 1000 }, { from: '2027-01', amount: 2000 }], EN = ['january','february','march','april','may','june','july','august','september','october','november','december'];
   function kIdx(month, ds) {
     var i = EN.indexOf(String(month || '').trim().toLowerCase()), m = String(ds || '').match(/^(\d{4})-(\d{2})-(\d{2})/);
     if (i < 0 || !m) return -1;
@@ -13623,11 +13642,17 @@ function _tProfitApproval() {
     var a = document.getElementById('collAmount'), m = document.getElementById('collMonth');
     if (!a || !m) return;
     var v = amountFor(m.value, dateVal());
+    a.min = v != null ? String(v) : '1';
     if (v != null) a.value = String(v);               // বিশেষ কিস্তি বাছলে (v == null) হাত দিই না
   }
+  window.bmMinKistiAmt = function (month, ds) {
+    return amountFor(month, ds || dateVal());
+  };
   // script.html ফর্ম খোলা/জমার পর ডিফল্ট টাকা বসাতে এটি ডাকে
   window.bmDefaultAmt = function (month) {
     var v = amountFor(month, dateVal());
+    var a = document.getElementById('collAmount');
+    if (a) a.min = v != null ? String(v) : '1';
     return String(v == null ? 1000 : v);
   };
   function loadRates() {
