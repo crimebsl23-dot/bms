@@ -30,7 +30,7 @@
   </script>
   <style>
     * { margin: 0; padding: 0; box-sizing: border-box; }
-    body { font-family: 'Hind Siliguri', sans-serif; background: #0f172a; color: #f8fafc; line-height: 1.6; }
+    body { font-family: 'Noto Serif Bengali', sans-serif; background: #0f172a; color: #f8fafc; line-height: 1.6; }
     .btn-login { background: linear-gradient(135deg, #fbbf24, #d97706); color: #000; border: none; padding: 10px 20px; border-radius: 8px; font-weight: 700; cursor: pointer; transition: 0.3s; box-shadow: 0 4px 15px rgba(217, 119, 6, 0.3); }
     .btn-login:hover { transform: scale(1.05); box-shadow: 0 6px 20px rgba(217, 119, 6, 0.5); }
     .modal-overlay { display: none; position: fixed; inset: 0; background: rgba(0, 0, 0, 0.85); backdrop-filter: blur(12px); z-index: 2000; justify-content: center; align-items: center; animation: fadeIn 0.3s ease-out; }
@@ -102,7 +102,7 @@
     color: white;
     cursor: pointer;
     transition: transform 0.2s, box-shadow 0.2s;
-    font-family: 'Hind Siliguri', sans-serif;
+    font-family: 'Noto Serif Bengali', sans-serif;
     font-weight: 600;
     min-height: 100px;
   }
@@ -258,7 +258,7 @@
       min-height: 42px;
       margin: 0;
       padding: 8px 6px;
-      font-family: 'Hind Siliguri', sans-serif;
+      font-family: 'Noto Serif Bengali', sans-serif;
       font-size: clamp(11px, 3.1vw, 14px);
       line-height: 1.25;
       white-space: normal;
@@ -352,7 +352,7 @@
       min-height: 30px;
       margin: 0;
       padding: clamp(3px, 0.8vw, 8px) clamp(1px, 0.5vw, 6px);
-      font-family: 'Hind Siliguri', sans-serif;
+      font-family: 'Noto Serif Bengali', sans-serif;
       font-size: clamp(6px, 1.75vw, 11px);
       line-height: 1.05;
       white-space: nowrap;
@@ -390,7 +390,7 @@
       --glass-bg: rgba(255, 255, 255, 0.1);
       --card-shadow: 0 8px 32px 0 rgba(31, 38, 135, 0.37);
     }
-    body { font-family: 'Hind Siliguri', sans-serif; background: #0f172a; color: #f8fafc; overflow-x: hidden; }
+    body { font-family: 'Noto Serif Bengali', sans-serif; background: #0f172a; color: #f8fafc; overflow-x: hidden; }
     .top-nav { display: flex; justify-content: space-between; align-items: center; padding: 15px 30px; background: var(--glass-bg); backdrop-filter: blur(10px); border-bottom: 1px solid rgba(255,255,255,0.1); position: sticky; top: 0; z-index: 100; }
     .brand-logo { font-size: 1.5rem; font-weight: 700; background: linear-gradient(to right, #fff, #93c5fd); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
     .hero-banner { padding: 40px 20px; text-align: center; background: radial-gradient(circle at top, #1e40af, transparent); }
@@ -987,8 +987,8 @@
   }
 
   var LOCAL_FORM_HTML = {
-    MemberForm: "<div style=\"background: #1e293b; padding: 25px; border-radius: 12px; border: 1px solid #334155; max-width: 800px; margin: auto; color: #f8fafc; font-family: 'Hind Siliguri', sans-serif;\">\r\n    <h3 style=\"color: #3b82f6; border-bottom: 3px solid #3b82f6; padding-bottom: 10px; margin-bottom: 20px; text-align: center;\">\r\n        <i class=\"fas fa-user-plus\"></i> নতুন সদস্য নিবন্ধন ফরম\r\n    </h3>\r\n\r\n    <div style=\"display: flex; flex-direction: column; gap: 20px; text-align: left;\">\r\n        <fieldset style=\"border: 1px solid #3b82f6; padding: 15px; border-radius: 8px; background: rgba(59, 130, 246, 0.05);\">\r\n            <legend style=\"font-weight: bold; color: #3b82f6; padding: 0 10px;\">সদস্যের ব্যক্তিগত তথ্য</legend>\r\n            <div style=\"display: grid; grid-template-columns: 1fr 1fr; gap: 10px;\">\r\n                <div><label>সদস্য নং:</label><input type=\"text\" id=\"memID\" readonly style=\"background: #0f172a; color: #63b3ed; border: 1px solid #334155; border-radius: 4px; padding: 8px; width: 100%;\"></div>\r\n                <div><label>সদস্যের নাম:</label><input type=\"text\" id=\"memName\" style=\"background: #0f172a; color: #fff; border: 1px solid #334155; border-radius: 4px; padding: 8px; width: 100%;\"></div>\r\n                <div><label>পিতার নাম:</label><input type=\"text\" id=\"memFather\" style=\"background: #0f172a; color: #fff; border: 1px solid #334155; border-radius: 4px; padding: 8px; width: 100%;\"></div>\r\n                <div><label>মাতার নাম:</label><input type=\"text\" id=\"memMother\" style=\"background: #0f172a; color: #fff; border: 1px solid #334155; border-radius: 4px; padding: 8px; width: 100%;\"></div>\r\n                <div><label>গ্রাম/ওয়ার্ড:</label><input type=\"text\" id=\"memVill\" style=\"background: #0f172a; color: #fff; border: 1px solid #334155; border-radius: 4px; padding: 8px; width: 100%;\"></div>\r\n                <div><label>থানা:</label><input type=\"text\" id=\"memThana\" style=\"background: #0f172a; color: #fff; border: 1px solid #334155; border-radius: 4px; padding: 8px; width: 100%;\"></div>\r\n                <div><label>জেলা:</label><input type=\"text\" id=\"memDist\" style=\"background: #0f172a; color: #fff; border: 1px solid #334155; border-radius: 4px; padding: 8px; width: 100%;\"></div>\r\n                <div><label>জন্ম তারিখ:</label><input type=\"date\" id=\"memDOB\" style=\"background: #0f172a; color: #fff; border: 1px solid #334155; border-radius: 4px; padding: 8px; width: 100%;\"></div>\r\n                <div><label>NID নং:</label><input type=\"text\" id=\"memNID\" style=\"background: #0f172a; color: #fff; border: 1px solid #334155; border-radius: 4px; padding: 8px; width: 100%;\"></div>\r\n                <div><label>মোবাইল নং:</label><input type=\"text\" id=\"memPhone\" style=\"background: #0f172a; color: #fff; border: 1px solid #334155; border-radius: 4px; padding: 8px; width: 100%;\"></div>\r\n                <div><label>পেশা:</label><input type=\"text\" id=\"memJob\" style=\"background: #0f172a; color: #fff; border: 1px solid #334155; border-radius: 4px; padding: 8px; width: 100%;\"></div>\r\n            </div>\r\n        </fieldset>\r\n\r\n        <fieldset style=\"border: 1px solid #10b981; padding: 15px; border-radius: 8px; background: rgba(16, 185, 129, 0.05);\">\r\n            <legend style=\"font-weight: bold; color: #10b981; padding: 0 10px;\">নমিনির তথ্য</legend>\r\n            <div style=\"display: grid; grid-template-columns: 1fr 1fr; gap: 10px;\">\r\n                <div><label>নমিনির নাম:</label><input type=\"text\" id=\"nomName\" style=\"background: #0f172a; color: #fff; border: 1px solid #334155; border-radius: 4px; padding: 8px; width: 100%;\"></div>\r\n                <div><label>পিতার নাম:</label><input type=\"text\" id=\"nomFather\" style=\"background: #0f172a; color: #fff; border: 1px solid #334155; border-radius: 4px; padding: 8px; width: 100%;\"></div>\r\n                <div><label>মাতার নাম:</label><input type=\"text\" id=\"nomMother\" style=\"background: #0f172a; color: #fff; border: 1px solid #334155; border-radius: 4px; padding: 8px; width: 100%;\"></div>\r\n                <div><label>গ্রাম/ওয়ার্ড:</label><input type=\"text\" id=\"nomVill\" style=\"background: #0f172a; color: #fff; border: 1px solid #334155; border-radius: 4px; padding: 8px; width: 100%;\"></div>\r\n                <div><label>থানা:</label><input type=\"text\" id=\"nomThana\" style=\"background: #0f172a; color: #fff; border: 1px solid #334155; border-radius: 4px; padding: 8px; width: 100%;\"></div>\r\n                <div><label>জেলা:</label><input type=\"text\" id=\"nomDist\" style=\"background: #0f172a; color: #fff; border: 1px solid #334155; border-radius: 4px; padding: 8px; width: 100%;\"></div>\r\n                <div><label>জন্ম তারিখ:</label><input type=\"date\" id=\"nomDOB\" style=\"background: #0f172a; color: #fff; border: 1px solid #334155; border-radius: 4px; padding: 8px; width: 100%;\"></div>\r\n                <div><label>NID নং:</label><input type=\"text\" id=\"nomNID\" style=\"background: #0f172a; color: #fff; border: 1px solid #334155; border-radius: 4px; padding: 8px; width: 100%;\"></div>\r\n                <div><label>মোবাইল নং:</label><input type=\"text\" id=\"nomPhone\" style=\"background: #0f172a; color: #fff; border: 1px solid #334155; border-radius: 4px; padding: 8px; width: 100%;\"></div>\r\n                <div><label>সম্পর্ক:</label><input type=\"text\" id=\"nomRelation\" style=\"background: #0f172a; color: #fff; border: 1px solid #334155; border-radius: 4px; padding: 8px; width: 100%;\"></div>\r\n            </div>\r\n        </fieldset>\r\n\r\n        <div style=\"display: grid; grid-template-columns: 1fr 1fr; gap: 10px;\">\r\n            <div><label>ভর্তির তারিখ:</label><input type=\"date\" id=\"joinDate\" style=\"background: #0f172a; color: #fff; border: 1px solid #334155; border-radius: 4px; padding: 8px; width: 100%;\"></div>\r\n            <div><label>ই-মেইল:</label><input type=\"email\" id=\"memEmail\" style=\"background: #0f172a; color: #fff; border: 1px solid #334155; border-radius: 4px; padding: 8px; width: 100%;\"></div>\r\n        </div>\r\n\r\n        <div>\r\n            <label style=\"color: #3b82f6; font-weight: bold;\"><i class=\"fas fa-signature\"></i> স্বাক্ষর ড্রাইভ লিংক (Column X):</label>\r\n            <input type=\"text\" id=\"memSignature\" placeholder=\"গুগল ড্রাইভ লিংক এখানে দিন\" style=\"background: #0f172a; color: #fff; border: 1px solid #334155; border-radius: 4px; padding: 10px; width: 100%; margin-top: 5px;\">\r\n        </div>\r\n\r\n        <button onclick=\"saveNewMember()\" id=\"saveBtn\" style=\"width: 100%; background: linear-gradient(135deg, #10b981 0%, #059669 100%); color: white; padding: 15px; border: none; border-radius: 8px; font-weight: bold; font-size: 18px; cursor: pointer; margin-top: 20px; box-shadow: 0 4px 15px rgba(0,0,0,0.3);\">\r\n            <i class=\"fas fa-save\"></i> সদস্য নিবন্ধন সম্পন্ন করুন\r\n        </button>\r\n    </div>\r\n</div>",
-    CollectionForm: "<!--\r\n  Existing কিস্তি গ্রহণ form-এর সম্পূর্ণ fixed version।\r\n  পুরোনো collection form-এর পরিবর্তে ব্যবহার করলে WhatsApp button\r\n  save button-এর ঠিক নিচে থাকবে।\r\n-->\r\n<div style=\"background: #1e293b; padding: 25px; border-radius: 12px; border: 1px solid #334155; max-width: 550px; margin: auto; color: #f8fafc; font-family: 'Hind Siliguri', sans-serif;\">\r\n    <h3 style=\"color: #3b82f6; border-bottom: 3px solid #10b981; padding-bottom: 10px; margin-bottom: 20px; text-align: center;\">\r\n        <i class=\"fas fa-money-check-alt\"></i> নতুন কিস্তি কালেকশন\r\n    </h3>\r\n\r\n    <div style=\"display: flex; flex-direction: column; gap: 15px; text-align: left;\">\r\n        <div>\r\n            <label style=\"font-weight: bold; display: block; margin-bottom: 5px; color: #94a3b8;\">সদস্য নির্বাচন করুন:</label>\r\n            <div id=\"memberDropdownWrap\" style=\"position: relative;\">\r\n                <input type=\"hidden\" id=\"memberDropdown\" value=\"\">\r\n                <div id=\"memberDropdownTrigger\" onclick=\"toggleMemberDropdown()\" style=\"width: 100%; padding: 12px; border-radius: 8px; border: 1px solid #334155; background: #0f172a; color: #fff; font-size: 14px; cursor: pointer; display: flex; justify-content: space-between; align-items: center; user-select: none;\">\r\n                    <span id=\"memberDropdownLabel\" style=\"overflow: hidden; text-overflow: ellipsis; white-space: nowrap;\">সদস্য লোড হচ্ছে...</span>\r\n                    <i class=\"fas fa-chevron-down\" style=\"color: #94a3b8; font-size: 12px; margin-left: 8px;\"></i>\r\n                </div>\r\n                <div id=\"memberDropdownList\" style=\"display: none; position: absolute; top: 100%; left: 0; right: 0; z-index: 500; background: #0f172a; border: 1px solid #334155; border-radius: 8px; margin-top: 4px; max-height: 260px; overflow-y: auto; box-shadow: 0 10px 25px rgba(0,0,0,0.5);\">\r\n                    <input type=\"text\" id=\"memberDropdownSearch\" placeholder=\"নাম লিখে খুঁজুন...\" oninput=\"filterMemberDropdown()\" style=\"width: 100%; padding: 10px 12px; border: none; border-bottom: 1px solid #334155; background: #1e293b; color: #fff; font-size: 14px; outline: none; box-sizing: border-box;\">\r\n                    <div id=\"memberDropdownItems\"></div>\r\n                </div>\r\n            </div>\r\n        </div>\r\n\r\n        <div style=\"display: grid; grid-template-columns: 1fr 1fr; gap: 15px;\">\r\n            <div>\r\n                <label style=\"font-weight: bold; display: block; margin-bottom: 5px; color: #94a3b8;\">তারিখ:</label>\r\n                <input type=\"date\" id=\"collDate\" style=\"width: 100%; padding: 11px; border-radius: 8px; border: 1px solid #334155; background: #0f172a; color: #fff; font-size: 14px;\">\r\n            </div>\r\n            <div>\r\n                <label style=\"font-weight: bold; display: block; margin-bottom: 5px; color: #94a3b8;\">রশিদ নং:</label>\r\n                <input type=\"text\" id=\"collReceipt\" readonly title=\"রশিদ নং সিস্টেম থেকে স্বয়ংক্রিয়ভাবে জেনারেট হয়, এটি সম্পাদনা করা যাবে না\" style=\"width: 100%; padding: 11px; border-radius: 8px; border: 1px solid #334155; background: #1e293b; color: #94a3b8; font-size: 14px; cursor: not-allowed;\">\r\n            </div>\r\n        </div>\r\n\r\n        <div style=\"display: grid; grid-template-columns: 1fr 1fr; gap: 15px;\">\r\n            <div>\r\n                <label style=\"font-weight: bold; display: block; margin-bottom: 5px; color: #94a3b8;\">কিস্তি পরিমাণ (৳):</label>\r\n                <input type=\"number\" id=\"collAmount\" value=\"1000\" placeholder=\"৫০০\" style=\"width: 100%; padding: 11px; border-radius: 8px; border: 1px solid #334155; background: #0f172a; color: #fff; font-size: 14px;\">\r\n            </div>\r\n            <div>\r\n                <label style=\"font-weight: bold; display: block; margin-bottom: 5px; color: #94a3b8;\">জরিমানা/ফি (৳):</label>\r\n                <input type=\"number\" id=\"collFee\" value=\"0\" placeholder=\"১০০\" style=\"width: 100%; padding: 11px; border-radius: 8px; border: 1px solid #334155; background: #0f172a; color: #fff; font-size: 14px;\">\r\n            </div>\r\n        </div>\r\n\r\n        <div>\r\n            <label style=\"font-weight: bold; display: block; margin-bottom: 5px; color: #94a3b8;\">কিস্তির মাস:</label>\r\n            <select id=\"collMonth\" style=\"width: 100%; padding: 12px; border-radius: 8px; border: 1px solid #334155; background: #0f172a; color: #fff; font-size: 14px;\">\r\n                <option value=\"January\">জানুয়ারি</option><option value=\"February\">ফেব্রুয়ারি</option><option value=\"March\">মার্চ</option><option value=\"April\">এপ্রিল</option>\r\n                <option value=\"May\">মে</option><option value=\"June\">জুন</option><option value=\"July\">জুলাই</option><option value=\"August\">আগস্ট</option>\r\n                <option value=\"September\">সেপ্টেম্বর</option><option value=\"October\">অক্টোবর</option><option value=\"November\">নভেম্বর</option><option value=\"December\">ডিসেম্বর</option>\r\n            </select>\r\n        </div>\r\n\r\n        <button type=\"button\" onclick=\"processCollection()\" id=\"submitBtn\" style=\"background: #10b981; color: white; padding: 14px; border: none; border-radius: 8px; cursor: pointer; font-weight: bold; font-size: 16px; margin-top: 10px; transition: 0.3s;\">\r\n            <i class=\"fas fa-save\"></i> কিস্তি জমা দিন\r\n        </button>\r\n\r\n        <!-- কিস্তি save-এর ঠিক নিচে fixed-group WhatsApp notification button -->\r\n        <button type=\"button\" onclick=\"pwaOpenCenterFromCollection()\" id=\"btn-pwa-collection\" style=\"background: #128c7e; color: white; padding: 14px; border: none; border-radius: 8px; cursor: pointer; font-weight: bold; font-size: 16px; margin-top: 0; width: 100%;\">\r\n            <i class=\"fas fa-comment-dots\"></i> WhatsApp বার্তা পাঠান\r\n        </button>\r\n    </div>\r\n</div>"
+    MemberForm: "<div style=\"background: #1e293b; padding: 25px; border-radius: 12px; border: 1px solid #334155; max-width: 800px; margin: auto; color: #f8fafc; font-family: 'Noto Serif Bengali', sans-serif;\">\r\n    <h3 style=\"color: #3b82f6; border-bottom: 3px solid #3b82f6; padding-bottom: 10px; margin-bottom: 20px; text-align: center;\">\r\n        <i class=\"fas fa-user-plus\"></i> নতুন সদস্য নিবন্ধন ফরম\r\n    </h3>\r\n\r\n    <div style=\"display: flex; flex-direction: column; gap: 20px; text-align: left;\">\r\n        <fieldset style=\"border: 1px solid #3b82f6; padding: 15px; border-radius: 8px; background: rgba(59, 130, 246, 0.05);\">\r\n            <legend style=\"font-weight: bold; color: #3b82f6; padding: 0 10px;\">সদস্যের ব্যক্তিগত তথ্য</legend>\r\n            <div style=\"display: grid; grid-template-columns: 1fr 1fr; gap: 10px;\">\r\n                <div><label>সদস্য নং:</label><input type=\"text\" id=\"memID\" readonly style=\"background: #0f172a; color: #63b3ed; border: 1px solid #334155; border-radius: 4px; padding: 8px; width: 100%;\"></div>\r\n                <div><label>সদস্যের নাম:</label><input type=\"text\" id=\"memName\" style=\"background: #0f172a; color: #fff; border: 1px solid #334155; border-radius: 4px; padding: 8px; width: 100%;\"></div>\r\n                <div><label>পিতার নাম:</label><input type=\"text\" id=\"memFather\" style=\"background: #0f172a; color: #fff; border: 1px solid #334155; border-radius: 4px; padding: 8px; width: 100%;\"></div>\r\n                <div><label>মাতার নাম:</label><input type=\"text\" id=\"memMother\" style=\"background: #0f172a; color: #fff; border: 1px solid #334155; border-radius: 4px; padding: 8px; width: 100%;\"></div>\r\n                <div><label>গ্রাম/ওয়ার্ড:</label><input type=\"text\" id=\"memVill\" style=\"background: #0f172a; color: #fff; border: 1px solid #334155; border-radius: 4px; padding: 8px; width: 100%;\"></div>\r\n                <div><label>থানা:</label><input type=\"text\" id=\"memThana\" style=\"background: #0f172a; color: #fff; border: 1px solid #334155; border-radius: 4px; padding: 8px; width: 100%;\"></div>\r\n                <div><label>জেলা:</label><input type=\"text\" id=\"memDist\" style=\"background: #0f172a; color: #fff; border: 1px solid #334155; border-radius: 4px; padding: 8px; width: 100%;\"></div>\r\n                <div><label>জন্ম তারিখ:</label><input type=\"date\" id=\"memDOB\" style=\"background: #0f172a; color: #fff; border: 1px solid #334155; border-radius: 4px; padding: 8px; width: 100%;\"></div>\r\n                <div><label>NID নং:</label><input type=\"text\" id=\"memNID\" style=\"background: #0f172a; color: #fff; border: 1px solid #334155; border-radius: 4px; padding: 8px; width: 100%;\"></div>\r\n                <div><label>মোবাইল নং:</label><input type=\"text\" id=\"memPhone\" style=\"background: #0f172a; color: #fff; border: 1px solid #334155; border-radius: 4px; padding: 8px; width: 100%;\"></div>\r\n                <div><label>পেশা:</label><input type=\"text\" id=\"memJob\" style=\"background: #0f172a; color: #fff; border: 1px solid #334155; border-radius: 4px; padding: 8px; width: 100%;\"></div>\r\n            </div>\r\n        </fieldset>\r\n\r\n        <fieldset style=\"border: 1px solid #10b981; padding: 15px; border-radius: 8px; background: rgba(16, 185, 129, 0.05);\">\r\n            <legend style=\"font-weight: bold; color: #10b981; padding: 0 10px;\">নমিনির তথ্য</legend>\r\n            <div style=\"display: grid; grid-template-columns: 1fr 1fr; gap: 10px;\">\r\n                <div><label>নমিনির নাম:</label><input type=\"text\" id=\"nomName\" style=\"background: #0f172a; color: #fff; border: 1px solid #334155; border-radius: 4px; padding: 8px; width: 100%;\"></div>\r\n                <div><label>পিতার নাম:</label><input type=\"text\" id=\"nomFather\" style=\"background: #0f172a; color: #fff; border: 1px solid #334155; border-radius: 4px; padding: 8px; width: 100%;\"></div>\r\n                <div><label>মাতার নাম:</label><input type=\"text\" id=\"nomMother\" style=\"background: #0f172a; color: #fff; border: 1px solid #334155; border-radius: 4px; padding: 8px; width: 100%;\"></div>\r\n                <div><label>গ্রাম/ওয়ার্ড:</label><input type=\"text\" id=\"nomVill\" style=\"background: #0f172a; color: #fff; border: 1px solid #334155; border-radius: 4px; padding: 8px; width: 100%;\"></div>\r\n                <div><label>থানা:</label><input type=\"text\" id=\"nomThana\" style=\"background: #0f172a; color: #fff; border: 1px solid #334155; border-radius: 4px; padding: 8px; width: 100%;\"></div>\r\n                <div><label>জেলা:</label><input type=\"text\" id=\"nomDist\" style=\"background: #0f172a; color: #fff; border: 1px solid #334155; border-radius: 4px; padding: 8px; width: 100%;\"></div>\r\n                <div><label>জন্ম তারিখ:</label><input type=\"date\" id=\"nomDOB\" style=\"background: #0f172a; color: #fff; border: 1px solid #334155; border-radius: 4px; padding: 8px; width: 100%;\"></div>\r\n                <div><label>NID নং:</label><input type=\"text\" id=\"nomNID\" style=\"background: #0f172a; color: #fff; border: 1px solid #334155; border-radius: 4px; padding: 8px; width: 100%;\"></div>\r\n                <div><label>মোবাইল নং:</label><input type=\"text\" id=\"nomPhone\" style=\"background: #0f172a; color: #fff; border: 1px solid #334155; border-radius: 4px; padding: 8px; width: 100%;\"></div>\r\n                <div><label>সম্পর্ক:</label><input type=\"text\" id=\"nomRelation\" style=\"background: #0f172a; color: #fff; border: 1px solid #334155; border-radius: 4px; padding: 8px; width: 100%;\"></div>\r\n            </div>\r\n        </fieldset>\r\n\r\n        <div style=\"display: grid; grid-template-columns: 1fr 1fr; gap: 10px;\">\r\n            <div><label>ভর্তির তারিখ:</label><input type=\"date\" id=\"joinDate\" style=\"background: #0f172a; color: #fff; border: 1px solid #334155; border-radius: 4px; padding: 8px; width: 100%;\"></div>\r\n            <div><label>ই-মেইল:</label><input type=\"email\" id=\"memEmail\" style=\"background: #0f172a; color: #fff; border: 1px solid #334155; border-radius: 4px; padding: 8px; width: 100%;\"></div>\r\n        </div>\r\n\r\n        <div>\r\n            <label style=\"color: #3b82f6; font-weight: bold;\"><i class=\"fas fa-signature\"></i> স্বাক্ষর ড্রাইভ লিংক (Column X):</label>\r\n            <input type=\"text\" id=\"memSignature\" placeholder=\"গুগল ড্রাইভ লিংক এখানে দিন\" style=\"background: #0f172a; color: #fff; border: 1px solid #334155; border-radius: 4px; padding: 10px; width: 100%; margin-top: 5px;\">\r\n        </div>\r\n\r\n        <button onclick=\"saveNewMember()\" id=\"saveBtn\" style=\"width: 100%; background: linear-gradient(135deg, #10b981 0%, #059669 100%); color: white; padding: 15px; border: none; border-radius: 8px; font-weight: bold; font-size: 18px; cursor: pointer; margin-top: 20px; box-shadow: 0 4px 15px rgba(0,0,0,0.3);\">\r\n            <i class=\"fas fa-save\"></i> সদস্য নিবন্ধন সম্পন্ন করুন\r\n        </button>\r\n    </div>\r\n</div>",
+    CollectionForm: "<!--\r\n  Existing কিস্তি গ্রহণ form-এর সম্পূর্ণ fixed version।\r\n  পুরোনো collection form-এর পরিবর্তে ব্যবহার করলে WhatsApp button\r\n  save button-এর ঠিক নিচে থাকবে।\r\n-->\r\n<div style=\"background: #1e293b; padding: 25px; border-radius: 12px; border: 1px solid #334155; max-width: 550px; margin: auto; color: #f8fafc; font-family: 'Noto Serif Bengali', sans-serif;\">\r\n    <h3 style=\"color: #3b82f6; border-bottom: 3px solid #10b981; padding-bottom: 10px; margin-bottom: 20px; text-align: center;\">\r\n        <i class=\"fas fa-money-check-alt\"></i> নতুন কিস্তি কালেকশন\r\n    </h3>\r\n\r\n    <div style=\"display: flex; flex-direction: column; gap: 15px; text-align: left;\">\r\n        <div>\r\n            <label style=\"font-weight: bold; display: block; margin-bottom: 5px; color: #94a3b8;\">সদস্য নির্বাচন করুন:</label>\r\n            <div id=\"memberDropdownWrap\" style=\"position: relative;\">\r\n                <input type=\"hidden\" id=\"memberDropdown\" value=\"\">\r\n                <div id=\"memberDropdownTrigger\" onclick=\"toggleMemberDropdown()\" style=\"width: 100%; padding: 12px; border-radius: 8px; border: 1px solid #334155; background: #0f172a; color: #fff; font-size: 14px; cursor: pointer; display: flex; justify-content: space-between; align-items: center; user-select: none;\">\r\n                    <span id=\"memberDropdownLabel\" style=\"overflow: hidden; text-overflow: ellipsis; white-space: nowrap;\">সদস্য লোড হচ্ছে...</span>\r\n                    <i class=\"fas fa-chevron-down\" style=\"color: #94a3b8; font-size: 12px; margin-left: 8px;\"></i>\r\n                </div>\r\n                <div id=\"memberDropdownList\" style=\"display: none; position: absolute; top: 100%; left: 0; right: 0; z-index: 500; background: #0f172a; border: 1px solid #334155; border-radius: 8px; margin-top: 4px; max-height: 260px; overflow-y: auto; box-shadow: 0 10px 25px rgba(0,0,0,0.5);\">\r\n                    <input type=\"text\" id=\"memberDropdownSearch\" placeholder=\"নাম লিখে খুঁজুন...\" oninput=\"filterMemberDropdown()\" style=\"width: 100%; padding: 10px 12px; border: none; border-bottom: 1px solid #334155; background: #1e293b; color: #fff; font-size: 14px; outline: none; box-sizing: border-box;\">\r\n                    <div id=\"memberDropdownItems\"></div>\r\n                </div>\r\n            </div>\r\n        </div>\r\n\r\n        <div style=\"display: grid; grid-template-columns: 1fr 1fr; gap: 15px;\">\r\n            <div>\r\n                <label style=\"font-weight: bold; display: block; margin-bottom: 5px; color: #94a3b8;\">তারিখ:</label>\r\n                <input type=\"date\" id=\"collDate\" style=\"width: 100%; padding: 11px; border-radius: 8px; border: 1px solid #334155; background: #0f172a; color: #fff; font-size: 14px;\">\r\n            </div>\r\n            <div>\r\n                <label style=\"font-weight: bold; display: block; margin-bottom: 5px; color: #94a3b8;\">রশিদ নং:</label>\r\n                <input type=\"text\" id=\"collReceipt\" readonly title=\"রশিদ নং সিস্টেম থেকে স্বয়ংক্রিয়ভাবে জেনারেট হয়, এটি সম্পাদনা করা যাবে না\" style=\"width: 100%; padding: 11px; border-radius: 8px; border: 1px solid #334155; background: #1e293b; color: #94a3b8; font-size: 14px; cursor: not-allowed;\">\r\n            </div>\r\n        </div>\r\n\r\n        <div style=\"display: grid; grid-template-columns: 1fr 1fr; gap: 15px;\">\r\n            <div>\r\n                <label style=\"font-weight: bold; display: block; margin-bottom: 5px; color: #94a3b8;\">কিস্তি পরিমাণ (৳):</label>\r\n                <input type=\"number\" id=\"collAmount\" value=\"1000\" placeholder=\"৫০০\" style=\"width: 100%; padding: 11px; border-radius: 8px; border: 1px solid #334155; background: #0f172a; color: #fff; font-size: 14px;\">\r\n            </div>\r\n            <div>\r\n                <label style=\"font-weight: bold; display: block; margin-bottom: 5px; color: #94a3b8;\">জরিমানা/ফি (৳):</label>\r\n                <input type=\"number\" id=\"collFee\" value=\"0\" placeholder=\"১০০\" style=\"width: 100%; padding: 11px; border-radius: 8px; border: 1px solid #334155; background: #0f172a; color: #fff; font-size: 14px;\">\r\n            </div>\r\n        </div>\r\n\r\n        <div>\r\n            <label style=\"font-weight: bold; display: block; margin-bottom: 5px; color: #94a3b8;\">কিস্তির মাস:</label>\r\n            <select id=\"collMonth\" style=\"width: 100%; padding: 12px; border-radius: 8px; border: 1px solid #334155; background: #0f172a; color: #fff; font-size: 14px;\">\r\n                <option value=\"January\">জানুয়ারি</option><option value=\"February\">ফেব্রুয়ারি</option><option value=\"March\">মার্চ</option><option value=\"April\">এপ্রিল</option>\r\n                <option value=\"May\">মে</option><option value=\"June\">জুন</option><option value=\"July\">জুলাই</option><option value=\"August\">আগস্ট</option>\r\n                <option value=\"September\">সেপ্টেম্বর</option><option value=\"October\">অক্টোবর</option><option value=\"November\">নভেম্বর</option><option value=\"December\">ডিসেম্বর</option>\r\n            </select>\r\n        </div>\r\n\r\n        <button type=\"button\" onclick=\"processCollection()\" id=\"submitBtn\" style=\"background: #10b981; color: white; padding: 14px; border: none; border-radius: 8px; cursor: pointer; font-weight: bold; font-size: 16px; margin-top: 10px; transition: 0.3s;\">\r\n            <i class=\"fas fa-save\"></i> কিস্তি জমা দিন\r\n        </button>\r\n\r\n        <!-- কিস্তি save-এর ঠিক নিচে fixed-group WhatsApp notification button -->\r\n        <button type=\"button\" onclick=\"pwaOpenCenterFromCollection()\" id=\"btn-pwa-collection\" style=\"background: #128c7e; color: white; padding: 14px; border: none; border-radius: 8px; cursor: pointer; font-weight: bold; font-size: 16px; margin-top: 0; width: 100%;\">\r\n            <i class=\"fas fa-comment-dots\"></i> WhatsApp বার্তা পাঠান\r\n        </button>\r\n    </div>\r\n</div>"
   };
 
   function makeRunner(state) {
@@ -1417,6 +1417,128 @@ function _applyLoginState(sd) {
     }
 
     _setLogoutButton(sd.userId, sd.userName);
+    loadSuperAdminSecurityControls();
+}
+
+let _secControlState = { deviceEmailVerify: true, inactiveUserLock: true, loaded: false, saving: false };
+
+function _renderSuperAdminSecurityHtml(isInlineAdmin) {
+    const emailOn = _secControlState.deviceEmailVerify !== false;
+    const lockOn  = _secControlState.inactiveUserLock !== false;
+    const busy    = !!_secControlState.saving;
+    const btnBase = "border:none; padding:9px 12px; border-radius:8px; cursor:" + (busy ? "wait" : "pointer") + "; font-weight:bold; font-size:12px; color:#fff; display:flex; align-items:center; justify-content:space-between; gap:8px; width:100%; transition:all .2s;";
+    const emailBg = emailOn ? "linear-gradient(135deg,#059669,#047857)" : "linear-gradient(135deg,#475569,#334155)";
+    const lockBg  = lockOn  ? "linear-gradient(135deg,#059669,#047857)" : "linear-gradient(135deg,#475569,#334155)";
+    const badgeStyle = (on) => "padding:3px 9px; border-radius:6px; font-size:11px; white-space:nowrap; background:" + (on ? "rgba(255,255,255,0.22)" : "rgba(239,68,68,0.28)") + "; color:" + (on ? "#ecfdf5" : "#fecaca") + ";";
+
+    return `<div style="background:rgba(15,23,42,0.85); border:1px solid #334155; border-radius:12px; padding:12px 14px; margin-bottom:${isInlineAdmin ? '16px' : '12px'};">
+        <div style="display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:6px; margin-bottom:10px;">
+            <span style="font-size:13px; font-weight:bold; color:#60a5fa;">🛡️ সুপার এডমিন নিরাপত্তা নিয়ন্ত্রণ</span>
+            <span style="font-size:11px; color:#94a3b8;">বন্ধ রাখলে সেই সময় ভেরিফাই/লক প্রযোজ্য হবে না</span>
+        </div>
+        <div style="display:grid; grid-template-columns:repeat(auto-fit,minmax(220px,1fr)); gap:10px;">
+            <button type="button" ${busy ? "disabled" : ""} onclick="toggleSecuritySettingUI('deviceEmailVerify')" style="${btnBase} background:${emailBg};">
+                <span>📧 মেইলে নতুন ডিভাইস ভেরিফাই</span>
+                <span style="${badgeStyle(emailOn)}">${emailOn ? "চালু (ON)" : "বন্ধ (OFF)"}</span>
+            </button>
+            <button type="button" ${busy ? "disabled" : ""} onclick="toggleSecuritySettingUI('inactiveUserLock')" style="${btnBase} background:${lockBg};">
+                <span>🔒 ১৫ দিন ইনঅ্যাক্টিভ ইউজার লক</span>
+                <span style="${badgeStyle(lockOn)}">${lockOn ? "চালু (ON)" : "বন্ধ (OFF)"}</span>
+            </button>
+        </div>
+    </div>`;
+}
+
+function _syncSecurityPanelsUI() {
+    const isSuper = String(currentAdminId || "") === "Uhf";
+    const panel = document.getElementById("adminPanel");
+    if (panel) {
+        let host = document.getElementById("superAdminSecurityPanel");
+        if (isSuper && isAdminLoggedIn) {
+            if (!host) {
+                host = document.createElement("div");
+                host.id = "superAdminSecurityPanel";
+                const grid = panel.querySelector(".action-buttons-grid");
+                if (grid && grid.parentNode) grid.parentNode.insertBefore(host, grid);
+                else panel.appendChild(host);
+            }
+            host.style.display = "block";
+            host.innerHTML = _renderSuperAdminSecurityHtml(true);
+        } else if (host) {
+            host.style.display = "none";
+            host.innerHTML = "";
+        }
+    }
+    const umHost = document.getElementById("umSecurityControlHost");
+    if (umHost) {
+        if (isSuper && isAdminLoggedIn) {
+            umHost.style.display = "block";
+            umHost.innerHTML = _renderSuperAdminSecurityHtml(false);
+        } else {
+            umHost.style.display = "none";
+            umHost.innerHTML = "";
+        }
+    }
+}
+
+function loadSuperAdminSecurityControls() {
+    if (String(currentAdminId || "") !== "Uhf" || !currentSessionToken) {
+        _syncSecurityPanelsUI();
+        return;
+    }
+    _syncSecurityPanelsUI();
+    google.script.run.withSuccessHandler(res => {
+        if (res && res.success) {
+            _secControlState.deviceEmailVerify = res.deviceEmailVerify !== false;
+            _secControlState.inactiveUserLock = res.inactiveUserLock !== false;
+            _secControlState.loaded = true;
+            _syncSecurityPanelsUI();
+        }
+    }).getSecurityControlSettings(currentAdminId, currentSessionToken);
+}
+
+function toggleSecuritySettingUI(key) {
+    if (String(currentAdminId || "") !== "Uhf") {
+        toast("⚠️ শুধুমাত্র সুপার এডমিন এটি পরিবর্তন করতে পারবেন!");
+        return;
+    }
+    if (_secControlState.saving) return;
+    const next = {
+        deviceEmailVerify: key === "deviceEmailVerify" ? !_secControlState.deviceEmailVerify : _secControlState.deviceEmailVerify,
+        inactiveUserLock: key === "inactiveUserLock" ? !_secControlState.inactiveUserLock : _secControlState.inactiveUserLock
+    };
+    const label = key === "deviceEmailVerify"
+        ? ("মেইলে নতুন ডিভাইস ভেরিফাই " + (next.deviceEmailVerify ? "চালু (ON)" : "বন্ধ (OFF)"))
+        : ("১৫ দিন ইনঅ্যাক্টিভ ইউজার লক " + (next.inactiveUserLock ? "চালু (ON)" : "বন্ধ (OFF)"));
+    if (!confirm(label + " করতে চান?")) return;
+
+    _secControlState.saving = true;
+    _syncSecurityPanelsUI();
+
+    google.script.run
+        .withSuccessHandler(res => {
+            _secControlState.saving = false;
+            if (res && res.success) {
+                _secControlState.deviceEmailVerify = res.deviceEmailVerify !== false;
+                _secControlState.inactiveUserLock = res.inactiveUserLock !== false;
+                _secControlState.loaded = true;
+                toast("✅ " + res.message);
+                logAction("SECURITY_SETTING", res.message);
+                _syncSecurityPanelsUI();
+                if (document.getElementById("umSecurityControlHost") && res.releasedCount > 0) {
+                    showUserManager();
+                }
+            } else {
+                toast("❌ " + ((res && res.message) || "আপডেট করা যায়নি।"));
+                _syncSecurityPanelsUI();
+            }
+        })
+        .withFailureHandler(err => {
+            _secControlState.saving = false;
+            toast("সার্ভার ত্রুটি: " + (err && err.message ? err.message : "সংযোগ ব্যর্থ"));
+            _syncSecurityPanelsUI();
+        })
+        .saveSecurityControlSettings(currentAdminId, currentSessionToken, next);
 }
 
 // Dashboard 5-minute client-side cache
@@ -1460,6 +1582,7 @@ function _setLogoutButton(userId, userName) {
             currentAdminId  = null;
             userPermissions = [];
             currentSessionToken = null;
+            _syncSecurityPanelsUI();
 
             document.getElementById("adminPanel").style.display = "none";
             document.getElementById("admin-content-area").innerHTML = "";
@@ -2519,7 +2642,7 @@ function showOfficialPadForm() {
                         background:#334155;
                         color:white;
                         border:1px solid #475569;
-                        font-family:'Hind Siliguri', sans-serif;
+                        font-family:'Noto Serif Bengali', sans-serif;
                         font-size:14px;
                         line-height:1.7;
                         outline:none;
@@ -2696,6 +2819,14 @@ function showUserManager() {
     google.script.run.withSuccessHandler(data => {
         const users = data.users || [];
         const allOptions = data.permissionOptions || [];
+        if (data.securitySettings) {
+            _secControlState.deviceEmailVerify = data.securitySettings.deviceEmailVerify !== false;
+            _secControlState.inactiveUserLock = data.securitySettings.inactiveUserLock !== false;
+            _secControlState.loaded = true;
+        }
+        const secHostHtml = (String(currentAdminId || "") === "Uhf")
+            ? `<div id="umSecurityControlHost">${_renderSuperAdminSecurityHtml(false)}</div>`
+            : "";
         
         const lockedList = users.filter(u => u.locked);
         const lockBar = lockedList.length === 0 ? "" : `<div style="background:rgba(127,29,29,.35); border:1px solid #b91c1c; border-radius:10px; padding:10px 12px; margin-bottom:12px; display:flex; flex-wrap:wrap; gap:10px; align-items:center;">
@@ -2721,6 +2852,7 @@ function showUserManager() {
             <h3 style="text-align:center; color:#3b82f6; margin-bottom:12px;">
                 <i class="fas fa-users-cog"></i> সদস্য অ্যাক্সেস কন্ট্রোল
             </h3>
+            ${secHostHtml}
             ${lockBar}
             <div class="bm-um-search-wrap">
                 <input type="text" id="bmUmSearch" class="bm-um-search-input"
@@ -2833,6 +2965,7 @@ function showUserManager() {
         });
 
         contentArea.innerHTML = html + `</tbody></table></div></div>`;
+        _syncSecurityPanelsUI();
     }).getUserManagementListWithOptions();
 }
 
@@ -3001,6 +3134,8 @@ function showForm(type) {
         }).getFormHtml('MemberForm');
     } else if (type === 2) {
         logAction("VIEW", "কিস্তি গ্রহণ ফরম খোলা হয়েছে");
+        window.__collImgB64 = "";
+        window.__collImgMime = "";
         google.script.run.withSuccessHandler(html => {
             contentArea.innerHTML = html;
             loadMemberNames();
@@ -3013,6 +3148,75 @@ function showForm(type) {
             if (amtEl) amtEl.value = (window.bmDefaultAmt ? window.bmDefaultAmt(getCurrentMonthName()) : "1000");
             const feeEl = document.getElementById("collFee");
             if (feeEl) feeEl.value = "0";
+
+            const isSuperAdmin = typeof currentAdminId !== 'undefined' && String(currentAdminId) === "Uhf";
+            if (!isSuperAdmin) {
+                const recEl = document.getElementById("collReceipt");
+                if (recEl) {
+                    recEl.value = "অনুমোদনের পর";
+                    recEl.title = "সুপার এডমিন অনুমোদন করার পর রশিদ নম্বর তৈরি হবে";
+                }
+                const btnEl = document.getElementById("submitBtn");
+                if (btnEl) {
+                    const formWrap = btnEl.closest('div[style*="flex-direction: column"]') || btnEl.parentElement;
+                    if (formWrap && !document.getElementById("collApprovalBanner")) {
+                        const banner = document.createElement("div");
+                        banner.id = "collApprovalBanner";
+                        banner.style.cssText = "background:rgba(245,158,11,0.14);border:1px solid rgba(245,158,11,0.45);color:#fde68a;padding:10px 12px;border-radius:8px;font-size:13px;line-height:1.45;";
+                        banner.innerHTML = '<i class="fas fa-shield-alt"></i> <b>সুপার এডমিন অনুমোদন সাপেক্ষ:</b> আপনার জমা করা কিস্তি সরাসরি মূল খাতায় উঠবে না — সুপার এডমিনের <b>বার্তা কেন্দ্র → কিস্তি আবেদন</b>-এ যাবে এবং তাঁর অনুমোদনের পর এন্ট্রি হবে।';
+                        formWrap.insertBefore(banner, formWrap.firstChild);
+                    }
+                    if (formWrap && !document.getElementById("collExtraFields")) {
+                        const extra = document.createElement("div");
+                        extra.id = "collExtraFields";
+                        extra.style.cssText = "display:flex;flex-direction:column;gap:12px;";
+                        extra.innerHTML =
+                            '<div><label style="font-weight:bold;display:block;margin-bottom:5px;color:#94a3b8;">পেমেন্ট স্ক্রিনশট / রশিদ (ঐচ্ছিক):</label>' +
+                            '<div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">' +
+                                '<button type="button" id="collImgPickBtn" style="background:#334155;color:#f8fafc;border:1px solid #475569;padding:8px 12px;border-radius:8px;cursor:pointer;font-size:13px;"><i class="fas fa-camera"></i> ছবি বাছুন</button>' +
+                                '<input type="file" id="collImgFile" accept="image/*" style="display:none;">' +
+                                '<span id="collImgStatus" style="font-size:12px;color:#94a3b8;">নগদ জমা হলে ছবি জরুরি নয়</span>' +
+                            '</div>' +
+                            '<div id="collImgPrev" style="margin-top:6px;"></div></div>' +
+                            '<div><label style="font-weight:bold;display:block;margin-bottom:5px;color:#94a3b8;">মন্তব্য / লেনদেনের বিবরণ (ঐচ্ছিক):</label>' +
+                            '<input type="text" id="collNote" maxlength="300" placeholder="যেমন: হাতে নগদ সংগ্রহ / বিকাশ নম্বর" style="width:100%;padding:11px;border-radius:8px;border:1px solid #334155;background:#0f172a;color:#fff;font-size:14px;box-sizing:border-box;"></div>';
+                        formWrap.insertBefore(extra, btnEl);
+                        const pickBtn = document.getElementById("collImgPickBtn");
+                        const fileEl = document.getElementById("collImgFile");
+                        if (pickBtn && fileEl) {
+                            pickBtn.onclick = () => fileEl.click();
+                            fileEl.onchange = () => {
+                                const file = fileEl.files && fileEl.files[0];
+                                if (!file) return;
+                                if (!/^image\//.test(file.type)) return toast("শুধু ছবি ফাইল দিন!");
+                                const rd = new FileReader();
+                                rd.onload = () => {
+                                    const im = new Image();
+                                    im.onload = () => {
+                                        const max = 1400, w = im.width, h = im.height, k = Math.min(1, max / Math.max(w, h));
+                                        const c = document.createElement("canvas");
+                                        c.width = Math.round(w * k); c.height = Math.round(h * k);
+                                        c.getContext("2d").drawImage(im, 0, 0, c.width, c.height);
+                                        let url = c.toDataURL("image/jpeg", 0.75);
+                                        if (url.length * 0.75 > 1500000) url = c.toDataURL("image/jpeg", 0.5);
+                                        if (url.length * 0.75 > 1500000) return toast("ছবিটি অনেক বড় — ছোট ছবি দিন।");
+                                        window.__collImgB64 = url.split(",")[1];
+                                        window.__collImgMime = "image/jpeg";
+                                        const stEl = document.getElementById("collImgStatus");
+                                        if (stEl) stEl.textContent = "✔ ছবি যুক্ত হয়েছে";
+                                        const prevEl = document.getElementById("collImgPrev");
+                                        if (prevEl) prevEl.innerHTML = '<img src="' + url + '" style="max-width:100%;max-height:160px;border-radius:8px;">';
+                                    };
+                                    im.onerror = () => toast("ছবিটি পড়া যায়নি।");
+                                    im.src = rd.result;
+                                };
+                                rd.readAsDataURL(file);
+                            };
+                        }
+                    }
+                    btnEl.innerHTML = '<i class="fas fa-paper-plane"></i> অনুমোদনের জন্য পাঠান';
+                }
+            }
 
             google.script.run.withSuccessHandler(activeList => {
                 if (activeList && activeList.length > 0) {
@@ -3063,6 +3267,13 @@ function loadMemberNames() {
             if (hiddenInput) hiddenInput.value = "";
             if (label) label.textContent = "সদস্য সিলেক্ট করুন";
 
+            const isSuperAdmin = typeof currentAdminId !== 'undefined' && String(currentAdminId) === "Uhf";
+            if (!isSuperAdmin) {
+                if (document.getElementById("collReceipt")) {
+                    document.getElementById("collReceipt").value = "অনুমোদনের পর";
+                }
+                return;
+            }
             google.script.run.withSuccessHandler(nextNum => {
                 if(document.getElementById("collReceipt")) {
                     document.getElementById("collReceipt").value = nextNum;
@@ -3135,13 +3346,20 @@ document.addEventListener('click', function(e) {
 
 function processCollection() {
     const btn = document.getElementById("submitBtn");
+    const isSuperAdmin = typeof currentAdminId !== 'undefined' && String(currentAdminId) === "Uhf";
+    const defaultBtnHtml = isSuperAdmin
+        ? '<i class="fas fa-save"></i> কিস্তি জমা দিন'
+        : '<i class="fas fa-paper-plane"></i> অনুমোদনের জন্য পাঠান';
     const data = {
         name: document.getElementById("memberDropdown").value,
         date: document.getElementById("collDate").value,
         receipt: document.getElementById("collReceipt").value,
         amount: document.getElementById("collAmount").value,
         fee: document.getElementById("collFee").value,
-        month: document.getElementById("collMonth").value
+        month: document.getElementById("collMonth").value,
+        note: document.getElementById("collNote") ? document.getElementById("collNote").value : "",
+        imageB64: window.__collImgB64 || "",
+        imageMime: window.__collImgMime || ""
     };
 
     if (!data.name || !data.amount || !data.date) return toast("সব তথ্য নিশ্চিত করুন!");
@@ -3175,29 +3393,40 @@ function processCollection() {
 
     google.script.run.withSuccessHandler((res) => {
         btn.disabled = false;
-        btn.innerHTML = '<i class="fas fa-save"></i> কিস্তি জমা দিন';
+        btn.innerHTML = defaultBtnHtml;
 
-if (res.success) {
-	            toast("সফলভাবে জমা হয়েছে। রসিদ ব্যাকগ্রাউন্ডে পাঠানো হচ্ছে...");
-	            // ব্যাকগ্রাউন্ডে ইমেইল পাঠানো শুরু করা (ইউজারকে ওয়েট করাবে না)
-	            google.script.run.sendSingleKistiReceipt(res.receipt);
-	            
-	            google.script.run.logActivity(currentAdminId, "Admin", "KISTI", "কিস্তি জমা: " + data.name + " | মাস: " + data.month + " | ৳" + data.amount)
-	            fetchDashboardData(); 
-	            document.getElementById("collAmount").value = (window.bmDefaultAmt ? window.bmDefaultAmt(getCurrentMonthName()) : "1000");
+        if (res && res.success) {
+            if (res.pendingApproval) {
+                toast("⏳ " + (res.message || "সুপার এডমিনের অনুমোদনের জন্য পাঠানো হয়েছে।"));
+                logAction("KISTI_REQ", "অনুমোদনের জন্য কিস্তি আবেদন: " + data.name + " | মাস: " + data.month + " | ৳" + data.amount);
+                window.__collImgB64 = "";
+                window.__collImgMime = "";
+                if (document.getElementById("collNote")) document.getElementById("collNote").value = "";
+                if (document.getElementById("collImgFile")) document.getElementById("collImgFile").value = "";
+                if (document.getElementById("collImgPrev")) document.getElementById("collImgPrev").innerHTML = "";
+                if (document.getElementById("collImgStatus")) document.getElementById("collImgStatus").textContent = "নগদ জমা হলে ছবি জরুরি নয়";
+            } else {
+                toast("সফলভাবে জমা হয়েছে। রসিদ ব্যাকগ্রাউন্ডে পাঠানো হচ্ছে...");
+                // ব্যাকগ্রাউন্ডে ইমেইল পাঠানো শুরু করা (ইউজারকে ওয়েট করাবে না)
+                if (res.receipt) google.script.run.sendSingleKistiReceipt(res.receipt);
+                google.script.run.logActivity(currentAdminId, "Admin", "KISTI", "কিস্তি জমা: " + data.name + " | মাস: " + data.month + " | ৳" + data.amount);
+                fetchDashboardData();
+                google.script.run.withSuccessHandler(nextNum => {
+                    if (document.getElementById("collReceipt")) document.getElementById("collReceipt").value = nextNum;
+                }).getNextReceiptNumber();
+            }
+            document.getElementById("collAmount").value = (window.bmDefaultAmt ? window.bmDefaultAmt(getCurrentMonthName()) : "1000");
             document.getElementById("collFee").value = "0";
             const collMonthResetEl = document.getElementById("collMonth");
             if (collMonthResetEl) collMonthResetEl.value = getCurrentMonthName();
-            // সদস্য তালিকা বদলায়নি, তাই প্রতিটি কিস্তির পর আবার পুরো তালিকা
-            // সার্ভার থেকে পড়ার দরকার নেই। এতে collection form অনেক দ্রুত থাকে।
         } else {
-            toast("⚠️ " + res.message);
+            toast("⚠️ " + ((res && res.message) || "সমস্যা হয়েছে।"));
         }
     }).withFailureHandler((err) => {
         toast("সার্ভার এরর: " + err);
         btn.disabled = false;
-        btn.innerHTML = '<i class="fas fa-save"></i> কিস্তি জমা দিন';
-    }).saveCollection(data);
+        btn.innerHTML = defaultBtnHtml;
+    }).saveCollection(data, currentAdminId, currentSessionToken);
 }
 
 function saveNewMember() {
@@ -4273,7 +4502,7 @@ function showBroadcastForm() {
         <div style="display:flex; flex-direction:column; gap:15px;">
             <label style="font-size:14px; color:#94a3b8;">আপনার বার্তাটি এখানে লিখুন:</label>
             <textarea id="broadcastMsg" placeholder="যেমন: আসসালামু আলাইকুম, আগামী শুক্রবার আমাদের সমিতির মাসিক সভা অনুষ্ঠিত হবে। সবাইকে উপস্থিত থাকার অনুরোধ করা হলো।" 
-            style="width:100%; height:150px; padding:15px; border-radius:10px; background:#0f172a; color:white; border:1px solid #334155; font-family: 'Hind Siliguri', sans-serif; font-size:15px; resize: none;"></textarea>
+            style="width:100%; height:150px; padding:15px; border-radius:10px; background:#0f172a; color:white; border:1px solid #334155; font-family: 'Noto Serif Bengali', sans-serif; font-size:15px; resize: none;"></textarea>
             <div style="display: flex; gap: 10px;">
                 <button onclick="processBroadcast()" id="sendMsgBtn" style="flex:2; background: linear-gradient(135deg, #6366f1 0%, #4338ca 100%); color: white; padding: 15px; border: none; border-radius: 8px; font-weight: bold; cursor: pointer; font-size: 16px;">
                     <i class="fas fa-share-all"></i> সকল সদস্যকে মেইল করুন
@@ -7013,7 +7242,7 @@ function previewResolution() {
   modal.style.cssText = "position:fixed;inset:0;background:rgba(0,0,0,0.92);z-index:2000;overflow-y:auto;padding:20px;";
   modal.innerHTML = `
   <div style="background:white;color:#333;width:95%;max-width:820px;border-radius:10px;padding:30px;
-              font-family:'Hind Siliguri',Arial,sans-serif;font-size:11px;margin:auto;">
+              font-family:'Noto Serif Bengali',Arial,sans-serif;font-size:11px;margin:auto;">
     <div style="text-align:right;margin-bottom:15px;">
       <button onclick="document.getElementById('resPreviewModal').remove()"
         style="background:#ef4444;color:white;border:none;padding:7px 20px;border-radius:6px;cursor:pointer;font-size:13px;">
@@ -7580,7 +7809,7 @@ async function printSelectedMembers() {
 function showMemberTransferUI() {
   const contentArea = document.getElementById("admin-content-area");
   contentArea.innerHTML = 
-    `<div style="background: #1e293b; padding: 25px; border-radius: 12px; border: 1px solid #334155; max-width: 900px; margin: auto; color: #f8fafc; font-family: 'Hind Siliguri', sans-serif;">
+    `<div style="background: #1e293b; padding: 25px; border-radius: 12px; border: 1px solid #334155; max-width: 900px; margin: auto; color: #f8fafc; font-family: 'Noto Serif Bengali', sans-serif;">
       <h3 style="color: #6d28d9; border-bottom: 3px solid #6d28d9; padding-bottom: 10px; margin-bottom: 20px; text-align: center;">
         <i class="fas fa-exchange-alt"></i> সদস্য মালিকানা পরিবর্তন
       </h3>
@@ -7854,7 +8083,7 @@ function _renderDocUI() {
     <div style="background:#1e293b;padding:15px;border-radius:10px;margin-bottom:18px;">
       <label style="font-size:12px;color:#94a3b8;display:block;margin-bottom:8px;"><i class="fas fa-list"></i> নথির ধরন নির্বাচন করুন:</label>
       <select id="docTypeSelect" onchange="_docOnTypeChange()"
-        style="width:100%;padding:12px;border-radius:8px;background:#0f172a;color:white;border:2px solid #06b6d4;font-size:14px;font-family:'Hind Siliguri',sans-serif;cursor:pointer;">
+        style="width:100%;padding:12px;border-radius:8px;background:#0f172a;color:white;border:2px solid #06b6d4;font-size:14px;font-family:'Noto Serif Bengali',sans-serif;cursor:pointer;">
         <option value="">── নথির ধরন বেছে নিন ──</option>
         <optgroup label="👤 সদস্য সংক্রান্ত">
           <option value="member_cert">সদস্য প্রত্যায়ন পত্র</option>
@@ -7877,7 +8106,7 @@ function _renderDocUI() {
     <div id="docFieldsArea"></div>
     <div id="docPrintBtnArea" style="display:none;margin-top:16px;">
       <button id="docGenBtn" onclick="_docGenerate()"
-        style="width:100%;padding:14px;background:linear-gradient(135deg,#06b6d4,#0891b2);color:white;border:none;border-radius:10px;font-size:15px;font-weight:bold;cursor:pointer;font-family:'Hind Siliguri',sans-serif;">
+        style="width:100%;padding:14px;background:linear-gradient(135deg,#06b6d4,#0891b2);color:white;border:none;border-radius:10px;font-size:15px;font-weight:bold;cursor:pointer;font-family:'Noto Serif Bengali',sans-serif;">
         <i class="fas fa-file-pdf"></i>&nbsp; PDF ডাউনলোড করুন
       </button>
     </div>
@@ -7907,12 +8136,12 @@ function _docOnTypeChange() {
   function mSel(req) {
     return '<div style="margin-bottom:14px;">'
       +'<label style="font-size:12px;color:#94a3b8;display:block;margin-bottom:5px;">সদস্য নির্বাচন করুন'+(req?' <span style="color:#ef4444;">*</span>':'')+'</label>'
-      +'<select id="df_member" style="width:100%;box-sizing:border-box;padding:10px;border-radius:8px;background:#0f172a;color:white;border:1px solid #06b6d4;font-size:13px;font-family:\'Hind Siliguri\',sans-serif;">'
+      +'<select id="df_member" style="width:100%;box-sizing:border-box;padding:10px;border-radius:8px;background:#0f172a;color:white;border:1px solid #06b6d4;font-size:13px;font-family:\'Noto Serif Bengali\',sans-serif;">'
       +'<option value="">── সদস্য বেছে নিন ──</option>'+mOpts+'</select></div>';
   }
   function tf(id,lbl,ph,req) {
     return '<div style="margin-bottom:14px;"><label style="font-size:12px;color:#94a3b8;display:block;margin-bottom:5px;">'+lbl+(req?' <span style="color:#ef4444;">*</span>':'')+'</label>'
-      +'<input type="text" id="'+id+'" placeholder="'+ph+'" style="width:100%;box-sizing:border-box;padding:10px;border-radius:8px;background:#0f172a;color:white;border:1px solid #334155;font-size:13px;font-family:\'Hind Siliguri\',sans-serif;"></div>';
+      +'<input type="text" id="'+id+'" placeholder="'+ph+'" style="width:100%;box-sizing:border-box;padding:10px;border-radius:8px;background:#0f172a;color:white;border:1px solid #334155;font-size:13px;font-family:\'Noto Serif Bengali\',sans-serif;"></div>';
   }
   function nf(id,lbl,ph) {
     return '<div style="margin-bottom:14px;"><label style="font-size:12px;color:#94a3b8;display:block;margin-bottom:5px;">'+lbl+'</label>'
@@ -7924,7 +8153,7 @@ function _docOnTypeChange() {
   }
   function af(id,lbl,ph) {
     return '<div style="margin-bottom:14px;"><label style="font-size:12px;color:#94a3b8;display:block;margin-bottom:5px;">'+lbl+'</label>'
-      +'<textarea id="'+id+'" placeholder="'+ph+'" rows="4" style="width:100%;box-sizing:border-box;padding:10px;border-radius:8px;background:#0f172a;color:white;border:1px solid #334155;font-size:13px;font-family:\'Hind Siliguri\',sans-serif;resize:vertical;"></textarea></div>';
+      +'<textarea id="'+id+'" placeholder="'+ph+'" rows="4" style="width:100%;box-sizing:border-box;padding:10px;border-radius:8px;background:#0f172a;color:white;border:1px solid #334155;font-size:13px;font-family:\'Noto Serif Bengali\',sans-serif;resize:vertical;"></textarea></div>';
   }
   function sec(title, body) {
     return '<div style="background:#1e293b;padding:16px;border-radius:10px;margin-bottom:14px;border-left:3px solid #06b6d4;">'
@@ -8033,7 +8262,7 @@ function _docLetterhead() {
     +(logo ? '<img src="'+logo+'" style="height:62px;width:auto;display:block;">' : '')
     +'</div>'
     +'<div style="display:table-cell;vertical-align:middle;text-align:center;">'
-    +'<h1 style="color:#0f766e;font-size:19px;font-weight:700;margin:0 0 2px;font-family:\'Hind Siliguri\',Arial,sans-serif;">বন্ধুমহল সমিতি ২০১৩</h1>'
+    +'<h1 style="color:#0f766e;font-size:19px;font-weight:700;margin:0 0 2px;font-family:\'Noto Serif Bengali\',Arial,sans-serif;">বন্ধুমহল সমিতি ২০১৩</h1>'
     +'<p style="color:#555;font-size:11px;margin:1px 0;">প্রতিষ্ঠিত: ২০২৬ | লেবুখালী, দুমকি, পটুয়াখালী</p>'
     +'<p style="color:#555;font-size:11px;margin:1px 0;">&#127760; sites.google.com/view/bondhumohol2013</p>'
     +'</div>'
@@ -8053,7 +8282,7 @@ function _docSig(extra) {
   function _sc(sign, name, role) {
     return '<div style="display:table-cell;width:33.33%;text-align:center;padding:0 4px;">'
       + _si(sign)
-      +'<div style="border-top:1.5px solid #333;padding-top:3px;font-size:11.5px;font-weight:700;color:#222;font-family:\'Hind Siliguri\',Arial,sans-serif;">'
+      +'<div style="border-top:1.5px solid #333;padding-top:3px;font-size:11.5px;font-weight:700;color:#222;font-family:\'Noto Serif Bengali\',Arial,sans-serif;">'
       +(name ? name : '')
       +'</div>'
       +'<div style="font-size:10px;color:#555;margin-top:2px;">'+role+'<br>বন্ধুমহল সমিতি ২০১৩</div>'
@@ -8074,7 +8303,7 @@ function _docPrintWrap(title, body) {
     +'<link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@300;400;500;600;700&display=swap" rel="stylesheet">'
     +'<style>'
     +'* { margin:0; padding:0; box-sizing:border-box; }'
-    +'body { font-family:"Hind Siliguri",Arial,sans-serif; font-size:12.5px; color:#222; background:#fff; padding:12px 18px; line-height:1.6; }'
+    +'body { font-family:"Noto Serif Bengali",Arial,sans-serif; font-size:12.5px; color:#222; background:#fff; padding:12px 18px; line-height:1.6; }'
     +'p { margin-bottom:8px; text-align:justify; }'
     +'h2 { font-size:15px; text-align:center; margin-bottom:6px; }'
     +'h3 { font-size:13px; }'
@@ -8463,7 +8692,7 @@ function _tProfitApproval() {
   gap: 6px;
   font-size: 13px;
   font-weight: 600;
-  font-family: 'Hind Siliguri', sans-serif;
+  font-family: 'Noto Serif Bengali', sans-serif;
   padding: 0 4px;
   white-space: nowrap;
   line-height: 1;
@@ -8561,7 +8790,7 @@ function _tProfitApproval() {
 #nt-new-content {
   width:100%; background:#060d1a; border:1px solid #1e3a8a;
   color:#e2e8f0; border-radius:8px; padding:10px;
-  font-family:'Hind Siliguri',sans-serif; font-size:14px;
+  font-family:'Noto Serif Bengali',sans-serif; font-size:14px;
   resize:vertical; min-height:70px; box-sizing:border-box; outline:none; transition:.2s;
 }
 #nt-new-content:focus { border-color:#3b82f6; }
@@ -8569,7 +8798,7 @@ function _tProfitApproval() {
   margin-top:10px;
   background:linear-gradient(135deg,#1d4ed8,#3b82f6);
   color:#fff; border:none; padding:9px 18px; border-radius:8px;
-  cursor:pointer; font-family:'Hind Siliguri',sans-serif;
+  cursor:pointer; font-family:'Noto Serif Bengali',sans-serif;
   font-weight:700; font-size:13px; transition:.2s;
 }
 #nt-add-btn:hover { opacity:.9; }
@@ -8592,14 +8821,14 @@ function _tProfitApproval() {
 .nt-item-controls { display:flex; gap:5px; flex-shrink:0; flex-direction:column; align-items:flex-end; }
 .nt-toggle-btn {
   border:1px solid #334155; border-radius:20px; padding:3px 10px;
-  font-size:11px; cursor:pointer; font-family:'Hind Siliguri',sans-serif;
+  font-size:11px; cursor:pointer; font-family:'Noto Serif Bengali',sans-serif;
   background:#0a1628; color:#64748b; transition:.2s; white-space:nowrap;
 }
 .nt-toggle-btn.active { background:rgba(16,185,129,.15); color:#10b981; border-color:#10b981; }
 .nt-row-actions { display:flex; gap:5px; }
 .nt-edit-btn,.nt-del-btn {
   border:none; border-radius:6px; padding:4px 10px; cursor:pointer;
-  font-size:11px; font-family:'Hind Siliguri',sans-serif; transition:.2s;
+  font-size:11px; font-family:'Noto Serif Bengali',sans-serif; transition:.2s;
 }
 .nt-edit-btn { background:rgba(59,130,246,.15); color:#60a5fa; }
 .nt-del-btn  { background:rgba(239,68,68,.15);  color:#f87171; }
@@ -8607,13 +8836,13 @@ function _tProfitApproval() {
 .nt-del-btn:hover  { background:rgba(239,68,68,.35); }
 .nt-edit-input {
   width:100%; background:#060d1a; border:1px solid #3b82f6; color:#e2e8f0;
-  border-radius:6px; padding:7px; font-family:'Hind Siliguri',sans-serif;
+  border-radius:6px; padding:7px; font-family:'Noto Serif Bengali',sans-serif;
   font-size:13px; box-sizing:border-box; outline:none; resize:vertical; min-height:55px;
 }
 .nt-save-edit-btn {
   background:linear-gradient(135deg,#10b981,#059669); color:#fff; border:none;
   padding:5px 12px; border-radius:6px; cursor:pointer;
-  font-size:12px; font-family:'Hind Siliguri',sans-serif; margin-top:6px;
+  font-size:12px; font-family:'Noto Serif Bengali',sans-serif; margin-top:6px;
 }
 </style>
 
@@ -8994,7 +9223,7 @@ function _tProfitApproval() {
     — বিদ্যমান কোনো ফাংশনের নাম/আচরণ/parameter পরিবর্তন করা হয়নি।
 -->
 <style>
-  #pwaCenterModal,#pwaPreviewModal{display:none;position:fixed;inset:0;z-index:8500;background:rgba(2,6,23,.88);backdrop-filter:blur(8px);align-items:center;justify-content:center;padding:14px;font-family:'Hind Siliguri',sans-serif}
+  #pwaCenterModal,#pwaPreviewModal{display:none;position:fixed;inset:0;z-index:8500;background:rgba(2,6,23,.88);backdrop-filter:blur(8px);align-items:center;justify-content:center;padding:14px;font-family:'Noto Serif Bengali',sans-serif}
   #pwaCenterModal.pwa-open,#pwaPreviewModal.pwa-open{display:flex}
   #pwaCenterBox{width:min(980px,100%);max-height:94vh;overflow:hidden;display:flex;flex-direction:column;color:#e2e8f0;background:#0b1220;border:1px solid #263a54;border-radius:20px;box-shadow:0 28px 90px #000a}
   .pwa-head{display:flex;align-items:center;gap:13px;padding:18px 20px;background:linear-gradient(135deg,#064e3b,#075e54 52%,#0f766e)}
@@ -9003,15 +9232,15 @@ function _tProfitApproval() {
   .pwa-close,.pwa-preview-close{border:0;background:#ffffff20;color:#fff;border-radius:9px;width:34px;height:34px;font-size:21px;cursor:pointer}.pwa-close:hover,.pwa-preview-close:hover{background:#ef4444aa}
   .pwa-body{padding:18px;overflow:auto}.pwa-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:16px}
   .pwa-stat{border:1px solid #263a54;border-radius:13px;padding:13px;background:linear-gradient(145deg,#111f33,#0f172a)}.pwa-stat b{display:block;font-size:23px;color:#6ee7b7}.pwa-stat span{color:#94a3b8;font-size:12px}
-  .pwa-toolbar{display:flex;gap:9px;align-items:center;flex-wrap:wrap;margin-bottom:13px}.pwa-search{flex:1 1 260px;min-width:180px;padding:11px 13px;border-radius:10px;border:1px solid #263a54;background:#07101d;color:#fff;outline:none;font:13px 'Hind Siliguri',sans-serif}.pwa-search:focus{border-color:#10b981;box-shadow:0 0 0 3px #10b98124}
-  .pwa-btn{border:0;border-radius:9px;padding:10px 13px;cursor:pointer;color:#fff;font:600 12px 'Hind Siliguri',sans-serif;transition:.2s}.pwa-btn:hover{filter:brightness(1.13);transform:translateY(-1px)}.pwa-btn:disabled{opacity:.45;cursor:not-allowed;transform:none}.pwa-btn-blue{background:#1d4ed8}.pwa-btn-muted{background:#25344a}.pwa-btn-wa{background:#128c7e}.pwa-btn-group{background:#7c3aed}.pwa-btn-amber{background:#b45309}
-  .pwa-tabbar{display:flex;gap:8px;margin-bottom:14px;border-bottom:1px solid #263a54;padding-bottom:0}.pwa-tab{border:0;background:transparent;color:#94a3b8;padding:10px 6px;font:600 13px 'Hind Siliguri',sans-serif;cursor:pointer;border-bottom:2px solid transparent;margin-bottom:-1px}.pwa-tab:hover{color:#e2e8f0}.pwa-tab.pwa-tab-active{color:#6ee7b7;border-bottom-color:#10b981}.pwa-tab.pwa-tab-active.pwa-tab-amber{color:#fbbf24;border-bottom-color:#f59e0b}
+  .pwa-toolbar{display:flex;gap:9px;align-items:center;flex-wrap:wrap;margin-bottom:13px}.pwa-search{flex:1 1 260px;min-width:180px;padding:11px 13px;border-radius:10px;border:1px solid #263a54;background:#07101d;color:#fff;outline:none;font:13px 'Noto Serif Bengali',sans-serif}.pwa-search:focus{border-color:#10b981;box-shadow:0 0 0 3px #10b98124}
+  .pwa-btn{border:0;border-radius:9px;padding:10px 13px;cursor:pointer;color:#fff;font:600 12px 'Noto Serif Bengali',sans-serif;transition:.2s}.pwa-btn:hover{filter:brightness(1.13);transform:translateY(-1px)}.pwa-btn:disabled{opacity:.45;cursor:not-allowed;transform:none}.pwa-btn-blue{background:#1d4ed8}.pwa-btn-muted{background:#25344a}.pwa-btn-wa{background:#128c7e}.pwa-btn-group{background:#7c3aed}.pwa-btn-amber{background:#b45309}
+  .pwa-tabbar{display:flex;gap:8px;margin-bottom:14px;border-bottom:1px solid #263a54;padding-bottom:0}.pwa-tab{border:0;background:transparent;color:#94a3b8;padding:10px 6px;font:600 13px 'Noto Serif Bengali',sans-serif;cursor:pointer;border-bottom:2px solid transparent;margin-bottom:-1px}.pwa-tab:hover{color:#e2e8f0}.pwa-tab.pwa-tab-active{color:#6ee7b7;border-bottom-color:#10b981}.pwa-tab.pwa-tab-active.pwa-tab-amber{color:#fbbf24;border-bottom-color:#f59e0b}
   .pwa-superadmin-note{display:flex;gap:8px;align-items:center;border:1px dashed #92400e;background:#78350f26;border-radius:11px;padding:9px 13px;margin-bottom:12px;color:#fde68a;font-size:11.5px}
   .pwa-status-sent{color:#a7f3d0;background:#05966924;border-color:#065f46}
   .pwa-selection{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;padding:11px 13px;margin-bottom:12px;border:1px dashed #2f5272;border-radius:11px;background:#0f766e1a}.pwa-selection strong{color:#a7f3d0;font-size:13px}.pwa-selection-actions{display:flex;gap:7px;flex-wrap:wrap}
   .pwa-list{display:flex;flex-direction:column;gap:8px}.pwa-row{display:flex;align-items:center;gap:11px;padding:12px;border:1px solid #1d3048;border-radius:12px;background:#0e1a2b;transition:.2s}.pwa-row:hover{border-color:#10b981;background:#102236}.pwa-check{width:18px;height:18px;accent-color:#10b981;flex:0 0 auto}.pwa-row-main{flex:1;min-width:0}.pwa-row-title{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.pwa-row-title b{color:#f8fafc;font-size:14px}.pwa-id{color:#fbbf24;font-size:11px}.pwa-row-meta{margin-top:4px;color:#94a3b8;font-size:12px;line-height:1.55}.pwa-row-actions{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}.pwa-status{display:inline-flex;align-items:center;gap:4px;border-radius:20px;padding:3px 8px;font-size:10px;font-weight:bold;color:#fde68a;background:#d977061f;border:1px solid #92400e}
   .pwa-empty,.pwa-loading{text-align:center;padding:38px 15px;color:#64748b;border:1px dashed #263a54;border-radius:12px;font-size:13px}.pwa-note{color:#64748b;font-size:11px;text-align:center;padding-top:13px}
-  .pwa-preview-box{width:min(570px,100%);background:#101b2c;border:1px solid #2b4561;border-radius:16px;overflow:hidden;box-shadow:0 22px 70px #000a}.pwa-preview-head{display:flex;justify-content:space-between;align-items:center;padding:14px 16px;background:#1e3a5f;color:#fff}.pwa-preview-head h3{margin:0;font-size:16px}.pwa-template-area{padding:13px 16px 0}.pwa-template-area label{display:block;color:#94a3b8;font-size:11px;margin-bottom:5px}.pwa-template-select,.pwa-custom{box-sizing:border-box;width:100%;border:1px solid #2b4561;border-radius:8px;background:#07101d;color:#fff;padding:9px 10px;font:13px 'Hind Siliguri',sans-serif}.pwa-custom{min-height:70px;margin-top:8px;resize:vertical;display:none}.pwa-preview-text{white-space:pre-wrap;word-break:break-word;margin:14px 16px;padding:14px;min-height:160px;max-height:42vh;overflow:auto;border:1px solid #263a54;border-radius:10px;background:#07101d;color:#d1fae5;font-size:13px;line-height:1.75}.pwa-preview-actions{display:flex;gap:8px;padding:0 16px 16px;flex-wrap:wrap}.pwa-preview-actions .pwa-btn{flex:1 1 145px}
+  .pwa-preview-box{width:min(570px,100%);background:#101b2c;border:1px solid #2b4561;border-radius:16px;overflow:hidden;box-shadow:0 22px 70px #000a}.pwa-preview-head{display:flex;justify-content:space-between;align-items:center;padding:14px 16px;background:#1e3a5f;color:#fff}.pwa-preview-head h3{margin:0;font-size:16px}.pwa-template-area{padding:13px 16px 0}.pwa-template-area label{display:block;color:#94a3b8;font-size:11px;margin-bottom:5px}.pwa-template-select,.pwa-custom{box-sizing:border-box;width:100%;border:1px solid #2b4561;border-radius:8px;background:#07101d;color:#fff;padding:9px 10px;font:13px 'Noto Serif Bengali',sans-serif}.pwa-custom{min-height:70px;margin-top:8px;resize:vertical;display:none}.pwa-preview-text{white-space:pre-wrap;word-break:break-word;margin:14px 16px;padding:14px;min-height:160px;max-height:42vh;overflow:auto;border:1px solid #263a54;border-radius:10px;background:#07101d;color:#d1fae5;font-size:13px;line-height:1.75}.pwa-preview-actions{display:flex;gap:8px;padding:0 16px 16px;flex-wrap:wrap}.pwa-preview-actions .pwa-btn{flex:1 1 145px}
   @media(max-width:620px){#pwaCenterModal{padding:0;align-items:stretch}#pwaCenterBox{width:100%;max-height:100vh;border-radius:0}.pwa-body{padding:12px}.pwa-stat{padding:10px 8px}.pwa-stat b{font-size:19px}.pwa-stat span{font-size:10px}.pwa-row{align-items:flex-start}.pwa-row-actions{flex-direction:column}.pwa-row-actions .pwa-btn{white-space:nowrap;padding:8px 9px}}
 </style>
 
@@ -10378,7 +10607,7 @@ function _tProfitApproval() {
     position:fixed; inset:0; z-index:9000;
     background:rgba(0,0,0,.78); backdrop-filter:blur(6px);
     display:flex; align-items:center; justify-content:center; padding:10px;
-    font-family:'Hind Siliguri',sans-serif;
+    font-family:'Noto Serif Bengali',sans-serif;
   }
   #spdModal .spd-box {
     width:min(100%,440px); max-height:96vh; overflow-y:auto;
@@ -10455,7 +10684,7 @@ function _tProfitApproval() {
   #spdModal .spd-actions { display:flex; gap:9px; }
   #spdModal .spd-btn {
     flex:1; border:none; border-radius:11px; padding:13px 10px; cursor:pointer;
-    color:#fff; font:700 15px 'Hind Siliguri',sans-serif;
+    color:#fff; font:700 15px 'Noto Serif Bengali',sans-serif;
   }
   #spdModal .spd-btn.start { background:linear-gradient(135deg,#047857,#059669); }
   #spdModal .spd-btn.stop  { background:linear-gradient(135deg,#b91c1c,#dc2626); }
@@ -10475,7 +10704,7 @@ function _tProfitApproval() {
     position:fixed; right:12px; bottom:86px; z-index:9000; width:132px; touch-action:none;
     background:#0a1628; color:#f0fdf4; border:1px solid #1a3a5c; border-radius:16px;
     box-shadow:0 12px 40px rgba(0,0,0,.6); padding:8px 8px 6px; text-align:center;
-    font-family:'Hind Siliguri',sans-serif; user-select:none;
+    font-family:'Noto Serif Bengali',sans-serif; user-select:none;
   }
   #spdMini.over { background:#7f1d1d; border-color:#ef4444; }
   #spdMini .m-num { font-size:46px; font-weight:900; line-height:1; font-variant-numeric:tabular-nums; cursor:grab; }
@@ -10720,11 +10949,11 @@ function _tProfitApproval() {
     var x = c.getContext("2d"); if (!x) return;
     x.fillStyle = over ? "#991b1b" : "#0a1628"; x.fillRect(0, 0, c.width, c.height);
     x.textAlign = "center";
-    x.fillStyle = "#f0fdf4"; x.font = "900 120px 'Hind Siliguri',sans-serif";
+    x.fillStyle = "#f0fdf4"; x.font = "900 120px 'Noto Serif Bengali',sans-serif";
     x.fillText(bn(Math.round(kmh)), c.width / 2, 130);
-    x.fillStyle = "#7dd3fc"; x.font = "600 24px 'Hind Siliguri',sans-serif";
+    x.fillStyle = "#7dd3fc"; x.font = "600 24px 'Noto Serif Bengali',sans-serif";
     x.fillText("কিমি/ঘণ্টা", c.width / 2, 168);
-    x.fillStyle = "#94a3b8"; x.font = "20px 'Hind Siliguri',sans-serif";
+    x.fillStyle = "#94a3b8"; x.font = "20px 'Noto Serif Bengali',sans-serif";
     x.fillText("সর্বোচ্চ " + bn(Math.round(S.max)) + "  ·  " + bn((S.dist / 1000).toFixed(2)) + " কিমি", c.width / 2, 208);
   }
 
@@ -10748,7 +10977,7 @@ function _tProfitApproval() {
       pw.document.body.setAttribute("style", "margin:0");
       pw.document.body.innerHTML =
         '<div id="pRoot" style="box-sizing:border-box;height:100vh;background:#0a1628;color:#f0fdf4;text-align:center;' +
-        "font-family:'Hind Siliguri',sans-serif;padding:10px 8px;display:flex;flex-direction:column;justify-content:center\">" +
+        "font-family:'Noto Serif Bengali',sans-serif;padding:10px 8px;display:flex;flex-direction:column;justify-content:center\">" +
         '<div id="pNum" style="font-size:78px;font-weight:900;line-height:1">০</div>' +
         '<div style="font-size:13px;color:#7dd3fc">কিমি/ঘণ্টা</div>' +
         '<div id="pSub" style="font-size:12px;color:#94a3b8;margin:6px 0 8px"></div>' +
@@ -10931,7 +11160,7 @@ function _tProfitApproval() {
     position:fixed; z-index:3500; padding:6px;
     background:#0f1b2e; border:1px solid #1e3a5c; border-radius:14px;
     box-shadow:0 18px 50px rgba(0,0,0,.65);
-    font-family:'Hind Siliguri',sans-serif;
+    font-family:'Noto Serif Bengali',sans-serif;
     animation:bmMoreIn .15s ease;
   }
   @keyframes bmMoreIn { from { opacity:0; transform:translateY(-6px); } to { opacity:1; transform:none; } }
@@ -10940,7 +11169,7 @@ function _tProfitApproval() {
     display:flex; align-items:center; gap:12px; width:100%;
     background:transparent; border:0; border-radius:10px;
     padding:10px 12px; cursor:pointer; text-align:left;
-    color:#e2e8f0; font:600 14px 'Hind Siliguri',sans-serif;
+    color:#e2e8f0; font:600 14px 'Noto Serif Bengali',sans-serif;
   }
   #bmMoreMenu .bm-more-item:hover,
   #bmMoreMenu .bm-more-item:focus { background:#16314f; outline:none; }
@@ -11072,18 +11301,21 @@ function _tProfitApproval() {
 <script>
 /* ===== টিভি অ্যাপ ডাউনলোড (APK / EXE) — লিংক আসে Cloudflare/GitHub-এর sources.json থেকে (তিনটি ঠিকানা, একটি বন্ধ থাকলে অন্যটি) ===== */
 (function () {
-  var MIRRORS = ["https://bms-tv.sumon-uhf.workers.dev", "https://bms-tv.bondhumoholsomiti-2013-775.workers.dev", "https://bm-somiti.github.io/bms"];
+  var MIRRORS = ["https://bms-tv.sumon-uhf.workers.dev", "https://bms-tv.bondhumoholsomiti-2013-775.workers.dev", "https://bm-somiti.github.io/bms", "https://raw.githubusercontent.com/crimebsl23-dot/bms-tv/main"];
   function direct(u) {
     var m = (u || "").match(/drive\.google\.com\/(?:file\/d\/|open\?id=|uc\?[^#]*id=)([\w-]+)/);
     return m ? "https://drive.usercontent.google.com/download?id=" + m[1] + "&export=download&confirm=t" : u;
   }
   function esc(t) { var d = document.createElement("div"); d.textContent = t == null ? "" : String(t); return d.innerHTML; }
+  function isLoginGatedUrl(u) {
+    return /github\.com\/[^/]+\/[^/]+\/(?:actions|suites)\//i.test(u || "");
+  }
   window.openTvAppDownload = function () {
     var old = document.getElementById("tvAppDl"); if (old) old.remove();
     var w = document.createElement("div");
     w.id = "tvAppDl";
     w.style.cssText = "position:fixed;inset:0;background:rgba(0,0,0,.65);z-index:100000;display:flex;align-items:center;justify-content:center;padding:16px;";
-    w.innerHTML = '<div style="background:#1e293b;color:#fff;border-radius:16px;max-width:380px;width:100%;padding:22px;border:1px solid #f59e0b;font-family:\'Hind Siliguri\',sans-serif;">' +
+    w.innerHTML = '<div style="background:#1e293b;color:#fff;border-radius:16px;max-width:380px;width:100%;padding:22px;border:1px solid #f59e0b;font-family:\'Noto Serif Bengali\',sans-serif;">' +
       '<h3 style="margin:0 0 6px;color:#f59e0b;text-align:center;"><i class="fas fa-tv"></i> বন্ধুমহল টিভি অ্যাপ</h3>' +
       '<p style="font-size:12px;color:#94a3b8;text-align:center;margin:0 0 14px;">বাটন চাপলে ডাউনলোড শুরু হবে। ডাউনলোড শেষে ফাইলটি খুলে ইনস্টল করুন।</p>' +
       '<div id="tvAppBtns" style="display:flex;flex-direction:column;gap:10px;"><div style="text-align:center;color:#94a3b8;"><i class="fas fa-spinner fa-spin"></i> লোড হচ্ছে...</div></div>' +
@@ -11093,7 +11325,9 @@ function _tProfitApproval() {
     w.addEventListener("click", function (e) { if (e.target === w || e.target.id === "tvAppClose") w.remove(); });
     var box = w.querySelector("#tvAppBtns");
     var DEF = {
-      android: { label: "অ্যান্ড্রয়েড অ্যাপ (APK)", url: "https://github.com/bm-somiti/bms/releases/latest/download/BondhumohalTV.apk" }
+      android: { label: "অ্যান্ড্রয়েড অ্যাপ (APK)", url: "https://github.com/crimebsl23-dot/bms/releases/latest/download/BondhumohalTV.apk" },
+      windows: { label: "উইন্ডোজ ইনস্টলার (Setup EXE)", url: "https://github.com/crimebsl23-dot/bms/releases/latest/download/BondhumohalTV-Setup.exe" },
+      windows_portable: { label: "উইন্ডোজ পোর্টেবল (ইনস্টল ছাড়া)", url: "https://github.com/crimebsl23-dot/bms/releases/latest/download/BondhumohalTV-Portable.exe" }
     };
     var ico = { android: "fa-brands fa-android", windows: "fa-brands fa-windows", windows_portable: "fa-brands fa-windows" };
     function render(apps) {
@@ -11112,9 +11346,11 @@ function _tProfitApproval() {
         var apps = {};   /* সম্পর্কিত লিংক ("BondhumohalTV.apk") যে ঠিকানা সাড়া দিল তার সাথে জোড়া */
         Object.keys(j.apps).forEach(function (k) {
           var a = j.apps[k]; if (!a || typeof a !== "object" || !a.url) return;
-          apps[k] = { label: a.label, url: /^https?:\/\//.test(a.url) ? a.url : MIRRORS[i] + "/" + String(a.url).replace(/^\//, "") };
+          var resolved = /^https?:\/\//.test(a.url) ? a.url : MIRRORS[i] + "/" + String(a.url).replace(/^\//, "");
+          if (isLoginGatedUrl(resolved)) resolved = (DEF[k] && DEF[k].url) || "";
+          if (resolved) apps[k] = { label: a.label, url: resolved };
         });
-        render(apps);
+        if (Object.keys(apps).length) render(apps);
       }).catch(function () { tryMirror(i + 1); });
     })(0);
   };
@@ -11142,7 +11378,7 @@ function _tProfitApproval() {
   #moreMenuBtn.bm-bday-alert::after {
     content:attr(data-bday); position:absolute; top:-7px; right:-7px;
     min-width:18px; height:18px; padding:0 4px; border-radius:9px;
-    background:#fff; color:#dc2626; font:800 11px/18px 'Hind Siliguri',sans-serif; text-align:center;
+    background:#fff; color:#dc2626; font:800 11px/18px 'Noto Serif Bengali',sans-serif; text-align:center;
     box-shadow:0 1px 4px rgba(0,0,0,.4);
   }
   @keyframes bmBdayPulse {
@@ -11152,7 +11388,7 @@ function _tProfitApproval() {
 
   #bmBdayModal { position:fixed; inset:0; z-index:4000; background:rgba(0,0,0,.72);
     display:flex; align-items:center; justify-content:center; padding:12px;
-    font-family:'Hind Siliguri',sans-serif; }
+    font-family:'Noto Serif Bengali',sans-serif; }
   #bmBdayModal .bd-box { width:100%; max-width:460px; max-height:92vh; display:flex; flex-direction:column;
     background:#0b141a; border-radius:16px; overflow:hidden; box-shadow:0 24px 70px rgba(0,0,0,.7); }
   #bmBdayModal .bd-head { display:flex; align-items:center; gap:10px; padding:12px 14px;
@@ -11167,10 +11403,10 @@ function _tProfitApproval() {
   #bmBdayModal .bd-who small { color:#8696a0; font-weight:400; }
   #bmBdayModal textarea.bd-msg { width:100%; box-sizing:border-box; min-height:120px; resize:vertical;
     background:#005c4b; color:#e9edef; border:0; border-radius:12px 12px 2px 12px; padding:10px 12px;
-    font:400 14px/1.55 'Hind Siliguri',sans-serif; }
+    font:400 14px/1.55 'Noto Serif Bengali',sans-serif; }
   #bmBdayModal .bd-row { display:flex; gap:8px; margin-top:8px; flex-wrap:wrap; }
   #bmBdayModal .bd-btn { flex:1; min-width:120px; border:0; border-radius:10px; padding:9px 10px; cursor:pointer;
-    font:700 13px 'Hind Siliguri',sans-serif; color:#fff; background:#334155; }
+    font:700 13px 'Noto Serif Bengali',sans-serif; color:#fff; background:#334155; }
   #bmBdayModal .bd-btn.wa  { background:#25d366; color:#06281a; }
   #bmBdayModal .bd-btn.grp { background:#128c7e; }
   #bmBdayModal .bd-note { color:#8696a0; font-size:11px; margin-top:4px; }
@@ -11353,7 +11589,7 @@ function _tProfitApproval() {
 -->
 <style>
   #bmBdListModal { position:fixed; inset:0; z-index:4000; background:rgba(0,0,0,.72);
-    display:flex; align-items:center; justify-content:center; padding:12px; font-family:'Hind Siliguri',sans-serif; }
+    display:flex; align-items:center; justify-content:center; padding:12px; font-family:'Noto Serif Bengali',sans-serif; }
   #bmBdListModal .bl-box { width:100%; max-width:480px; max-height:92vh; display:flex; flex-direction:column;
     background:#0f1b2e; border:1px solid #1e3a5c; border-radius:16px; overflow:hidden; box-shadow:0 24px 70px rgba(0,0,0,.7); color:#e2e8f0; }
   #bmBdListModal .bl-head { display:flex; align-items:center; gap:8px; padding:12px 14px; background:linear-gradient(135deg,#be123c,#f97316); color:#fff; }
@@ -11367,7 +11603,7 @@ function _tProfitApproval() {
   #bmBdListModal .bl-row.today { background:#4c0519; border-color:#ef4444; }
   #bmBdListModal .bl-row.past { opacity:.6; }
   #bmBdListModal .bl-day { flex:0 0 auto; width:44px; height:44px; border-radius:10px; display:grid; place-items:center;
-    background:#1e3a5c; font:800 17px 'Hind Siliguri',sans-serif; }
+    background:#1e3a5c; font:800 17px 'Noto Serif Bengali',sans-serif; }
   #bmBdListModal .bl-row.today .bl-day { background:#ef4444; }
   #bmBdListModal .bl-info { flex:1; min-width:0; }
   #bmBdListModal .bl-name { font-weight:700; font-size:14px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
@@ -11516,7 +11752,7 @@ function _tProfitApproval() {
 -->
 <style>
   #bmDmModal { position:fixed; inset:0; z-index:4000; background:rgba(0,0,0,.72); display:flex;
-    align-items:center; justify-content:center; padding:10px; font-family:'Hind Siliguri',sans-serif; }
+    align-items:center; justify-content:center; padding:10px; font-family:'Noto Serif Bengali',sans-serif; }
   #bmDmModal .dm-box { width:100%; max-width:1000px; height:min(92vh,760px); display:flex; flex-direction:column;
     background:#0f1b2e; border:1px solid #1e3a5c; border-radius:16px; overflow:hidden; color:#e2e8f0;
     box-shadow:0 24px 70px rgba(0,0,0,.7); }
@@ -11526,13 +11762,13 @@ function _tProfitApproval() {
   #bmDmModal .dm-x { background:rgba(255,255,255,.18); border:0; color:#fff; width:34px; height:34px; border-radius:50%; font-size:16px; cursor:pointer; }
   #bmDmModal .dm-tabs { display:flex; gap:8px; padding:10px 12px 0; overflow-x:auto; }
   #bmDmModal .dm-tab { flex:0 0 auto; border:1px solid #1e3a5c; background:#13243b; color:#cbd5e1; padding:8px 12px;
-    border-radius:10px; cursor:pointer; font:600 13px 'Hind Siliguri',sans-serif; }
+    border-radius:10px; cursor:pointer; font:600 13px 'Noto Serif Bengali',sans-serif; }
   #bmDmModal .dm-tab.on { background:#0f766e; border-color:#14b8a6; color:#fff; }
   #bmDmModal .dm-desc { padding:6px 14px 0; font-size:12px; color:#94a3b8; }
   #bmDmModal .dm-opts { display:flex; flex-wrap:wrap; gap:10px 18px; align-items:center; padding:10px 14px; }
   #bmDmModal .dm-grp { display:flex; align-items:center; gap:6px; font-size:13px; }
   #bmDmModal .dm-grp label { cursor:pointer; display:flex; align-items:center; gap:4px; }
-  #bmDmModal select, #bmDmModal input[type=number] { background:#07101d; color:#fff; border:1px solid #334155; border-radius:8px; padding:6px 8px; font:13px 'Hind Siliguri',sans-serif; }
+  #bmDmModal select, #bmDmModal input[type=number] { background:#07101d; color:#fff; border:1px solid #334155; border-radius:8px; padding:6px 8px; font:13px 'Noto Serif Bengali',sans-serif; }
   #bmDmModal input[type=number] { width:78px; }
   #bmDmModal .dm-sum { padding:0 14px 6px; font-size:12px; color:#7dd3fc; min-height:18px; }
   #bmDmModal .dm-wrap { flex:1; overflow:auto; margin:0 12px; border:1px solid #1e3a5c; border-radius:10px; background:#0a1628; }
@@ -11544,12 +11780,12 @@ function _tProfitApproval() {
   #bmDmModal tr.tot td { background:#12355a; font-weight:800; position:sticky; bottom:0; }
   #bmDmModal .dm-empty { text-align:center; color:#94a3b8; padding:34px 10px; }
   #bmDmModal .dm-foot { display:flex; gap:10px; padding:12px; flex-wrap:wrap; }
-  #bmDmModal .dm-btn { flex:1; min-width:150px; border:0; border-radius:10px; padding:11px; cursor:pointer; color:#fff; font:700 14px 'Hind Siliguri',sans-serif; }
+  #bmDmModal .dm-btn { flex:1; min-width:150px; border:0; border-radius:10px; padding:11px; cursor:pointer; color:#fff; font:700 14px 'Noto Serif Bengali',sans-serif; }
   #bmDmModal .dm-btn.pdf { background:linear-gradient(135deg,#b91c1c,#dc2626); }
   #bmDmModal .dm-btn.xls { background:linear-gradient(135deg,#047857,#059669); }
   #bmDmModal .dm-btn.wa { background:linear-gradient(135deg,#128c7e,#25d366); color:#06281a; }
   #bmDmModal .dm-share { margin:0 12px 8px; padding:9px 12px; background:#0b2a22; border:1px solid #14b8a6; border-radius:10px; font-size:12px; color:#a7f3d0; }
-  #bmDmModal .dm-share button { margin-top:6px; border:0; border-radius:8px; padding:8px 12px; background:#25d366; color:#06281a; font:700 13px 'Hind Siliguri',sans-serif; cursor:pointer; }
+  #bmDmModal .dm-share button { margin-top:6px; border:0; border-radius:8px; padding:8px 12px; background:#25d366; color:#06281a; font:700 13px 'Noto Serif Bengali',sans-serif; cursor:pointer; }
   #bmDmModal .dm-btn:disabled { opacity:.5; cursor:not-allowed; }
   #bmDmModal .dm-note { padding:0 14px 8px; font-size:11px; color:#fbbf24; }
 </style>
@@ -11944,7 +12180,7 @@ function _tProfitApproval() {
 -->
 <style>
   #bmWelcome { position:fixed; inset:0; z-index:5000; background:rgba(2,8,20,.78); backdrop-filter:blur(5px);
-    display:flex; align-items:center; justify-content:center; padding:14px; font-family:'Hind Siliguri',sans-serif;
+    display:flex; align-items:center; justify-content:center; padding:14px; font-family:'Noto Serif Bengali',sans-serif;
     animation:bmWFade .25s ease; }
   @keyframes bmWFade { from { opacity:0; } to { opacity:1; } }
   @keyframes bmWPop  { from { opacity:0; transform:translateY(18px) scale(.94); } to { opacity:1; transform:none; } }
@@ -11978,7 +12214,7 @@ function _tProfitApproval() {
   #bmWelcome .w-cn { font-size:14px; font-weight:800; color:#e2e8f0; }
   #bmWelcome .w-cr { font-size:11px; color:#7dd3fc; }
   #bmWelcome .w-ok { margin:16px 0 18px; padding:10px 34px; border:0; border-radius:12px; cursor:pointer; color:#fff;
-    font:700 15px 'Hind Siliguri',sans-serif; background:linear-gradient(135deg,#047857,#059669); }
+    font:700 15px 'Noto Serif Bengali',sans-serif; background:linear-gradient(135deg,#047857,#059669); }
   #bmWelcome .w-ok:hover { filter:brightness(1.1); }
 </style>
 
@@ -12137,13 +12373,13 @@ function _tProfitApproval() {
 ════════════════════════════════════════════════════════════════
 -->
 <style>
-  #bmMcModal { position:fixed; inset:0; z-index:4100; background:rgba(0,0,0,.72); display:flex; align-items:center; justify-content:center; padding:10px; font-family:'Hind Siliguri',sans-serif; }
+  #bmMcModal { position:fixed; inset:0; z-index:4100; background:rgba(0,0,0,.72); display:flex; align-items:center; justify-content:center; padding:10px; font-family:'Noto Serif Bengali',sans-serif; }
   #bmMcModal .mc-box { width:100%; max-width:760px; height:min(94vh,820px); display:flex; flex-direction:column; background:#0f1b2e; border:1px solid #1e3a5c; border-radius:16px; overflow:hidden; color:#e2e8f0; box-shadow:0 24px 70px rgba(0,0,0,.7); }
   #bmMcModal .mc-head { display:flex; align-items:center; gap:10px; padding:12px 16px; background:linear-gradient(135deg,#0f766e,#0369a1); color:#fff; }
   #bmMcModal .mc-head b { flex:1; font-size:17px; }
   #bmMcModal .mc-x, #bmMcModal .mc-back { background:rgba(255,255,255,.18); border:0; color:#fff; width:34px; height:34px; border-radius:50%; font-size:15px; cursor:pointer; }
   #bmMcModal .mc-tabs { display:flex; gap:8px; padding:10px 12px 0; overflow-x:auto; }
-  #bmMcModal .mc-tab { flex:0 0 auto; border:1px solid #1e3a5c; background:#13243b; color:#cbd5e1; padding:7px 12px; border-radius:10px; cursor:pointer; font:600 13px 'Hind Siliguri',sans-serif; }
+  #bmMcModal .mc-tab { flex:0 0 auto; border:1px solid #1e3a5c; background:#13243b; color:#cbd5e1; padding:7px 12px; border-radius:10px; cursor:pointer; font:600 13px 'Noto Serif Bengali',sans-serif; }
   #bmMcModal .mc-tab.on { background:#0f766e; border-color:#14b8a6; color:#fff; }
   #bmMcModal .mc-body { flex:1; overflow:auto; padding:10px 12px; }
   #bmMcModal .mc-empty { text-align:center; color:#94a3b8; padding:40px 10px; }
@@ -12162,12 +12398,12 @@ function _tProfitApproval() {
   #bmMcModal .mc-msg.me { background:#0b3b36; border-color:#0f766e; }
   #bmMcModal .mc-msg.staff { border-color:#14b8a6; } #bmMcModal .mc-msg.system { background:#2e1f5a; border-color:#6d28d9; }
   #bmMcModal .mc-img { margin-top:7px; } #bmMcModal .mc-img img { max-width:100%; max-height:340px; border-radius:8px; border:1px solid #334155; cursor:zoom-in; }
-  #bmMcModal .mc-imgbtn { background:#0b1c33; border:1px dashed #475569; color:#93c5fd; border-radius:8px; padding:8px 12px; cursor:pointer; font:600 13px 'Hind Siliguri',sans-serif; }
+  #bmMcModal .mc-imgbtn { background:#0b1c33; border:1px dashed #475569; color:#93c5fd; border-radius:8px; padding:8px 12px; cursor:pointer; font:600 13px 'Noto Serif Bengali',sans-serif; }
   #bmMcModal .mc-foot { border-top:1px solid #1e3a5c; padding:10px 12px; background:#0b1628; }
-  #bmMcModal textarea, #bmMcModal select, #bmMcModal input[type=number], #bmMcModal input[type=date] { width:100%; box-sizing:border-box; background:#07101d; color:#fff; border:1px solid #334155; border-radius:9px; padding:8px 10px; font:14px 'Hind Siliguri',sans-serif; }
+  #bmMcModal textarea, #bmMcModal select, #bmMcModal input[type=number], #bmMcModal input[type=date] { width:100%; box-sizing:border-box; background:#07101d; color:#fff; border:1px solid #334155; border-radius:9px; padding:8px 10px; font:14px 'Noto Serif Bengali',sans-serif; }
   #bmMcModal textarea { min-height:64px; resize:vertical; }
   #bmMcModal .mc-row { display:flex; gap:8px; margin-top:8px; flex-wrap:wrap; align-items:center; }
-  #bmMcModal .mc-btn { border:0; border-radius:10px; padding:9px 14px; cursor:pointer; color:#fff; font:700 14px 'Hind Siliguri',sans-serif; background:linear-gradient(135deg,#047857,#059669); }
+  #bmMcModal .mc-btn { border:0; border-radius:10px; padding:9px 14px; cursor:pointer; color:#fff; font:700 14px 'Noto Serif Bengali',sans-serif; background:linear-gradient(135deg,#047857,#059669); }
   #bmMcModal .mc-btn.blue { background:linear-gradient(135deg,#1d4ed8,#2563eb); } #bmMcModal .mc-btn.gray { background:#475569; } #bmMcModal .mc-btn.red { background:#b91c1c; }
   #bmMcModal .mc-btn:disabled { opacity:.5; cursor:not-allowed; }
   #bmMcModal .mc-kisti { background:#0b2a22; border:1px solid #14b8a6; border-radius:10px; padding:10px; margin-bottom:9px; }
@@ -12177,10 +12413,10 @@ function _tProfitApproval() {
   #bmMcFab { position:fixed; z-index:3900; width:56px; height:56px; border-radius:50%; border:2px solid rgba(255,255,255,.85); cursor:grab; display:none; align-items:center; justify-content:center;
     background:linear-gradient(135deg,#ef4444,#b91c1c); color:#fff; font-size:24px; box-shadow:0 8px 24px rgba(0,0,0,.55); touch-action:none; user-select:none; -webkit-user-select:none; padding:0; }
   #bmMcFab.drag { cursor:grabbing; transform:scale(1.08); transition:none; }
-  #bmMcFab .fab-b { position:absolute; top:-5px; right:-5px; min-width:22px; height:22px; line-height:22px; padding:0 5px; border-radius:999px; background:#fff; color:#b91c1c; font:700 12px 'Hind Siliguri',sans-serif; border:2px solid #b91c1c; box-sizing:border-box; display:none; }
+  #bmMcFab .fab-b { position:absolute; top:-5px; right:-5px; min-width:22px; height:22px; line-height:22px; padding:0 5px; border-radius:999px; background:#fff; color:#b91c1c; font:700 12px 'Noto Serif Bengali',sans-serif; border:2px solid #b91c1c; box-sizing:border-box; display:none; }
   #bmMcFab.has .fab-b { display:block; } #bmMcFab.has { animation:bmFabPulse 1.8s infinite; }
   @keyframes bmFabPulse { 0%,100% { box-shadow:0 8px 24px rgba(0,0,0,.55),0 0 0 0 rgba(255,255,255,.7); } 50% { box-shadow:0 8px 24px rgba(0,0,0,.55),0 0 0 12px rgba(255,255,255,0); } }
-  .bm-msg-badge { display:inline-block; min-width:18px; height:18px; line-height:18px; padding:0 5px; margin-left:5px; border-radius:999px; background:#ef4444; color:#fff; font:700 11px 'Hind Siliguri',sans-serif; text-align:center; vertical-align:middle; }
+  .bm-msg-badge { display:inline-block; min-width:18px; height:18px; line-height:18px; padding:0 5px; margin-left:5px; border-radius:999px; background:#ef4444; color:#fff; font:700 11px 'Noto Serif Bengali',sans-serif; text-align:center; vertical-align:middle; }
 </style>
 <style>
   #bmMcModal .rv { background:#13243b; border:1px solid #f59e0b; border-radius:12px; padding:10px; margin-bottom:10px; display:flex; gap:10px; align-items:flex-start; }
@@ -12217,7 +12453,7 @@ function _tProfitApproval() {
   #bmMcModal .po.mine { border-color:#facc15; }
   #bmMcModal .po input { margin-right:8px; } #bmMcModal .po .n { float:right; color:#a7f3d0; font-weight:700; }
   #bmMcModal .pmeta { font-size:12px; color:#7dd3fc; margin-top:6px; }
-  #bmMcModal input[type=text], #bmMcModal input[type=datetime-local] { width:100%; box-sizing:border-box; background:#07101d; color:#fff; border:1px solid #334155; border-radius:9px; padding:8px 10px; font:14px 'Hind Siliguri',sans-serif; margin-top:4px; }
+  #bmMcModal input[type=text], #bmMcModal input[type=datetime-local] { width:100%; box-sizing:border-box; background:#07101d; color:#fff; border:1px solid #334155; border-radius:9px; padding:8px 10px; font:14px 'Noto Serif Bengali',sans-serif; margin-top:4px; }
   #bmMcModal .chk { display:flex; gap:6px; align-items:center; margin-top:8px; font-size:13.5px; color:#cbd5e1; }
 </style>
 
@@ -12407,6 +12643,9 @@ function _tProfitApproval() {
     else if (m.to && m.to.mode === "men") s += '<span class="mc-tag t-pay">📣 ' + esc(m.to.label) + '</span>' + (m.to.ids.indexOf(me().id) !== -1 ? '<span class="mc-tag t-new">আপনাকে মেনশন</span>' : "");
     else if (m.kind === "private" && !m.payment) s += '<span class="mc-tag t-priv">🔒 গোপন</span>';
     if (m.payment) {
+      if (m.req && m.req.submittedById && String(m.req.submittedById) !== String(m.senderId)) {
+        s += '<span class="mc-tag t-staff">🤝 আবেদনকারী: ' + esc(m.req.submittedByName || ("নং " + m.req.submittedById)) + '</span>';
+      }
       if (m.status === "done") s += '<span class="mc-tag t-done">✔ এন্ট্রি হয়েছে</span>';
       else if (m.status === "rejected") s += '<span class="mc-tag t-rej">✖ বাতিল</span>';
       else s += '<span class="mc-tag t-wait">⏳ অপেক্ষায়</span>';
@@ -12421,7 +12660,7 @@ function _tProfitApproval() {
     $("mcTabs").onclick = function (e) { var b = e.target.closest ? e.target.closest(".mc-tab") : null; if (b) { st.tab = b.getAttribute("data-t"); showList(); } };
     var body = $("mcBody"), foot = $("mcFoot"), h = "";
     if (st.tab === "poll") return showPolls();
-    if (d.me.isMember && (st.tab === "kisti" || st.tab === "pub" || st.tab === "priv")) h += '<button class="mc-btn mc-cta" id="mcPay">💰 কিস্তি জমা দিন</button><button class="mc-btn blue mc-cta" id="mcStmt">📄 আমার হিসাব বিবরণী</button>';
+    if (d.me.isMember && (st.tab === "kisti" || st.tab === "pub" || st.tab === "priv")) h += '<button class="mc-btn mc-cta" id="mcPay">' + (d.me.canProxyKisti ? "💰 কিস্তি জমা / অন্যের আবেদন" : "💰 কিস্তি জমা দিন") + '</button><button class="mc-btn blue mc-cta" id="mcStmt">📄 আমার হিসাব বিবরণী</button>';
     var list = threadsFor(st.tab);
     if (st.tab === "kisti" && d.me.isSuper) return showReview(list);
     if (!list.length) h += '<div class="mc-empty">' + (st.tab === "kisti" ? "কোনো কিস্তি জমার আবেদন নেই।" : "এখনো কোনো বার্তা নেই। নিচে লিখে শুরু করুন।") + '</div>';
@@ -12450,12 +12689,15 @@ function _tProfitApproval() {
       h += '<div class="rvbar"><label class="chk" style="margin:0"><input type="checkbox" id="rvAll"> সব বাছুন</label><b style="color:#fde68a">⏳ ' + bn(pend.length) + 'টি অপেক্ষায় • মোট ৳' + bn(tot) + '</b></div>';
       h += pend.map(function (t) {
         var r = t.root, q = r.req || {}, note = (r.text.split("\nমন্তব্য: ")[1] || "");
+        var proxyTag = (q.submittedById && String(q.submittedById) !== String(r.senderId))
+          ? ' <span class="mc-tag t-staff">🤝 ' + esc(q.submittedByName || ("নং " + q.submittedById)) + (q.via === "collection_form" ? " (ফর্ম)" : "") + '</span>'
+          : "";
         return '<div class="rv" data-rid="' + esc(r.id) + '"><input type="checkbox" class="ck" data-ck="' + esc(r.id) + '" data-amt="' + ((Number(q.amount) || 0) + (Number(q.fee) || 0)) + '">' +
-          '<div class="info"><div class="nm">' + esc(r.sender) + ' <span class="mc-meta">(নং ' + esc(r.senderId) + ')</span></div>' +
+          '<div class="info"><div class="nm">' + esc(r.sender) + ' <span class="mc-meta">(নং ' + esc(r.senderId) + ')</span>' + proxyTag + '</div>' +
           '<div class="sum"><span>' + (q.special ? "⭐ " : "📅 ") + esc(q.label || "") + '</span><span class="amt">৳' + bn(q.amount || 0) + '</span>' + (q.fee > 0 ? '<span>জরিমানা ৳' + bn(q.fee) + '</span>' : "") + '<span>🗓 ' + esc(String(q.date || "").split("-").reverse().join("/")) + '</span></div>' +
           (note ? '<div class="mc-meta">💬 ' + esc(note) + '</div>' : "") + '<div class="mc-meta">পাঠানো: ' + when(r.t) + '</div>' +
           '<div class="acts"><button class="mc-btn" data-ok="' + esc(r.id) + '">✅ অনুমোদন</button><button class="mc-btn blue" data-ed="' + esc(r.id) + '">✏ খুলুন/সংশোধন</button><button class="mc-btn red" data-no="' + esc(r.id) + '">❌ বাতিল</button></div></div>' +
-          '<div class="thumb" data-mid="' + esc(r.id) + '">' + (st.imgs[r.id] ? '<img src="' + st.imgs[r.id] + '" alt="">' : '<span class="mc-meta" style="display:block;padding:24px 4px">📷 লোড হচ্ছে…</span>') + '</div></div>';
+          '<div class="thumb"' + (r.hasImage ? ' data-mid="' + esc(r.id) + '"' : "") + '>' + (!r.hasImage ? '<span class="mc-meta" style="display:block;padding:18px 6px;text-align:center">💵 নগদ /<br>ছবি নেই</span>' : (st.imgs[r.id] ? '<img src="' + st.imgs[r.id] + '" alt="">' : '<span class="mc-meta" style="display:block;padding:24px 4px">📷 লোড হচ্ছে…</span>')) + '</div></div>';
       }).join("");
     }
     if (rest.length) h += '<div class="mc-meta" style="margin:10px 0 6px">আগের আবেদন</div>' + rest.slice(0, 20).map(function (t) {
@@ -12694,7 +12936,7 @@ function _tProfitApproval() {
     });
     return amt;
   }
-  function wireKisti(fd, isMember) {
+  function wireKisti(fd, isMember, getTargetId) {
     var feeAmt = (fd && fd.lateFee) || 100, lastDay = (fd && fd.lastDay) || 15, seq = 0;
     function syncSp() { if ($("kfAmt")) $("kfAmt").min = "1"; var o = $("kfSp").options[$("kfSp").selectedIndex]; if (o && Number(o.getAttribute("data-t")) > 0) $("kfAmt").value = o.getAttribute("data-t"); }
     function isLate() {
@@ -12727,7 +12969,8 @@ function _tProfitApproval() {
       var ok = $("kfOk");
       if ($("kfType").value === "special") { $("kfWarn").innerHTML = ""; if (ok) ok.disabled = false; return; }
       var my = ++seq;
-      run("msgKistiPrevCheck", [$("kfMonth").value, $("kfDate").value], function (r) {
+      var tid = typeof getTargetId === "function" ? getTargetId() : ((fd && fd.targetId) || "");
+      run("msgKistiPrevCheck", [$("kfMonth").value, $("kfDate").value, tid], function (r) {
         if (my !== seq || !$("kfWarn")) return;
         if (r && r.blocked) { $("kfWarn").innerHTML = '<div class="mc-warn" style="background:rgba(239,68,68,.15);border:1px solid #ef4444;color:#fecaca;padding:9px;border-radius:9px;font-size:13px">⛔ ' + esc(r.message) + '</div>'; if (ok) ok.disabled = true; }
         else { $("kfWarn").innerHTML = ""; if (ok) ok.disabled = false; }
@@ -12745,28 +12988,149 @@ function _tProfitApproval() {
     return { month: sp ? "" : $("kfMonth").value, special: sp ? $("kfSp").value : "", amount: Number($("kfAmt").value), fee: Number($("kfFee").value) || 0, date: $("kfDate").value };
   }
 
-  /* সদস্য: নিজের কিস্তি জমা (স্ক্রিনশট বাধ্যতামূলক) */
+  /* সদস্য: নিজের কিস্তি জমা (স্ক্রিনশট বাধ্যতামূলক); KistiProxy/Collection পারমিশনধারী: অন্যের পক্ষেও জমা (সুপার এডমিন অনুমোদন সাপেক্ষ) */
   function memberKistiForm() {
     $("mcBody").innerHTML = '<div class="mc-empty">⏳ ফরম লোড হচ্ছে…</div>'; st.view = "kform"; $("mcBack").style.display = ""; $("mcTabs").style.display = "none"; $("mcFoot").style.display = "none"; $("mcTitle").textContent = "💰 কিস্তি জমা দিন";
     run("msgKistiFormData", [], function (fd) {
       if (!fd || !fd.success) { say((fd && fd.message) || "ফরম লোড হয়নি"); st.view = "list"; render(); return; }
       st.img = null;
-      $("mcBody").innerHTML = '<div class="mc-form"><div class="mc-who">' + esc(me().name) + ' <span class="mc-meta">(সদস্য নং ' + esc(me().id) + ')</span></div>' + kistiFields(fd, {}, true) +
-        '<label>টাকা পাঠানোর স্ক্রিনশট <b style="color:#fca5a5">*</b> (বাধ্যতামূলক)</label><div class="mc-row" style="margin-top:2px"><button type="button" class="mc-btn blue" id="kfPick">📷 স্ক্রিনশট বাছুন</button><input type="file" id="kfFile" accept="image/*" style="display:none"><span id="kfImgName" class="mc-meta"></span></div><div id="kfPrev" style="margin-top:8px"></div>' +
-        '<label>মন্তব্য (ঐচ্ছিক)</label><input type="text" id="kfNote" maxlength="300" placeholder="যেমন: বিকাশ/নগদ নম্বর, ট্রানজেকশন আইডি">' +
-        '<div class="mc-row"><button class="mc-btn" id="kfOk" style="flex:1;padding:12px">📤 আবেদন পাঠান</button></div><div class="mc-warn">সুপার এডমিন স্ক্রিনশট দেখে যাচাই করে এন্ট্রি দিলে আপনি এখানে ও ইমেইলে জানতে পারবেন।</div></div>';
-      wireKisti(fd, true);
+      var allMembers = (fd.members || []).filter(function (m) { return String(m.id) !== String(me().id); });
+      var canProxy = !!(fd.canProxy && allMembers.length);
+      var targetId = me().id, targetName = me().name, isProxyMode = false;
+      var paidCache = {}; paidCache[me().id] = fd.paid || [];
+
+      var proxyPickerHtml = canProxy ? (
+        '<label>কার কিস্তি জমা দিচ্ছেন?</label>' +
+        '<div class="mc-row" style="margin:2px 0 8px">' +
+          '<button type="button" class="mc-btn" id="kfModeSelf" style="flex:1">👤 নিজের কিস্তি</button>' +
+          '<button type="button" class="mc-btn gray" id="kfModeOther" style="flex:1">🤝 অন্য সদস্যের কিস্তি</button>' +
+        '</div>' +
+        '<div id="kfOtherWrap" style="display:none;margin-bottom:8px;padding:10px;background:#0f172a;border:1px solid #334155;border-radius:10px">' +
+          '<input type="text" id="kfMemSearch" placeholder="🔎 নাম, সদস্য নং বা মোবাইল দিয়ে খুঁজুন" style="margin:0 0 6px">' +
+          '<select id="kfMemSel"></select>' +
+        '</div>'
+      ) : "";
+
+      $("mcBody").innerHTML = '<div class="mc-form">' + proxyPickerHtml +
+        '<div class="mc-who" id="kfWho">' + esc(me().name) + ' <span class="mc-meta">(সদস্য নং ' + esc(me().id) + ')</span></div>' +
+        '<div id="kfFieldsBox">' + kistiFields(fd, {}, true) + '</div>' +
+        '<label id="kfImgLbl">টাকা পাঠানোর স্ক্রিনশট <b style="color:#fca5a5">*</b> (বাধ্যতামূলক)</label><div class="mc-row" style="margin-top:2px"><button type="button" class="mc-btn blue" id="kfPick">📷 স্ক্রিনশট বাছুন</button><input type="file" id="kfFile" accept="image/*" style="display:none"><span id="kfImgName" class="mc-meta"></span></div><div id="kfPrev" style="margin-top:8px"></div>' +
+        '<label id="kfNoteLbl">মন্তব্য (ঐচ্ছিক)</label><input type="text" id="kfNote" maxlength="300" placeholder="যেমন: বিকাশ/নগদ নম্বর, ট্রানজেকশন আইডি">' +
+        '<div class="mc-row"><button class="mc-btn" id="kfOk" style="flex:1;padding:12px">📤 আবেদন পাঠান</button></div><div class="mc-warn" id="kfFooterWarn">সুপার এডমিন স্ক্রিনশট দেখে যাচাই করে এন্ট্রি দিলে আপনি এখানে ও ইমেইলে জানতে পারবেন।</div></div>';
+
+      function updateWhoAndLabels() {
+        if ($("kfWho")) {
+          $("kfWho").innerHTML = esc(targetName) + ' <span class="mc-meta">(সদস্য নং ' + esc(targetId) + ')</span>' +
+            (isProxyMode ? ' <span class="mc-tag t-staff">🤝 আপনার মাধ্যমে জমা</span>' : "");
+        }
+        if ($("kfImgLbl")) {
+          $("kfImgLbl").innerHTML = isProxyMode
+            ? 'টাকা পাঠানোর স্ক্রিনশট <span class="mc-meta">(থাকলে দিন; নগদ হলে নিচে মন্তব্যে লিখুন)</span>'
+            : 'টাকা পাঠানোর স্ক্রিনশট <b style="color:#fca5a5">*</b> (বাধ্যতামূলক)';
+        }
+        if ($("kfNoteLbl")) {
+          $("kfNoteLbl").textContent = isProxyMode ? "মন্তব্য / লেনদেনের বিবরণ (ছবি না থাকলে আবশ্যিক)" : "মন্তব্য (ঐচ্ছিক)";
+        }
+        if ($("kfNote")) {
+          $("kfNote").placeholder = isProxyMode ? "যেমন: হাতে নগদ নিয়েছেন / বিকাশ নম্বর ও তারিখ" : "যেমন: বিকাশ/নগদ নম্বর, ট্রানজেকশন আইডি";
+        }
+        if ($("kfFooterWarn")) {
+          $("kfFooterWarn").textContent = isProxyMode
+            ? "আপনি অন্য সদস্যের পক্ষে আবেদন পাঠাচ্ছেন — সুপার এডমিন যাচাই করে অনুমোদন না দেওয়া পর্যন্ত কিস্তি এন্ট্রি হবে না।"
+            : "সুপার এডমিন স্ক্রিনশট দেখে যাচাই করে এন্ট্রি দিলে আপনি এখানে ও ইমেইলে জানতে পারবেন।";
+        }
+      }
+
+      function rebuildFieldsFor(tid, paidList) {
+        var keepDate = $("kfDate") ? $("kfDate").value : fd.today;
+        var keepType = $("kfType") ? $("kfType").value : "month";
+        var keepSp = $("kfSp") ? $("kfSp").value : "";
+        fd.paid = paidList || [];
+        $("kfFieldsBox").innerHTML = kistiFields(fd, { date: keepDate, special: keepType === "special" ? keepSp : "" }, true);
+        if ($("kfOk")) $("kfOk").disabled = false;
+        wireKisti(fd, true, function () { return targetId; });
+      }
+
+      function loadTargetPaid(tid) {
+        updateWhoAndLabels();
+        if (paidCache[tid]) { rebuildFieldsFor(tid, paidCache[tid]); return; }
+        if ($("kfWarn")) $("kfWarn").innerHTML = '<div class="mc-meta">⏳ সদস্যের বকেয়া ও পূর্বের কিস্তি যাচাই হচ্ছে…</div>';
+        if ($("kfOk")) $("kfOk").disabled = true;
+        run("msgKistiFormData", [tid], function (fd2) {
+          if (st.view !== "kform" || tid !== targetId) return;
+          paidCache[tid] = (fd2 && fd2.success && fd2.paid) ? fd2.paid : [];
+          rebuildFieldsFor(tid, paidCache[tid]);
+        }, function () {
+          if (st.view !== "kform" || tid !== targetId) return;
+          rebuildFieldsFor(tid, []);
+        });
+      }
+
+      if (canProxy) {
+        function fillMemList() {
+          var q = ($("kfMemSearch").value || "").trim().toLowerCase();
+          var list = allMembers.filter(function (m) {
+            return !q || (m.name + " " + m.id + " " + (m.phone || "")).toLowerCase().indexOf(q) !== -1;
+          });
+          var sel = $("kfMemSel");
+          if (!list.length) {
+            sel.innerHTML = '<option value="">কোনো সদস্য পাওয়া যায়নি</option>';
+            return;
+          }
+          sel.innerHTML = list.map(function (m) {
+            return '<option value="' + esc(m.id) + '">' + esc(m.name) + ' (নং ' + bn(m.id) + (m.phone ? " — " + esc(m.phone) : "") + ')</option>';
+          }).join("");
+          var found = list.filter(function (m) { return String(m.id) === String(targetId); })[0] || list[0];
+          sel.value = found.id;
+          if (isProxyMode) {
+            targetId = found.id;
+            targetName = found.name;
+            loadTargetPaid(targetId);
+          }
+        }
+        $("kfMemSearch").oninput = fillMemList;
+        $("kfMemSel").onchange = function () {
+          var v = this.value;
+          var m = allMembers.filter(function (x) { return String(x.id) === String(v); })[0];
+          if (!m) return;
+          targetId = m.id; targetName = m.name;
+          loadTargetPaid(targetId);
+        };
+        $("kfModeSelf").onclick = function () {
+          isProxyMode = false;
+          $("kfModeSelf").className = "mc-btn";
+          $("kfModeOther").className = "mc-btn gray";
+          $("kfOtherWrap").style.display = "none";
+          targetId = me().id; targetName = me().name;
+          loadTargetPaid(targetId);
+        };
+        $("kfModeOther").onclick = function () {
+          isProxyMode = true;
+          $("kfModeSelf").className = "mc-btn gray";
+          $("kfModeOther").className = "mc-btn";
+          $("kfOtherWrap").style.display = "";
+          fillMemList();
+          if ($("kfMemSearch")) $("kfMemSearch").focus();
+        };
+        fillMemList();
+      }
+
+      wireKisti(fd, true, function () { return targetId; });
       $("kfPick").onclick = function () { $("kfFile").click(); };
       $("kfFile").onchange = function () { pickImage(this.files && this.files[0], "kfImgName", function (u) { $("kfPrev").innerHTML = '<img src="' + u + '" style="max-width:100%;max-height:220px;border-radius:8px">'; }); };
       $("kfOk").onclick = function () {
         var v = kistiVals();
-        if (!st.img) { say("টাকা পাঠানোর স্ক্রিনশট দিন।"); return; }
+        if (isProxyMode && (!$("kfMemSel") || !$("kfMemSel").value || !targetId || targetId === me().id)) { say("কোন সদস্যের কিস্তি দেবেন তা নির্বাচন করুন।"); return; }
+        if (!isProxyMode && !st.img) { say("টাকা পাঠানোর স্ক্রিনশট দিন।"); return; }
+        if (isProxyMode && !st.img && !($("kfNote").value || "").trim()) { say("স্ক্রিনশট দিন অথবা নগদ/লেনদেনের বিবরণ মন্তব্যে লিখুন।"); return; }
         if (!(v.amount > 0)) { say("টাকার পরিমাণ দিন।"); return; }
         if (!v.special) {
           var reqAmt = kAmtFor(fd, v.month, v.date);
           if (!(v.amount >= reqAmt)) { $("kfAmt").value = reqAmt; say("⛔ " + v.month + " মাসের নির্ধারিত মাসিক কিস্তি কমপক্ষে ৳" + bn(reqAmt) + " — এর কম আবেদন করা যাবে না।"); return; }
         }
-        v.note = $("kfNote").value; v.imageB64 = st.img.split(",")[1]; v.imageMime = "image/jpeg";
+        v.targetMemberId = isProxyMode ? targetId : "";
+        v.note = $("kfNote").value;
+        if (st.img) { v.imageB64 = st.img.split(",")[1]; v.imageMime = "image/jpeg"; }
         var b = $("kfOk"); b.disabled = true; b.textContent = "পাঠানো হচ্ছে…";
         run("msgSubmitKisti", [v], function (r) {
           b.disabled = false; b.textContent = "📤 আবেদন পাঠান"; say((r && r.message) || "");
@@ -12814,11 +13178,17 @@ function _tProfitApproval() {
     var t = findThread(rid); if (!t) return; var r = t.root, rq = r.req || {};
     st.view = "approve"; $("mcBack").style.display = ""; $("mcTabs").style.display = "none"; $("mcFoot").style.display = "none"; $("mcTitle").textContent = "💰 কিস্তি এন্ট্রি";
     $("mcBody").innerHTML = '<div class="mc-empty">⏳ লোড হচ্ছে…</div>';
-    run("msgKistiFormData", [], function (fd) {
+    run("msgKistiFormData", [r.senderId], function (fd) {
       if (!fd || !fd.success) { say("ফরম লোড হয়নি"); st.view = "thread"; render(); return; }
-      $("mcBody").innerHTML = '<div class="mc-split"><div><div class="mc-meta" style="margin-bottom:4px">📷 সদস্যের পাঠানো স্ক্রিনশট (বড় করতে ক্লিক)</div><div class="mc-shot" data-mid="' + esc(r.id) + '">' + (st.imgs[r.id] ? '<img src="' + st.imgs[r.id] + '" alt="">' : '<span class="mc-meta">লোড হচ্ছে…</span>') + '</div>' +
+      var shotBox = r.hasImage
+        ? '<div class="mc-meta" style="margin-bottom:4px">📷 সদস্যের পাঠানো স্ক্রিনশট (বড় করতে ক্লিক)</div><div class="mc-shot" data-mid="' + esc(r.id) + '">' + (st.imgs[r.id] ? '<img src="' + st.imgs[r.id] + '" alt="">' : '<span class="mc-meta">লোড হচ্ছে…</span>') + '</div>'
+        : '<div class="mc-meta" style="margin-bottom:4px">💵 পেমেন্ট বিবরণ (স্ক্রিনশট সংযুক্ত নয়)</div><div class="mc-shot" style="min-height:90px;display:flex;align-items:center;justify-content:center;padding:16px"><span class="mc-meta">নগদ / ফর্ম থেকে জমা — স্ক্রিনশট নেই</span></div>';
+      var proxyWho = (rq.submittedById && String(rq.submittedById) !== String(r.senderId))
+        ? '<div class="mc-meta" style="margin-top:3px;color:#93c5fd">🤝 জমাদানকারী: ' + esc(rq.submittedByName || ("নং " + rq.submittedById)) + ' (নং ' + esc(rq.submittedById) + ')' + (rq.via === "collection_form" ? " — কিস্তি ফর্ম" : "") + '</div>'
+        : "";
+      $("mcBody").innerHTML = '<div class="mc-split"><div>' + shotBox +
         '<div class="mc-meta" style="margin-top:6px;white-space:pre-wrap">' + esc(r.text) + '</div></div>' +
-        '<div><div class="mc-form"><div class="mc-who">' + esc(r.sender) + ' <span class="mc-meta">(সদস্য নং ' + esc(r.senderId) + ')</span></div>' + kistiFields(fd, { month: rq.month, special: rq.special, amount: rq.amount, fee: rq.fee, date: rq.date }) +
+        '<div><div class="mc-form"><div class="mc-who">' + esc(r.sender) + ' <span class="mc-meta">(সদস্য নং ' + esc(r.senderId) + ')</span>' + proxyWho + '</div>' + kistiFields(fd, { month: rq.month, special: rq.special, amount: rq.amount, fee: rq.fee, date: rq.date }) +
         '<div class="mc-meta" style="margin-top:8px">রশিদ নম্বর স্বয়ংক্রিয়ভাবে হবে।</div><div class="mc-row"><button class="mc-btn" id="apOk" style="flex:2;padding:12px">✅ অনুমোদন ও এন্ট্রি</button><button class="mc-btn red" id="apNo" style="flex:1;padding:12px">❌ বাতিল</button></div><div id="apRej"></div></div></div></div>';
       wireKisti(fd, false); loadImages([r]);
       $("apOk").onclick = function () { doApprove(r, false, fd); };
@@ -13216,7 +13586,7 @@ function _tProfitApproval() {
   /* হিরো: বড় ক্লাসিক শিরোনাম + অভিবাদন-পিল */
   .hero-banner { padding-top: clamp(26px, 5vw, 56px) !important; padding-bottom: clamp(20px, 3.5vw, 40px) !important; }
   .hero-banner h1 { font-size: clamp(1.9rem, 5.2vw, 3.5rem) !important; line-height: 1.15; }
-  .pm-shine { font-family: 'Noto Serif Bengali', 'Hind Siliguri', serif; font-weight: 700; }
+  .pm-shine { font-family: 'Noto Serif Bengali', 'Noto Serif Bengali', serif; font-weight: 700; }
   .hero-banner p { font-size: clamp(.8rem, 2.2vw, 1rem); }
   #pmGreet { display: inline-flex; align-items: center; gap: 9px; margin: 0 auto 16px; padding: 7px 16px 7px 12px; border-radius: 999px; font-size: 13px; color: #cfe0ff;
     background: linear-gradient(135deg, rgba(255,255,255,.09), rgba(255,255,255,.03)); border: 1px solid rgba(255,255,255,.14);
@@ -13505,13 +13875,13 @@ function _tProfitApproval() {
 
   #apBar { position: fixed; left: 0; right: 0; top: 0; height: 56px; z-index: 951; display: none; align-items: center; gap: 10px; padding: 0 14px;
     background: linear-gradient(180deg, rgba(8,14,32,.95), rgba(8,14,32,.78)); border-bottom: 1px solid rgba(255,255,255,.1);
-    backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); font-family: 'Hind Siliguri', sans-serif; }
+    backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); font-family: 'Noto Serif Bengali', sans-serif; }
   #apBar.on { display: flex; animation: apBar .35s cubic-bezier(.22,1,.36,1) both; }
   @keyframes apBar { from { transform: translateY(-100%); } to { transform: none; } }
   #apBar .t { flex: 1; min-width: 0; color: #e2ecff; font-weight: 700; font-size: 15px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   #apBar .t small { color: #7f9bc8; font-weight: 500; margin-left: 8px; font-size: 12px; }
   #apClose { border: 1px solid rgba(255,255,255,.18); background: linear-gradient(135deg, #b91c1c, #ef4444); color: #fff; height: 38px; min-width: 38px; padding: 0 14px;
-    border-radius: 12px; cursor: pointer; font: 700 14px 'Hind Siliguri', sans-serif; display: inline-flex; align-items: center; gap: 6px;
+    border-radius: 12px; cursor: pointer; font: 700 14px 'Noto Serif Bengali', sans-serif; display: inline-flex; align-items: center; gap: 6px;
     box-shadow: 0 8px 22px -8px rgba(239,68,68,.7); transition: transform .3s cubic-bezier(.2,.9,.3,1.15); }
   #apClose:hover { transform: scale(1.06); } #apClose:active { transform: scale(.94); }
   body.ap-lock { overflow: hidden; }
@@ -14105,7 +14475,7 @@ function _tProfitApproval() {
       border: 1px solid #475569;
       background: #1e293b;
       color: #e2e8f0;
-      font-family: 'Hind Siliguri', sans-serif;
+      font-family: 'Noto Serif Bengali', sans-serif;
       font-size: 12px;
       font-weight: 600;
       text-align: left;
@@ -14215,7 +14585,7 @@ function _tProfitApproval() {
       border: 1px solid rgba(148, 163, 184, 0.25);
       padding: 9px 14px;
       border-radius: 8px;
-      font-family: 'Hind Siliguri', sans-serif;
+      font-family: 'Noto Serif Bengali', sans-serif;
       font-size: 13.5px;
       font-weight: 700;
       cursor: pointer;
