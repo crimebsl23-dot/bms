@@ -1429,21 +1429,31 @@ function _renderSuperAdminSecurityHtml(isInlineAdmin) {
     const btnBase = "border:none; padding:9px 12px; border-radius:8px; cursor:" + (busy ? "wait" : "pointer") + "; font-weight:bold; font-size:12px; color:#fff; display:flex; align-items:center; justify-content:space-between; gap:8px; width:100%; transition:all .2s;";
     const emailBg = emailOn ? "linear-gradient(135deg,#059669,#047857)" : "linear-gradient(135deg,#475569,#334155)";
     const lockBg  = lockOn  ? "linear-gradient(135deg,#059669,#047857)" : "linear-gradient(135deg,#475569,#334155)";
+    const pwBg    = "linear-gradient(135deg,#2563eb,#1d4ed8)";
+    const revBg   = "linear-gradient(135deg,#dc2626,#991b1b)";
     const badgeStyle = (on) => "padding:3px 9px; border-radius:6px; font-size:11px; white-space:nowrap; background:" + (on ? "rgba(255,255,255,0.22)" : "rgba(239,68,68,0.28)") + "; color:" + (on ? "#ecfdf5" : "#fecaca") + ";";
 
     return `<div style="background:rgba(15,23,42,0.85); border:1px solid #334155; border-radius:12px; padding:12px 14px; margin-bottom:${isInlineAdmin ? '16px' : '12px'};">
         <div style="display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:6px; margin-bottom:10px;">
             <span style="font-size:13px; font-weight:bold; color:#60a5fa;">🛡️ সুপার এডমিন নিরাপত্তা নিয়ন্ত্রণ</span>
-            <span style="font-size:11px; color:#94a3b8;">বন্ধ রাখলে সেই সময় ভেরিফাই/লক প্রযোজ্য হবে না</span>
+            <span style="font-size:11px; color:#34d399;">✅ সুপার এডমিনের ই-মেইল ভেরিফাই সবসময় চালু থাকে (সবার বন্ধ থাকলেও)</span>
         </div>
         <div style="display:grid; grid-template-columns:repeat(auto-fit,minmax(220px,1fr)); gap:10px;">
             <button type="button" ${busy ? "disabled" : ""} onclick="toggleSecuritySettingUI('deviceEmailVerify')" style="${btnBase} background:${emailBg};">
-                <span>📧 মেইলে নতুন ডিভাইস ভেরিফাই</span>
+                <span>📧 সদস্যদের মেইল ভেরিফাই</span>
                 <span style="${badgeStyle(emailOn)}">${emailOn ? "চালু (ON)" : "বন্ধ (OFF)"}</span>
             </button>
             <button type="button" ${busy ? "disabled" : ""} onclick="toggleSecuritySettingUI('inactiveUserLock')" style="${btnBase} background:${lockBg};">
                 <span>🔒 ১৫ দিন ইনঅ্যাক্টিভ ইউজার লক</span>
                 <span style="${badgeStyle(lockOn)}">${lockOn ? "চালু (ON)" : "বন্ধ (OFF)"}</span>
+            </button>
+            <button type="button" ${busy ? "disabled" : ""} onclick="changePasswordUI()" style="${btnBase} background:${pwBg};">
+                <span>🔑 সুপার এডমিন পাসওয়ার্ড পরিবর্তন</span>
+                <span style="padding:3px 9px; border-radius:6px; font-size:11px; white-space:nowrap; background:rgba(255,255,255,0.2); color:#eff6ff;">বদলান</span>
+            </button>
+            <button type="button" ${busy ? "disabled" : ""} onclick="revokeSuperAdminOtherDevicesUI()" style="${btnBase} background:${revBg};">
+                <span>🚨 অন্য সব ডিভাইস ও সেশন লগআউট</span>
+                <span style="padding:3px 9px; border-radius:6px; font-size:11px; white-space:nowrap; background:rgba(255,255,255,0.2); color:#fef2f2;">বাতিল</span>
             </button>
         </div>
     </div>`;
@@ -1488,6 +1498,13 @@ function loadSuperAdminSecurityControls() {
     }
     _syncSecurityPanelsUI();
     google.script.run.withSuccessHandler(res => {
+        if (res && res.sessionExpired) {
+            sessionStorage.removeItem(SS_KEY);
+            localStorage.removeItem(LS_PERSIST);
+            toast("⚠️ আপনার সেশন বাতিল হয়েছে বা মেয়াদ শেষ — আবার লগইন করুন।");
+            setTimeout(() => location.reload(), 900);
+            return;
+        }
         if (res && res.success) {
             _secControlState.deviceEmailVerify = res.deviceEmailVerify !== false;
             _secControlState.inactiveUserLock = res.inactiveUserLock !== false;
@@ -1495,6 +1512,56 @@ function loadSuperAdminSecurityControls() {
             _syncSecurityPanelsUI();
         }
     }).getSecurityControlSettings(currentAdminId, currentSessionToken);
+}
+
+async function revokeSuperAdminOtherDevicesUI() {
+    if (String(currentAdminId || "") !== "Uhf") {
+        toast("⚠️ শুধুমাত্র সুপার এডমিন এটি করতে পারবেন!");
+        return;
+    }
+    if (_secControlState.saving) return;
+    if (!confirm("অন্যান্য সব ব্রাউজার ও ডিভাইস থেকে সুপার এডমিন সেশন এবং বিশ্বস্ত ডিভাইস বাতিল করবেন?\n\n• শুধু আপনার এই বর্তমান ডিভাইসটি সক্রিয় থাকবে।\n• অন্য যেকোনো ডিভাইস থেকে ঢুকতে নতুন করে ই-মেইল OTP লাগবে।")) return;
+
+    _secControlState.saving = true;
+    _syncSecurityPanelsUI();
+    const deviceId = getOrCreateDeviceId();
+    const deviceLabel = await getDeviceLabel();
+
+    google.script.run
+        .withSuccessHandler(res => {
+            _secControlState.saving = false;
+            _syncSecurityPanelsUI();
+            if (res && res.sessionExpired) {
+                sessionStorage.removeItem(SS_KEY);
+                localStorage.removeItem(LS_PERSIST);
+                toast("⚠️ সেশনের মেয়াদ শেষ, আবার লগইন করুন।");
+                setTimeout(() => location.reload(), 900);
+                return;
+            }
+            if (res && res.success) {
+                if (res.newToken) {
+                    currentSessionToken = res.newToken;
+                    try {
+                        const raw = sessionStorage.getItem(SS_KEY);
+                        if (raw) {
+                            const sd = JSON.parse(raw);
+                            sd.token = res.newToken;
+                            sessionStorage.setItem(SS_KEY, JSON.stringify(sd));
+                        }
+                    } catch (e) {}
+                }
+                toast("✅ " + res.message);
+                logAction("SECURITY_REVOKE_DEVICES", res.message);
+            } else {
+                toast("❌ " + ((res && res.message) || "বাতিল করা যায়নি।"));
+            }
+        })
+        .withFailureHandler(err => {
+            _secControlState.saving = false;
+            _syncSecurityPanelsUI();
+            toast("সার্ভার ত্রুটি: " + (err && err.message ? err.message : "সংযোগ ব্যর্থ"));
+        })
+        .revokeSuperAdminOtherDevices(currentAdminId, currentSessionToken, deviceId, deviceLabel);
 }
 
 function toggleSecuritySettingUI(key) {
@@ -1508,7 +1575,7 @@ function toggleSecuritySettingUI(key) {
         inactiveUserLock: key === "inactiveUserLock" ? !_secControlState.inactiveUserLock : _secControlState.inactiveUserLock
     };
     const label = key === "deviceEmailVerify"
-        ? ("মেইলে নতুন ডিভাইস ভেরিফাই " + (next.deviceEmailVerify ? "চালু (ON)" : "বন্ধ (OFF)"))
+        ? ("সদস্যদের মেইলে নতুন ডিভাইস ভেরিফাই " + (next.deviceEmailVerify ? "চালু (ON)" : "বন্ধ (OFF)"))
         : ("১৫ দিন ইনঅ্যাক্টিভ ইউজার লক " + (next.inactiveUserLock ? "চালু (ON)" : "বন্ধ (OFF)"));
     if (!confirm(label + " করতে চান?")) return;
 
@@ -3080,15 +3147,133 @@ function updateMemberAccess(id, name) {
 }
 
 function changePasswordUI() {
-    const oldP = prompt("আপনার বর্তমান পাসওয়ার্ড দিন:");
-    if (!oldP) return;
-    const newP = prompt("নতুন পাসওয়ার্ড দিন (কমপক্ষে ৪ অক্ষর):");
-    if (!newP || newP.length < 4) return toast("সঠিক পাসওয়ার্ড দিন।");
-    
-    google.script.run.withSuccessHandler(res => {
-        toast(res.message);
-        if (res.success) logAction("PASSWORD_CHANGE", "পাসওয়ার্ড পরিবর্তন সফল | ID: " + currentAdminId);
-    }).resetOwnPassword(currentAdminId, oldP, newP, currentSessionToken);
+    const isSuper = String(currentAdminId || "") === "Uhf";
+    let modal = document.getElementById("bmChangePwModal");
+    if (!modal) {
+        modal = document.createElement("div");
+        modal.id = "bmChangePwModal";
+        modal.style.cssText = "position:fixed;inset:0;z-index:9999;background:rgba(2,6,23,0.82);backdrop-filter:blur(6px);display:flex;align-items:center;justify-content:center;padding:16px;";
+        document.body.appendChild(modal);
+    }
+
+    const minLen = isSuper ? 6 : 4;
+    const hintText = isSuper
+        ? "সুপার এডমিনের নিরাপত্তার জন্য কমপক্ষে ৬ অক্ষর দিন। পাসওয়ার্ড বদলালে অন্য সব ডিভাইস ও সেশন স্বয়ংক্রিয়ভাবে লগআউট হয়ে যাবে।"
+        : "নতুন পাসওয়ার্ড কমপক্ষে ৪ অক্ষরের দিন।";
+
+    modal.innerHTML = `<div style="width:100%;max-width:410px;background:#1e293b;border:1px solid #334155;border-radius:14px;padding:20px;color:#f8fafc;box-shadow:0 20px 50px rgba(0,0,0,0.6);">
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;">
+            <h3 style="margin:0;font-size:16px;color:#60a5fa;">🔑 পাসওয়ার্ড পরিবর্তন</h3>
+            <button type="button" id="bmPwCloseBtn" style="background:none;border:none;color:#94a3b8;font-size:20px;cursor:pointer;line-height:1;">&times;</button>
+        </div>
+        <p style="font-size:12px;color:#94a3b8;margin:0 0 14px;line-height:1.5;">${hintText}</p>
+        <div style="display:flex;flex-direction:column;gap:10px;">
+            <div>
+                <label style="display:block;font-size:12px;color:#cbd5e1;margin-bottom:4px;">বর্তমান পাসওয়ার্ড</label>
+                <div style="position:relative;">
+                    <input type="password" id="bmPwOld" placeholder="বর্তমান পাসওয়ার্ড লিখুন" style="width:100%;box-sizing:border-box;padding:10px 38px 10px 12px;border-radius:8px;border:1px solid #334155;background:#0f172a;color:#fff;font-size:14px;">
+                    <span data-eye="bmPwOld" style="position:absolute;right:10px;top:50%;transform:translateY(-50%);cursor:pointer;font-size:16px;user-select:none;">👁️</span>
+                </div>
+            </div>
+            <div>
+                <label style="display:block;font-size:12px;color:#cbd5e1;margin-bottom:4px;">নতুন পাসওয়ার্ড (কমপক্ষে ${minLen} অক্ষর)</label>
+                <div style="position:relative;">
+                    <input type="password" id="bmPwNew" placeholder="নতুন পাসওয়ার্ড লিখুন" style="width:100%;box-sizing:border-box;padding:10px 38px 10px 12px;border-radius:8px;border:1px solid #334155;background:#0f172a;color:#fff;font-size:14px;">
+                    <span data-eye="bmPwNew" style="position:absolute;right:10px;top:50%;transform:translateY(-50%);cursor:pointer;font-size:16px;user-select:none;">👁️</span>
+                </div>
+            </div>
+            <div>
+                <label style="display:block;font-size:12px;color:#cbd5e1;margin-bottom:4px;">নতুন পাসওয়ার্ড আবার লিখুন</label>
+                <div style="position:relative;">
+                    <input type="password" id="bmPwConfirm" placeholder="একই নতুন পাসওয়ার্ড আবার লিখুন" style="width:100%;box-sizing:border-box;padding:10px 38px 10px 12px;border-radius:8px;border:1px solid #334155;background:#0f172a;color:#fff;font-size:14px;">
+                    <span data-eye="bmPwConfirm" style="position:absolute;right:10px;top:50%;transform:translateY(-50%);cursor:pointer;font-size:16px;user-select:none;">👁️</span>
+                </div>
+            </div>
+            <p id="bmPwErr" style="color:#f87171;font-size:12px;margin:2px 0 0;min-height:16px;"></p>
+            <div style="display:flex;gap:10px;margin-top:4px;">
+                <button type="button" id="bmPwCancelBtn" style="flex:1;padding:10px;border-radius:8px;border:1px solid #475569;background:transparent;color:#cbd5e1;cursor:pointer;font-weight:bold;">বাতিল</button>
+                <button type="button" id="bmPwSubmitBtn" style="flex:2;padding:10px;border-radius:8px;border:none;background:linear-gradient(135deg,#2563eb,#1d4ed8);color:#fff;cursor:pointer;font-weight:bold;">✔ পাসওয়ার্ড সেভ করুন</button>
+            </div>
+        </div>
+    </div>`;
+
+    modal.style.display = "flex";
+
+    modal.querySelectorAll("[data-eye]").forEach(el => {
+        el.onclick = () => {
+            const inp = document.getElementById(el.getAttribute("data-eye"));
+            if (inp) inp.type = inp.type === "password" ? "text" : "password";
+        };
+    });
+
+    const closePwModal = () => { modal.style.display = "none"; };
+    document.getElementById("bmPwCloseBtn").onclick = closePwModal;
+    document.getElementById("bmPwCancelBtn").onclick = closePwModal;
+
+    document.getElementById("bmPwSubmitBtn").onclick = async () => {
+        const oldP = (document.getElementById("bmPwOld").value || "").trim();
+        const newP = (document.getElementById("bmPwNew").value || "").trim();
+        const confP = (document.getElementById("bmPwConfirm").value || "").trim();
+        const errEl = document.getElementById("bmPwErr");
+        const submitBtn = document.getElementById("bmPwSubmitBtn");
+
+        if (!oldP) { errEl.innerText = "বর্তমান পাসওয়ার্ড দিন।"; return; }
+        if (newP.length < minLen) { errEl.innerText = `নতুন পাসওয়ার্ড কমপক্ষে ${minLen} অক্ষরের হতে হবে।`; return; }
+        if (newP !== confP) { errEl.innerText = "দুইবারের নতুন পাসওয়ার্ড মিলছে না!"; return; }
+        if (newP === oldP) { errEl.innerText = "নতুন পাসওয়ার্ডটি পুরাতন পাসওয়ার্ড থেকে আলাদা হতে হবে।"; return; }
+
+        errEl.innerText = "";
+        submitBtn.disabled = true;
+        submitBtn.innerText = "সংরক্ষণ হচ্ছে...";
+
+        const deviceId = getOrCreateDeviceId();
+        const deviceLabel = await getDeviceLabel();
+
+        google.script.run
+            .withSuccessHandler(res => {
+                submitBtn.disabled = false;
+                submitBtn.innerText = "✔ পাসওয়ার্ড সেভ করুন";
+                if (res && res.sessionExpired) {
+                    closePwModal();
+                    sessionStorage.removeItem(SS_KEY);
+                    localStorage.removeItem(LS_PERSIST);
+                    toast("⚠️ সেশনের মেয়াদ শেষ, আবার লগইন করুন।");
+                    setTimeout(() => location.reload(), 900);
+                    return;
+                }
+                if (res && res.success) {
+                    if (res.newToken) currentSessionToken = res.newToken;
+                    try {
+                        const raw = sessionStorage.getItem(SS_KEY);
+                        if (raw) {
+                            const sd = JSON.parse(raw);
+                            sd.password = newP;
+                            if (res.newToken) sd.token = res.newToken;
+                            sessionStorage.setItem(SS_KEY, JSON.stringify(sd));
+                        }
+                        if (localStorage.getItem(LS_PERSIST)) {
+                            localStorage.setItem(LS_PERSIST, btoa(JSON.stringify({ u: currentAdminId, p: newP })));
+                        }
+                    } catch (e) {}
+                    closePwModal();
+                    toast("✅ " + res.message);
+                    logAction("PASSWORD_CHANGE", "পাসওয়ার্ড পরিবর্তন সফল | ID: " + currentAdminId);
+                } else {
+                    errEl.innerText = (res && res.message) ? res.message : "পাসওয়ার্ড পরিবর্তন করা যায়নি।";
+                }
+            })
+            .withFailureHandler(err => {
+                submitBtn.disabled = false;
+                submitBtn.innerText = "✔ পাসওয়ার্ড সেভ করুন";
+                errEl.innerText = "সার্ভার ত্রুটি: " + (err && err.message ? err.message : "সংযোগ ব্যর্থ");
+            })
+            .resetOwnPassword(currentAdminId, oldP, newP, currentSessionToken, deviceId, deviceLabel);
+    };
+
+    setTimeout(() => {
+        const oldEl = document.getElementById("bmPwOld");
+        if (oldEl) oldEl.focus();
+    }, 60);
 }
 
 function getBangladeshDate() {
