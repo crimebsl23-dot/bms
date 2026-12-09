@@ -1420,42 +1420,63 @@ function _applyLoginState(sd) {
     loadSuperAdminSecurityControls();
 }
 
-let _secControlState = { deviceEmailVerify: true, inactiveUserLock: true, loaded: false, saving: false };
+let _secControlState = { deviceEmailVerify: true, inactiveUserLock: true, loaded: false, saving: false, expanded: false };
+
+function toggleSecurityControlExpandUI() {
+    _secControlState.expanded = !_secControlState.expanded;
+    _syncSecurityPanelsUI();
+}
 
 function _renderSuperAdminSecurityHtml(isInlineAdmin) {
     const emailOn = _secControlState.deviceEmailVerify !== false;
     const lockOn  = _secControlState.inactiveUserLock !== false;
     const busy    = !!_secControlState.saving;
-    const btnBase = "border:none; padding:9px 12px; border-radius:8px; cursor:" + (busy ? "wait" : "pointer") + "; font-weight:bold; font-size:12px; color:#fff; display:flex; align-items:center; justify-content:space-between; gap:8px; width:100%; transition:all .2s;";
+    const open    = !isInlineAdmin || !!_secControlState.expanded;
+    const btnBase = "border:none; padding:7px 9px; border-radius:8px; cursor:" + (busy ? "wait" : "pointer") + "; font-weight:600; font-size:11.5px; color:#fff; display:flex; align-items:center; justify-content:space-between; gap:6px; width:100%; min-width:0; transition:all .2s;";
     const emailBg = emailOn ? "linear-gradient(135deg,#059669,#047857)" : "linear-gradient(135deg,#475569,#334155)";
     const lockBg  = lockOn  ? "linear-gradient(135deg,#059669,#047857)" : "linear-gradient(135deg,#475569,#334155)";
     const pwBg    = "linear-gradient(135deg,#2563eb,#1d4ed8)";
     const revBg   = "linear-gradient(135deg,#dc2626,#991b1b)";
-    const badgeStyle = (on) => "padding:3px 9px; border-radius:6px; font-size:11px; white-space:nowrap; background:" + (on ? "rgba(255,255,255,0.22)" : "rgba(239,68,68,0.28)") + "; color:" + (on ? "#ecfdf5" : "#fecaca") + ";";
+    const badgeStyle = (on) => "padding:2px 6px; border-radius:5px; font-size:10px; font-weight:700; white-space:nowrap; flex:0 0 auto; background:" + (on ? "rgba(255,255,255,0.22)" : "rgba(239,68,68,0.3)") + "; color:" + (on ? "#ecfdf5" : "#fecaca") + ";";
+    const chipStyle = (on) => "padding:2px 6px; border-radius:5px; font-size:10px; font-weight:700; white-space:nowrap; background:" + (on ? "rgba(16,185,129,0.2)" : "rgba(239,68,68,0.2)") + "; color:" + (on ? "#6ee7b7" : "#fca5a5") + "; border:1px solid " + (on ? "rgba(16,185,129,0.35)" : "rgba(239,68,68,0.35)") + ";";
 
-    return `<div style="background:rgba(15,23,42,0.85); border:1px solid #334155; border-radius:12px; padding:12px 14px; margin-bottom:${isInlineAdmin ? '16px' : '12px'};">
-        <div style="display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:6px; margin-bottom:10px;">
-            <span style="font-size:13px; font-weight:bold; color:#60a5fa;">🛡️ সুপার এডমিন নিরাপত্তা নিয়ন্ত্রণ</span>
-            <span style="font-size:11px; color:#34d399;">✅ সুপার এডমিনের ই-মেইল ভেরিফাই সবসময় চালু থাকে (সবার বন্ধ থাকলেও)</span>
-        </div>
-        <div style="display:grid; grid-template-columns:repeat(auto-fit,minmax(220px,1fr)); gap:10px;">
+    const headerHtml = isInlineAdmin
+        ? `<div onclick="toggleSecurityControlExpandUI()" style="display:flex; align-items:center; justify-content:space-between; gap:6px; cursor:pointer; user-select:none;">
+            <span style="font-size:12.5px; font-weight:700; color:#60a5fa; white-space:nowrap;">🛡️ নিরাপত্তা নিয়ন্ত্রণ</span>
+            <div style="display:flex; align-items:center; gap:5px; flex-wrap:nowrap;">
+                <span style="${chipStyle(emailOn)}">📧 ${emailOn ? "ON" : "OFF"}</span>
+                <span style="${chipStyle(lockOn)}">🔒 ${lockOn ? "ON" : "OFF"}</span>
+                <span style="font-size:11px; color:#94a3b8; padding:2px 7px; border-radius:5px; background:rgba(255,255,255,0.06); white-space:nowrap;">${open ? "বন্ধ ▴" : "সেটিং ▾"}</span>
+            </div>
+        </div>`
+        : `<div style="display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:6px; margin-bottom:8px;">
+            <span style="font-size:12.5px; font-weight:700; color:#60a5fa;">🛡️ সুপার এডমিন নিরাপত্তা নিয়ন্ত্রণ</span>
+            <span style="font-size:10.5px; color:#34d399;">✅ সুপার এডমিনের মেইল ভেরিফাই সবসময় চালু থাকে</span>
+        </div>`;
+
+    const bodyHtml = open ? `
+        ${isInlineAdmin ? `<div style="font-size:10.5px; color:#34d399; margin:7px 0 6px;">✅ সবার বন্ধ থাকলেও সুপার এডমিনের ই-মেইল ভেরিফাই সবসময় চালু থাকে</div>` : ""}
+        <div class="bm-sec-grid" style="display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:7px;${isInlineAdmin ? "" : " margin-top:4px;"}">
             <button type="button" ${busy ? "disabled" : ""} onclick="toggleSecuritySettingUI('deviceEmailVerify')" style="${btnBase} background:${emailBg};">
-                <span>📧 সদস্যদের মেইল ভেরিফাই</span>
-                <span style="${badgeStyle(emailOn)}">${emailOn ? "চালু (ON)" : "বন্ধ (OFF)"}</span>
+                <span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">📧 মেইল ভেরিফাই</span>
+                <span style="${badgeStyle(emailOn)}">${emailOn ? "ON" : "OFF"}</span>
             </button>
             <button type="button" ${busy ? "disabled" : ""} onclick="toggleSecuritySettingUI('inactiveUserLock')" style="${btnBase} background:${lockBg};">
-                <span>🔒 ১৫ দিন ইনঅ্যাক্টিভ ইউজার লক</span>
-                <span style="${badgeStyle(lockOn)}">${lockOn ? "চালু (ON)" : "বন্ধ (OFF)"}</span>
+                <span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">🔒 ১৫-দিন লক</span>
+                <span style="${badgeStyle(lockOn)}">${lockOn ? "ON" : "OFF"}</span>
             </button>
             <button type="button" ${busy ? "disabled" : ""} onclick="changePasswordUI()" style="${btnBase} background:${pwBg};">
-                <span>🔑 সুপার এডমিন পাসওয়ার্ড পরিবর্তন</span>
-                <span style="padding:3px 9px; border-radius:6px; font-size:11px; white-space:nowrap; background:rgba(255,255,255,0.2); color:#eff6ff;">বদলান</span>
+                <span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">🔑 পাসওয়ার্ড</span>
+                <span style="padding:2px 6px; border-radius:5px; font-size:10px; font-weight:700; white-space:nowrap; background:rgba(255,255,255,0.2); color:#eff6ff;">বদলান</span>
             </button>
             <button type="button" ${busy ? "disabled" : ""} onclick="revokeSuperAdminOtherDevicesUI()" style="${btnBase} background:${revBg};">
-                <span>🚨 অন্য সব ডিভাইস ও সেশন লগআউট</span>
-                <span style="padding:3px 9px; border-radius:6px; font-size:11px; white-space:nowrap; background:rgba(255,255,255,0.2); color:#fef2f2;">বাতিল</span>
+                <span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">🚨 সব ডিভাইস</span>
+                <span style="padding:2px 6px; border-radius:5px; font-size:10px; font-weight:700; white-space:nowrap; background:rgba(255,255,255,0.2); color:#fef2f2;">লগআউট</span>
             </button>
-        </div>
+        </div>` : "";
+
+    return `<div style="background:rgba(15,23,42,0.85); border:1px solid #334155; border-radius:11px; padding:${isInlineAdmin ? "8px 11px" : "10px 12px"}; margin-bottom:10px;">
+        ${headerHtml}${bodyHtml}
     </div>`;
 }
 
@@ -13830,7 +13851,7 @@ function _tProfitApproval() {
     #pmGreet { font-size: 12px; padding: 6px 13px 6px 10px; margin-bottom: 12px; }
     .stat-card:hover { transform: none !important; }
     .stat-card:active { transform: scale(.975) !important; }
-    .btn-action { min-height: 92px !important; }
+    .btn-action { min-height: 58px !important; }
     #pmTop { bottom: calc(14px + env(safe-area-inset-bottom, 0px)); }
     .modal-content { border-radius: 22px !important; }
     #adminLoginModal .modal-content { margin: 4vh auto; }
@@ -14592,21 +14613,34 @@ function _tProfitApproval() {
       gap: 8px !important;
     }
     #adminPanel {
-      padding: 16px 12px !important;
-      margin-top: 20px !important;
+      padding: 12px 10px !important;
+      margin-top: 14px !important;
+      border-radius: 18px !important;
+    }
+    #adminPanel > h2 {
+      font-size: 15px !important;
+      margin-bottom: 10px !important;
+      line-height: 1.3 !important;
     }
     .action-buttons-grid {
-      grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
-      gap: 10px !important;
+      grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+      gap: 7px !important;
     }
     #adminPanel .btn-action {
-      min-height: 84px !important;
-      padding: 14px 8px !important;
-      font-size: 13px !important;
+      min-height: 60px !important;
+      padding: 8px 5px !important;
+      border-radius: 11px !important;
+      font-size: 11px !important;
+      line-height: 1.2 !important;
+      gap: 4px !important;
+    }
+    #adminPanel .btn-action i {
+      font-size: 15px !important;
+      margin-bottom: 1px !important;
     }
     .full-width-report {
       flex-direction: row !important;
-      min-height: 56px !important;
+      min-height: 44px !important;
     }
 
     /* User Manager মোবাইলে পরিচ্ছন্ন কার্ড লেআউট */
