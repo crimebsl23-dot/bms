@@ -12616,8 +12616,11 @@ function _tProfitApproval() {
   #bmMcModal .mc-kisti label { font-size:12px; color:#a7f3d0; display:block; margin:6px 0 2px; }
   #bmMcModal .mc-warn { font-size:12px; color:#fbbf24; margin-top:6px; }
   #bmMcZoom { position:fixed; inset:0; z-index:4200; background:rgba(0,0,0,.92); display:flex; align-items:center; justify-content:center; cursor:zoom-out; } #bmMcZoom img { max-width:96vw; max-height:94vh; }
-  #bmMcFab { position:fixed; z-index:3900; width:56px; height:56px; border-radius:50%; border:2px solid rgba(255,255,255,.85); cursor:grab; display:none; align-items:center; justify-content:center;
-    background:linear-gradient(135deg,#ef4444,#b91c1c); color:#fff; font-size:24px; box-shadow:0 8px 24px rgba(0,0,0,.55); touch-action:none; user-select:none; -webkit-user-select:none; padding:0; }
+  #bmMcFab { position:fixed; z-index:3900; width:56px; height:56px; border-radius:50%; border:2px solid rgba(255,255,255,.9); cursor:grab; display:none; flex-direction:column; align-items:center; justify-content:center; gap:1px;
+    background:linear-gradient(135deg,#ef4444,#b91c1c); color:#fff; box-shadow:0 8px 24px rgba(0,0,0,.55); touch-action:none; user-select:none; -webkit-user-select:none; padding:0; will-change:left,top,transform; transition:transform .18s ease, box-shadow .2s ease; }
+  #bmMcFab .fab-ic { font-size:20px; line-height:1; pointer-events:none; }
+  #bmMcFab .fab-lbl { font-size:9px; font-weight:700; line-height:1; letter-spacing:.2px; opacity:.95; pointer-events:none; }
+  #bmMcFab.hit { transform:scale(1.13); box-shadow:0 10px 28px rgba(239,68,68,.7), 0 0 0 6px rgba(255,255,255,.35); }
   #bmMcFab.drag { cursor:grabbing; transform:scale(1.08); transition:none; }
   #bmMcFab .fab-b { position:absolute; top:-5px; right:-5px; min-width:22px; height:22px; line-height:22px; padding:0 5px; border-radius:999px; background:#fff; color:#b91c1c; font:700 12px 'Noto Serif Bengali',sans-serif; border:2px solid #b91c1c; box-sizing:border-box; display:none; }
   #bmMcFab.has .fab-b { display:block; } #bmMcFab.has { animation:bmFabPulse 1.8s infinite; }
@@ -12705,27 +12708,103 @@ function _tProfitApproval() {
     }
     register();
   }
-  /* ── ভাসমান গোল বাটন: টেনে যেকোনো দিকে সরানো যায়, চাপলে বার্তা কেন্দ্র খোলে; অবস্থান মনে রাখে ── */
+  /* ── ভাসমান লাল বাটন: স্ক্রিনের কিনারায় টাক খেয়ে গেমের মতো বাউন্স করে, ছোঁয়ালে/হোভার করলে থামে ── */
   var FAB_KEY = "bm_msg_fab_pos", FAB = 56;
+  var fabMotion = { x: 0, y: 0, vx: 56, vy: 42, raf: 0, lastTs: 0, hover: false, dragging: false, resumeTimer: 0, hitTimer: 0 };
   function lsGet() { try { return JSON.parse(localStorage.getItem(FAB_KEY) || "null"); } catch (e) { return null; } }
   function lsSet(v) { try { localStorage.setItem(FAB_KEY, JSON.stringify(v)); } catch (e) {} }
-  function clampPos(x, y) {
+  function fabBounds() {
     var w = window.innerWidth || 360, h = window.innerHeight || 640;
-    return { x: Math.max(4, Math.min(x, w - FAB - 4)), y: Math.max(4, Math.min(y, h - FAB - 4)) };
+    return { minX: 8, maxX: Math.max(8, w - FAB - 8), minY: 64, maxY: Math.max(64, h - FAB - 16), w: w, h: h };
   }
-  function placeFab(x, y) { var f = $("bmMcFab"); if (!f) return; var p = clampPos(x, y); f.style.left = p.x + "px"; f.style.top = p.y + "px"; return p; }
+  function clampPos(x, y) {
+    var b = fabBounds();
+    return { x: Math.max(b.minX, Math.min(x, b.maxX)), y: Math.max(b.minY, Math.min(y, b.maxY)) };
+  }
+  function placeFab(x, y) {
+    var f = $("bmMcFab"); if (!f) return;
+    var p = clampPos(x, y);
+    fabMotion.x = p.x; fabMotion.y = p.y;
+    f.style.left = Math.round(p.x) + "px";
+    f.style.top = Math.round(p.y) + "px";
+    return p;
+  }
+  function triggerWallBounce(f) {
+    if (!f) return;
+    f.classList.add("hit");
+    clearTimeout(fabMotion.hitTimer);
+    fabMotion.hitTimer = setTimeout(function () { if (f) f.classList.remove("hit"); }, 180);
+  }
+  function shouldPauseFab() {
+    if (!auth() || $("bmMcModal") || document.hidden || fabMotion.hover || fabMotion.dragging) return true;
+    try {
+      var overlays = document.querySelectorAll(".modal-overlay");
+      for (var i = 0; i < overlays.length; i++) {
+        if (window.getComputedStyle(overlays[i]).display !== "none") return true;
+      }
+    } catch (e) {}
+    return false;
+  }
+  function fabTick(ts) {
+    fabMotion.raf = 0;
+    var f = $("bmMcFab");
+    if (!f || f.style.display === "none") return;
+    if (shouldPauseFab()) {
+      fabMotion.lastTs = ts;
+      fabMotion.raf = requestAnimationFrame(fabTick);
+      return;
+    }
+    if (!fabMotion.lastTs) fabMotion.lastTs = ts;
+    var dt = Math.min(0.05, Math.max(0.001, (ts - fabMotion.lastTs) / 1000));
+    fabMotion.lastTs = ts;
+
+    var mult = st.unread > 0 ? 1.35 : 1;
+    var nx = fabMotion.x + fabMotion.vx * mult * dt;
+    var ny = fabMotion.y + fabMotion.vy * mult * dt;
+    var b = fabBounds(), hit = false;
+
+    if (nx <= b.minX) { nx = b.minX; fabMotion.vx = Math.abs(fabMotion.vx); hit = true; }
+    else if (nx >= b.maxX) { nx = b.maxX; fabMotion.vx = -Math.abs(fabMotion.vx); hit = true; }
+    if (ny <= b.minY) { ny = b.minY; fabMotion.vy = Math.abs(fabMotion.vy); hit = true; }
+    else if (ny >= b.maxY) { ny = b.maxY; fabMotion.vy = -Math.abs(fabMotion.vy); hit = true; }
+
+    if (hit) triggerWallBounce(f);
+    fabMotion.x = nx; fabMotion.y = ny;
+    f.style.left = Math.round(nx) + "px";
+    f.style.top = Math.round(ny) + "px";
+    fabMotion.raf = requestAnimationFrame(fabTick);
+  }
+  function startFabMotion() {
+    if (fabMotion.raf) return;
+    fabMotion.lastTs = 0;
+    fabMotion.raf = requestAnimationFrame(fabTick);
+  }
   function makeFab() {
     if ($("bmMcFab")) return;
     var f = document.createElement("button");
-    f.id = "bmMcFab"; f.type = "button"; f.setAttribute("aria-label", "বার্তা কেন্দ্র খুলুন"); f.title = "বার্তা কেন্দ্র (টেনে সরানো যায়)";
-    f.innerHTML = '💬<span class="fab-b" id="bmMcFabB">0</span>';
+    f.id = "bmMcFab"; f.type = "button"; f.setAttribute("aria-label", "বার্তা কেন্দ্র খুলুন"); f.title = "সমিতির বার্তা কেন্দ্র (চাপলেই খুলবে, টেনে সরানো যায়)";
+    f.innerHTML = '<span class="fab-ic">💬</span><span class="fab-lbl">বার্তা</span><span class="fab-b" id="bmMcFabB">0</span>';
     document.body.appendChild(f);
-    var pos = lsGet(), w = window.innerWidth || 360, h = window.innerHeight || 640;
-    if (pos && typeof pos.x === "number") placeFab(Math.min(pos.x, 1) * w, Math.min(pos.y, 1) * h);   /* অনুপাত হিসেবে সংরক্ষিত — স্ক্রিন বদলালেও ঠিক থাকে */
-    else placeFab(w - FAB - 14, h - FAB - 90);
-    var sx, sy, ox, oy, moved, down = false;
+    var pos = lsGet(), b = fabBounds();
+    if (pos && typeof pos.x === "number") placeFab(Math.min(pos.x, 1) * b.w, Math.min(pos.y, 1) * b.h);
+    else placeFab(b.w - FAB - 16, b.h - FAB - 90);
+    var sx, sy, ox, oy, moved, down = false, lastX = 0, lastY = 0, vxDrag = 0, vyDrag = 0;
+    f.addEventListener("pointerenter", function (e) {
+      if (e.pointerType === "mouse") {
+        clearTimeout(fabMotion.resumeTimer);
+        fabMotion.hover = true;
+      }
+    });
+    f.addEventListener("pointerleave", function (e) {
+      if (e.pointerType === "mouse") {
+        clearTimeout(fabMotion.resumeTimer);
+        fabMotion.resumeTimer = setTimeout(function () { fabMotion.hover = false; }, 160);
+      }
+    });
     f.addEventListener("pointerdown", function (e) {
-      down = true; moved = false; sx = e.clientX; sy = e.clientY;
+      clearTimeout(fabMotion.resumeTimer);
+      down = true; moved = false; fabMotion.dragging = true;
+      sx = e.clientX; sy = e.clientY; lastX = e.clientX; lastY = e.clientY; vxDrag = 0; vyDrag = 0;
       var r = f.getBoundingClientRect(); ox = r.left; oy = r.top;
       try { f.setPointerCapture(e.pointerId); } catch (x) {}
     });
@@ -12733,22 +12812,48 @@ function _tProfitApproval() {
       if (!down) return;
       var dx = e.clientX - sx, dy = e.clientY - sy;
       if (!moved && Math.abs(dx) + Math.abs(dy) < 6) return;
+      vxDrag = e.clientX - lastX; vyDrag = e.clientY - lastY;
+      lastX = e.clientX; lastY = e.clientY;
       moved = true; f.classList.add("drag"); placeFab(ox + dx, oy + dy); e.preventDefault();
     });
     function up(e) {
-      if (!down) return; down = false; f.classList.remove("drag");
+      if (!down) return; down = false; fabMotion.dragging = false; fabMotion.hover = false; f.classList.remove("drag");
+      clearTimeout(fabMotion.resumeTimer);
       try { f.releasePointerCapture(e.pointerId); } catch (x) {}
       if (moved) {
-        var r = f.getBoundingClientRect(), W = window.innerWidth || 360, H = window.innerHeight || 640;
-        var cx = r.left + FAB / 2 < W / 2 ? 4 : W - FAB - 4;           /* ছেড়ে দিলে নিকটতম পাশে সেঁটে যায় */
-        var p = placeFab(cx, r.top);
-        lsSet({ x: p.x / W, y: p.y / H });
-      } else { open(); }
+        var r = f.getBoundingClientRect(), bb = fabBounds();
+        var p = placeFab(r.left, r.top);
+        if (Math.abs(vxDrag) > 1 || Math.abs(vyDrag) > 1) {
+          fabMotion.vx = (vxDrag >= 0 ? 1 : -1) * 56;
+          fabMotion.vy = (vyDrag >= 0 ? 1 : -1) * 42;
+        }
+        lsSet({ x: p.x / bb.w, y: p.y / bb.h });
+      } else {
+        open();
+      }
     }
     f.addEventListener("pointerup", up);
-    f.addEventListener("pointercancel", function (e) { down = false; f.classList.remove("drag"); });
+    f.addEventListener("pointercancel", function (e) { down = false; fabMotion.dragging = false; fabMotion.hover = false; f.classList.remove("drag"); });
     f.addEventListener("keydown", function (e) { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); open(); } });
-    window.addEventListener("resize", function () { var q = lsGet(), W = window.innerWidth, H = window.innerHeight; if (q) placeFab(q.x * W, q.y * H); else { var r = f.getBoundingClientRect(); placeFab(r.left, r.top); } });
+    document.addEventListener("pointerdown", function (e) {
+      if (!f.contains(e.target)) {
+        clearTimeout(fabMotion.resumeTimer);
+        fabMotion.hover = false;
+        fabMotion.dragging = false;
+      }
+    }, true);
+    document.addEventListener("pointermove", function (e) {
+      if (e.pointerType === "mouse" && fabMotion.hover && !down && !f.contains(e.target)) {
+        clearTimeout(fabMotion.resumeTimer);
+        fabMotion.hover = false;
+      }
+    }, true);
+    window.addEventListener("scroll", function () {
+      if (!down && fabMotion.hover) { fabMotion.hover = false; }
+    }, { passive: true });
+    window.addEventListener("resize", function () {
+      placeFab(fabMotion.x, fabMotion.y);
+    });
   }
   function syncFab() {
     var f = $("bmMcFab"), on = !!auth() && !$("bmMcModal");
@@ -12757,6 +12862,7 @@ function _tProfitApproval() {
     f.style.display = on ? "flex" : "none";
     f.classList.toggle("has", st.unread > 0);
     var b = $("bmMcFabB"); if (b) b.textContent = bn(st.unread > 99 ? "99+" : st.unread);
+    if (on) { fabMotion.hover = false; fabMotion.dragging = false; startFabMotion(); }
   }
 
 
