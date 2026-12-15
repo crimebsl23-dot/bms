@@ -3376,6 +3376,91 @@ function showForm(type) {
             if (feeEl) feeEl.value = "0";
 
             const isSuperAdmin = typeof currentAdminId !== 'undefined' && String(currentAdminId) === "Uhf";
+            const dateEl = document.getElementById("collDate");
+            const paintCollFee = () => {
+                if (!feeEl) return;
+                const hasFee = (Number(feeEl.value) || 0) > 0;
+                const lbl = feeEl.previousElementSibling;
+                if (hasFee) {
+                    feeEl.style.color = "#ff5252";
+                    feeEl.style.fontSize = "22px";
+                    feeEl.style.fontWeight = "800";
+                    feeEl.style.background = "rgba(239,68,68,0.18)";
+                    feeEl.style.border = "2px solid #ef4444";
+                    feeEl.style.opacity = "1";
+                    feeEl.style.letterSpacing = "0.5px";
+                    if (lbl) { lbl.style.color = "#fca5a5"; lbl.style.fontWeight = "700"; }
+                } else {
+                    feeEl.style.color = "#fff";
+                    feeEl.style.fontSize = "14px";
+                    feeEl.style.fontWeight = "normal";
+                    feeEl.style.background = "#0f172a";
+                    feeEl.style.border = "1px solid #334155";
+                    feeEl.style.opacity = !isSuperAdmin ? "0.75" : "1";
+                    feeEl.style.letterSpacing = "";
+                    if (lbl) { lbl.style.color = "#94a3b8"; lbl.style.fontWeight = "bold"; }
+                }
+            };
+            const isCollLate = (mVal, dVal) => {
+                const mn = ["january","february","march","april","may","june","july","august","september","october","november","december"];
+                const pm = String(mVal || "").trim().match(/^(january|february|march|april|may|june|july|august|september|october|november|december)(?:[\s\/\-]+(20\d{2}))?$/i);
+                const m = String(dVal || "").match(/^(\d{4})-(\d{2})-(\d{2})/);
+                if (!pm || !m) return false;
+                const idx = mn.indexOf(pm[1].toLowerCase()), y = +m[1], dm = +m[2] - 1, d = +m[3];
+                let ky = pm[2] ? Number(pm[2]) : ((idx - dm > 6) ? y - 1 : y);
+                if (!pm[2] && ky * 12 + idx < (2026 * 12 + 3) && (ky + 1) * 12 + idx >= (2026 * 12 + 3)) ky = ky + 1;
+                const diff = (y * 12 + dm) - (ky * 12 + idx);
+                return diff > 0 || (diff === 0 && d > 15);
+            };
+            const syncCollFee = (notify) => {
+                if (!feeEl || !collMonthEl) return;
+                const ds = (!isSuperAdmin || !dateEl || !dateEl.value) ? getBangladeshDate() : dateEl.value;
+                if (!isSuperAdmin && dateEl && dateEl.value !== ds) dateEl.value = ds;
+                const late = isCollLate(collMonthEl.value, ds);
+                const cur = Number(feeEl.value) || 0;
+                if (!isSuperAdmin) {
+                    const want = late ? 100 : 0;
+                    if (cur !== want) {
+                        feeEl.value = String(want);
+                        if (late && notify) toast("⏰ ১৫ তারিখ রাত ১২টার পর কিস্তি — ১০০ টাকা জরিমানা যোগ হয়েছে।");
+                    }
+                } else if (late && cur < 100) {
+                    feeEl.value = "100";
+                    if (notify) toast("⏰ ১৫ তারিখ রাত ১২টার পর কিস্তি — ১০০ টাকা জরিমানা যোগ হয়েছে।");
+                }
+                paintCollFee();
+            };
+            window.__paintCollFee = paintCollFee;
+            window.__syncCollFee = syncCollFee;
+            if (feeEl) {
+                feeEl.addEventListener("input", paintCollFee);
+                feeEl.addEventListener("change", paintCollFee);
+            }
+            if (collMonthEl) {
+                collMonthEl.addEventListener("change", () => syncCollFee(true));
+            }
+            if (!isSuperAdmin) {
+                if (dateEl) {
+                    dateEl.readOnly = true;
+                    dateEl.tabIndex = -1;
+                    dateEl.style.opacity = "0.75";
+                    dateEl.style.cursor = "not-allowed";
+                    dateEl.style.pointerEvents = "none";
+                    dateEl.title = "সাধারণ সদস্য ও সংগ্রহকারীর জন্য জমার তারিখ স্বয়ংক্রিয় (পরিবর্তনযোগ্য নয়)";
+                    const dLbl = dateEl.previousElementSibling;
+                    if (dLbl) dLbl.textContent = "তারিখ (স্বয়ংক্রিয়):";
+                }
+                if (feeEl) {
+                    feeEl.readOnly = true;
+                    feeEl.tabIndex = -1;
+                    feeEl.style.cursor = "not-allowed";
+                    feeEl.style.pointerEvents = "none";
+                    feeEl.title = "১৫ তারিখের পর দেরি হলে স্বয়ংক্রিয়ভাবে ১০০ টাকা জরিমানা যোগ হয়";
+                }
+            } else if (dateEl) {
+                dateEl.addEventListener("change", () => syncCollFee(true));
+            }
+            syncCollFee(false);
             if (!isSuperAdmin) {
                 const recEl = document.getElementById("collReceipt");
                 if (recEl) {
@@ -3459,6 +3544,7 @@ function showForm(type) {
                     monthDropdown.add(opt, monthDropdown.options[0]);
                 });
                 monthDropdown.value = (userChangedMonth && prevVal) ? prevVal : getCurrentMonthName();
+                if (window.__syncCollFee) window.__syncCollFee(false);
             };
             const skCache = window.__skCache;
             if (skCache && (Date.now() - skCache.ts < 60000)) {
@@ -3592,6 +3678,13 @@ function processCollection() {
         imageMime: window.__collImgMime || ""
     };
 
+    if (!isSuperAdmin) {
+        const bdToday = getBangladeshDate();
+        data.date = bdToday;
+        const dEl = document.getElementById("collDate");
+        if (dEl) dEl.value = bdToday;
+    }
+
     if (!data.name || !data.amount || !data.date) return toast("সব তথ্য নিশ্চিত করুন!");
 
     const minKistiAmt = window.bmMinKistiAmt ? window.bmMinKistiAmt(data.month, data.date) : null;
@@ -3614,6 +3707,7 @@ function processCollection() {
         const diff = (y * 12 + dm) - (ky * 12 + idx);
         if ((diff > 0 || (diff === 0 && d > 15)) && !(Number(data.fee) >= 100)) {
             document.getElementById("collFee").value = "100";
+            if (window.__paintCollFee) window.__paintCollFee();
             lateBlocked = true;
         }
     })();
@@ -3650,6 +3744,7 @@ function processCollection() {
             document.getElementById("collFee").value = "0";
             const collMonthResetEl = document.getElementById("collMonth");
             if (collMonthResetEl) collMonthResetEl.value = getCurrentMonthName();
+            if (window.__syncCollFee) window.__syncCollFee(false);
         } else {
             toast("⚠️ " + ((res && res.message) || "সমস্যা হয়েছে।"));
         }
@@ -13291,11 +13386,13 @@ function _tProfitApproval() {
     return '<label>কিস্তির ধরন</label><select id="kfType"><option value="month"' + (isSp ? "" : " selected") + '>মাসিক কিস্তি</option>' + (sp.length ? '<option value="special"' + (isSp ? " selected" : "") + '>⭐ বিশেষ কিস্তি</option>' : "") + '</select>' +
       '<div id="kfMonthBox" style="' + (isSp ? "display:none" : "") + '"><label>মাস</label><select id="kfMonth">' + mOpts + '</select></div>' +
       '<div id="kfSpBox" style="' + (isSp ? "" : "display:none") + '"><label>বিশেষ কিস্তি</label><select id="kfSp">' + sOpts + '</select></div>' +
-      '<label>জমার তারিখ</label><input type="date" id="kfDate" value="' + esc(init.date || fd.today) + '">' +
-      '<label>টাকার পরিমাণ (৳)</label><input type="number" id="kfAmt" min="1" value="' + esc(init.amount || kAmtFor(fd, selInitMonth, init.date || fd.today)) + '">' +
       (lockName
-        ? '<label>জরিমানা (৳) — স্বয়ংক্রিয় (শুধু ১৫ তারিখের পর দেরিতে জমা দিলে ' + bn((fd.lateFee || 100)) + ' টাকা)</label><input type="number" id="kfFee" value="0" readonly style="opacity:.75;cursor:not-allowed" tabindex="-1">'
-        : '<label>জরিমানা (৳) — না থাকলে ০</label><input type="number" id="kfFee" min="0" value="' + esc(init.fee || 0) + '">') +
+        ? '<label>জমার তারিখ (স্বয়ংক্রিয় — পরিবর্তনযোগ্য নয়)</label><input type="date" id="kfDate" value="' + esc(fd.today) + '" readonly style="opacity:.75;cursor:not-allowed;pointer-events:none" tabindex="-1">'
+        : '<label>জমার তারিখ</label><input type="date" id="kfDate" value="' + esc(init.date || fd.today) + '">') +
+      '<label>টাকার পরিমাণ (৳)</label><input type="number" id="kfAmt" min="1" value="' + esc(init.amount || kAmtFor(fd, selInitMonth, lockName ? fd.today : (init.date || fd.today))) + '">' +
+      (lockName
+        ? '<label id="kfFeeLbl">জরিমানা (৳) — স্বয়ংক্রিয় (শুধু ১৫ তারিখের পর দেরিতে জমা দিলে ' + bn((fd.lateFee || 100)) + ' টাকা)</label><input type="number" id="kfFee" value="0" readonly style="opacity:.75;cursor:not-allowed;pointer-events:none" tabindex="-1">'
+        : '<label id="kfFeeLbl">জরিমানা (৳) — না থাকলে ০</label><input type="number" id="kfFee" min="0" value="' + esc(init.fee || 0) + '">') +
       '<div id="kfWarn"></div>';
   }
   /* কিস্তির হার (সার্ভারের KISTI_RATES) — মাসের ক্রমিক সংখ্যা ধরে; না পেলে ১০০০ */
@@ -13323,15 +13420,48 @@ function _tProfitApproval() {
   function wireKisti(fd, isMember, getTargetId) {
     var feeAmt = (fd && fd.lateFee) || 100, lastDay = (fd && fd.lastDay) || 15, seq = 0;
     function syncSp() { if ($("kfAmt")) $("kfAmt").min = "1"; var o = $("kfSp").options[$("kfSp").selectedIndex]; if (o && Number(o.getAttribute("data-t")) > 0) $("kfAmt").value = o.getAttribute("data-t"); }
+    function getDateStr() {
+      var el = $("kfDate");
+      if (isMember && fd && fd.today) {
+        if (el && el.value !== fd.today) el.value = fd.today;
+        return fd.today;
+      }
+      return el ? el.value : ((fd && fd.today) || "");
+    }
+    function paintFeeStyle() {
+      var el = $("kfFee"), lbl = $("kfFeeLbl");
+      if (!el) return;
+      var hasFee = (Number(el.value) || 0) > 0;
+      if (hasFee) {
+        el.style.color = "#ff5252";
+        el.style.fontSize = "22px";
+        el.style.fontWeight = "800";
+        el.style.background = "rgba(239,68,68,.18)";
+        el.style.border = "2px solid #ef4444";
+        el.style.opacity = "1";
+        el.style.letterSpacing = "0.5px";
+        if (lbl) { lbl.style.color = "#fca5a5"; lbl.style.fontWeight = "700"; }
+      } else {
+        el.style.color = "";
+        el.style.fontSize = "";
+        el.style.fontWeight = "";
+        el.style.background = "";
+        el.style.border = "";
+        el.style.opacity = isMember ? ".75" : "1";
+        el.style.letterSpacing = "";
+        if (lbl) { lbl.style.color = ""; lbl.style.fontWeight = ""; }
+      }
+    }
     function isLate() {
-      var targetIdx = kIdx($("kfMonth").value, $("kfDate").value);
-      var m = String($("kfDate").value || "").match(/^(\d{4})-(\d{2})-(\d{2})/);
+      var ds = getDateStr();
+      var targetIdx = kIdx($("kfMonth").value, ds);
+      var m = String(ds || "").match(/^(\d{4})-(\d{2})-(\d{2})/);
       if (targetIdx < 0 || !m) return false;
       var y = +m[1], dm = +m[2] - 1, d = +m[3], diff = (y * 12 + dm) - targetIdx;
       return diff > 0 || (diff === 0 && d > lastDay);
     }
     function lateSync() {
-      if ($("kfType").value === "special") { if (isMember) $("kfFee").value = 0; return; }
+      if ($("kfType").value === "special") { if (isMember) $("kfFee").value = 0; paintFeeStyle(); return; }
       var late = isLate(), cur = Number($("kfFee").value) || 0;
       if (isMember) {                                   // সদস্যের জরিমানা স্বয়ংক্রিয়: দেরি হলে ঠিক নির্ধারিত অঙ্ক, নইলে ০
         var want = late ? feeAmt : 0;
@@ -13340,10 +13470,11 @@ function _tProfitApproval() {
         $("kfFee").value = feeAmt;
         say("⏰ ১৫ তারিখ রাত ১২টার পর কিস্তি — " + bn(feeAmt) + " টাকা জরিমানা যোগ হয়েছে।");
       }
+      paintFeeStyle();
     }
     function amtSync() {                                // সদস্যের ফরমে মাস অনুযায়ী হার (যেমন জানুয়ারি/২৭ থেকে ২০০০)
       if ($("kfType").value === "special") { if ($("kfAmt")) $("kfAmt").min = "1"; return; }
-      var reqAmt = kAmtFor(fd, $("kfMonth").value, $("kfDate").value);
+      var reqAmt = kAmtFor(fd, $("kfMonth").value, getDateStr());
       if ($("kfAmt")) $("kfAmt").min = String(reqAmt);
       if (isMember) $("kfAmt").value = reqAmt;
     }
@@ -13353,7 +13484,7 @@ function _tProfitApproval() {
       if ($("kfType").value === "special") { $("kfWarn").innerHTML = ""; if (ok) ok.disabled = false; return; }
       var my = ++seq;
       var tid = typeof getTargetId === "function" ? getTargetId() : ((fd && fd.targetId) || "");
-      run("msgKistiPrevCheck", [$("kfMonth").value, $("kfDate").value, tid], function (r) {
+      run("msgKistiPrevCheck", [$("kfMonth").value, getDateStr(), tid], function (r) {
         if (my !== seq || !$("kfWarn")) return;
         if (r && r.blocked) { $("kfWarn").innerHTML = '<div class="mc-warn" style="background:rgba(239,68,68,.15);border:1px solid #ef4444;color:#fecaca;padding:9px;border-radius:9px;font-size:13px">⛔ ' + esc(r.message) + '</div>'; if (ok) ok.disabled = true; }
         else { $("kfWarn").innerHTML = ""; if (ok) ok.disabled = false; }
@@ -13364,6 +13495,7 @@ function _tProfitApproval() {
     if ($("kfSp")) $("kfSp").onchange = syncSp;
     $("kfMonth").onchange = onMD;
     $("kfDate").onchange = onMD;
+    if ($("kfFee")) { $("kfFee").oninput = paintFeeStyle; $("kfFee").onchange = paintFeeStyle; }
     if (isMember) onMD(); else { amtSync(); lateSync(); }
   }
   function kistiVals() {
@@ -13425,7 +13557,7 @@ function _tProfitApproval() {
       }
 
       function rebuildFieldsFor(tid, entry) {
-        var keepDate = $("kfDate") ? $("kfDate").value : fd.today;
+        var keepDate = fd.today;
         var keepType = $("kfType") ? $("kfType").value : "month";
         var keepSp = $("kfSp") ? $("kfSp").value : "";
         fd.paid = (entry && entry.paid) || [];
@@ -14374,6 +14506,10 @@ function _tProfitApproval() {
     return m ? m[1] : (/^\d+$/.test(v) ? v : '');
   }
   function dateVal() {
+    var isSup = typeof currentAdminId !== 'undefined' && String(currentAdminId) === 'Uhf';
+    if (!isSup) {
+      try { return typeof getBangladeshDate === 'function' ? getBangladeshDate() : ''; } catch (e) { return ''; }
+    }
     var d = document.getElementById('collDate'), v = d ? String(d.value || '') : '';
     if (/^\d{4}-\d{2}-\d{2}$/.test(v)) return v;
     try { return typeof getBangladeshDate === 'function' ? getBangladeshDate() : ''; } catch (e) { return ''; }
@@ -14437,7 +14573,7 @@ function _tProfitApproval() {
       if (r.blocked) {
         html += '<div style="background:rgba(239,68,68,.15);border:1px solid #ef4444;color:#fecaca;padding:10px;border-radius:10px">⛔ ' + esc(r.message) + '</div>';
       } else if (r.late) {
-        html += '<div style="background:rgba(245,158,11,.15);border:1px solid #f59e0b;color:#fde68a;padding:10px;border-radius:10px">⏰ এই মাসের কিস্তি ১৫ তারিখের পর — ' + esc(r.fee) + ' টাকা জরিমানা দিতে হবে।</div>';
+        html += '<div style="background:rgba(239,68,68,.18);border:2px solid #ef4444;color:#fecaca;padding:10px;border-radius:10px">⏰ এই মাসের কিস্তি ১৫ তারিখের পর — <b style="color:#ff5252;font-size:18px;font-weight:800">৳' + esc(r.fee) + '</b> টাকা জরিমানা দিতে হবে।</div>';
       }
       html += '<button type="button" onclick="showMemberStatement(\'' + esc(id) + '\')" style="margin-top:8px;background:#0ea5e9;color:#fff;border:0;border-radius:8px;padding:7px 12px;cursor:pointer;font-family:inherit">📄 সদস্যের হিসাব বিবরণী</button>';
       b.innerHTML = html; b.style.display = 'block';
