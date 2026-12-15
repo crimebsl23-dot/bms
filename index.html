@@ -988,7 +988,7 @@
 
   var LOCAL_FORM_HTML = {
     MemberForm: "<div style=\"background: #1e293b; padding: 25px; border-radius: 12px; border: 1px solid #334155; max-width: 800px; margin: auto; color: #f8fafc; font-family: 'Noto Serif Bengali', sans-serif;\">\r\n    <h3 style=\"color: #3b82f6; border-bottom: 3px solid #3b82f6; padding-bottom: 10px; margin-bottom: 20px; text-align: center;\">\r\n        <i class=\"fas fa-user-plus\"></i> নতুন সদস্য নিবন্ধন ফরম\r\n    </h3>\r\n\r\n    <div style=\"display: flex; flex-direction: column; gap: 20px; text-align: left;\">\r\n        <fieldset style=\"border: 1px solid #3b82f6; padding: 15px; border-radius: 8px; background: rgba(59, 130, 246, 0.05);\">\r\n            <legend style=\"font-weight: bold; color: #3b82f6; padding: 0 10px;\">সদস্যের ব্যক্তিগত তথ্য</legend>\r\n            <div style=\"display: grid; grid-template-columns: 1fr 1fr; gap: 10px;\">\r\n                <div><label>সদস্য নং:</label><input type=\"text\" id=\"memID\" readonly style=\"background: #0f172a; color: #63b3ed; border: 1px solid #334155; border-radius: 4px; padding: 8px; width: 100%;\"></div>\r\n                <div><label>সদস্যের নাম:</label><input type=\"text\" id=\"memName\" style=\"background: #0f172a; color: #fff; border: 1px solid #334155; border-radius: 4px; padding: 8px; width: 100%;\"></div>\r\n                <div><label>পিতার নাম:</label><input type=\"text\" id=\"memFather\" style=\"background: #0f172a; color: #fff; border: 1px solid #334155; border-radius: 4px; padding: 8px; width: 100%;\"></div>\r\n                <div><label>মাতার নাম:</label><input type=\"text\" id=\"memMother\" style=\"background: #0f172a; color: #fff; border: 1px solid #334155; border-radius: 4px; padding: 8px; width: 100%;\"></div>\r\n                <div><label>গ্রাম/ওয়ার্ড:</label><input type=\"text\" id=\"memVill\" style=\"background: #0f172a; color: #fff; border: 1px solid #334155; border-radius: 4px; padding: 8px; width: 100%;\"></div>\r\n                <div><label>থানা:</label><input type=\"text\" id=\"memThana\" style=\"background: #0f172a; color: #fff; border: 1px solid #334155; border-radius: 4px; padding: 8px; width: 100%;\"></div>\r\n                <div><label>জেলা:</label><input type=\"text\" id=\"memDist\" style=\"background: #0f172a; color: #fff; border: 1px solid #334155; border-radius: 4px; padding: 8px; width: 100%;\"></div>\r\n                <div><label>জন্ম তারিখ:</label><input type=\"date\" id=\"memDOB\" style=\"background: #0f172a; color: #fff; border: 1px solid #334155; border-radius: 4px; padding: 8px; width: 100%;\"></div>\r\n                <div><label>NID নং:</label><input type=\"text\" id=\"memNID\" style=\"background: #0f172a; color: #fff; border: 1px solid #334155; border-radius: 4px; padding: 8px; width: 100%;\"></div>\r\n                <div><label>মোবাইল নং:</label><input type=\"text\" id=\"memPhone\" style=\"background: #0f172a; color: #fff; border: 1px solid #334155; border-radius: 4px; padding: 8px; width: 100%;\"></div>\r\n                <div><label>পেশা:</label><input type=\"text\" id=\"memJob\" style=\"background: #0f172a; color: #fff; border: 1px solid #334155; border-radius: 4px; padding: 8px; width: 100%;\"></div>\r\n            </div>\r\n        </fieldset>\r\n\r\n        <fieldset style=\"border: 1px solid #10b981; padding: 15px; border-radius: 8px; background: rgba(16, 185, 129, 0.05);\">\r\n            <legend style=\"font-weight: bold; color: #10b981; padding: 0 10px;\">নমিনির তথ্য</legend>\r\n            <div style=\"display: grid; grid-template-columns: 1fr 1fr; gap: 10px;\">\r\n                <div><label>নমিনির নাম:</label><input type=\"text\" id=\"nomName\" style=\"background: #0f172a; color: #fff; border: 1px solid #334155; border-radius: 4px; padding: 8px; width: 100%;\"></div>\r\n                <div><label>পিতার নাম:</label><input type=\"text\" id=\"nomFather\" style=\"background: #0f172a; color: #fff; border: 1px solid #334155; border-radius: 4px; padding: 8px; width: 100%;\"></div>\r\n                <div><label>মাতার নাম:</label><input type=\"text\" id=\"nomMother\" style=\"background: #0f172a; color: #fff; border: 1px solid #334155; border-radius: 4px; padding: 8px; width: 100%;\"></div>\r\n                <div><label>গ্রাম/ওয়ার্ড:</label><input type=\"text\" id=\"nomVill\" style=\"background: #0f172a; color: #fff; border: 1px solid #334155; border-radius: 4px; padding: 8px; width: 100%;\"></div>\r\n                <div><label>থানা:</label><input type=\"text\" id=\"nomThana\" style=\"background: #0f172a; color: #fff; border: 1px solid #334155; border-radius: 4px; padding: 8px; width: 100%;\"></div>\r\n                <div><label>জেলা:</label><input type=\"text\" id=\"nomDist\" style=\"background: #0f172a; color: #fff; border: 1px solid #334155; border-radius: 4px; padding: 8px; width: 100%;\"></div>\r\n                <div><label>জন্ম তারিখ:</label><input type=\"date\" id=\"nomDOB\" style=\"background: #0f172a; color: #fff; border: 1px solid #334155; border-radius: 4px; padding: 8px; width: 100%;\"></div>\r\n                <div><label>NID নং:</label><input type=\"text\" id=\"nomNID\" style=\"background: #0f172a; color: #fff; border: 1px solid #334155; border-radius: 4px; padding: 8px; width: 100%;\"></div>\r\n                <div><label>মোবাইল নং:</label><input type=\"text\" id=\"nomPhone\" style=\"background: #0f172a; color: #fff; border: 1px solid #334155; border-radius: 4px; padding: 8px; width: 100%;\"></div>\r\n                <div><label>সম্পর্ক:</label><input type=\"text\" id=\"nomRelation\" style=\"background: #0f172a; color: #fff; border: 1px solid #334155; border-radius: 4px; padding: 8px; width: 100%;\"></div>\r\n            </div>\r\n        </fieldset>\r\n\r\n        <div style=\"display: grid; grid-template-columns: 1fr 1fr; gap: 10px;\">\r\n            <div><label>ভর্তির তারিখ:</label><input type=\"date\" id=\"joinDate\" style=\"background: #0f172a; color: #fff; border: 1px solid #334155; border-radius: 4px; padding: 8px; width: 100%;\"></div>\r\n            <div><label>ই-মেইল:</label><input type=\"email\" id=\"memEmail\" style=\"background: #0f172a; color: #fff; border: 1px solid #334155; border-radius: 4px; padding: 8px; width: 100%;\"></div>\r\n        </div>\r\n\r\n        <div>\r\n            <label style=\"color: #3b82f6; font-weight: bold;\"><i class=\"fas fa-signature\"></i> স্বাক্ষর ড্রাইভ লিংক (Column X):</label>\r\n            <input type=\"text\" id=\"memSignature\" placeholder=\"গুগল ড্রাইভ লিংক এখানে দিন\" style=\"background: #0f172a; color: #fff; border: 1px solid #334155; border-radius: 4px; padding: 10px; width: 100%; margin-top: 5px;\">\r\n        </div>\r\n\r\n        <button onclick=\"saveNewMember()\" id=\"saveBtn\" style=\"width: 100%; background: linear-gradient(135deg, #10b981 0%, #059669 100%); color: white; padding: 15px; border: none; border-radius: 8px; font-weight: bold; font-size: 18px; cursor: pointer; margin-top: 20px; box-shadow: 0 4px 15px rgba(0,0,0,0.3);\">\r\n            <i class=\"fas fa-save\"></i> সদস্য নিবন্ধন সম্পন্ন করুন\r\n        </button>\r\n    </div>\r\n</div>",
-    CollectionForm: "<!--\r\n  Existing কিস্তি গ্রহণ form-এর সম্পূর্ণ fixed version।\r\n  পুরোনো collection form-এর পরিবর্তে ব্যবহার করলে WhatsApp button\r\n  save button-এর ঠিক নিচে থাকবে।\r\n-->\r\n<div style=\"background: #1e293b; padding: 25px; border-radius: 12px; border: 1px solid #334155; max-width: 550px; margin: auto; color: #f8fafc; font-family: 'Noto Serif Bengali', sans-serif;\">\r\n    <h3 style=\"color: #3b82f6; border-bottom: 3px solid #10b981; padding-bottom: 10px; margin-bottom: 20px; text-align: center;\">\r\n        <i class=\"fas fa-money-check-alt\"></i> নতুন কিস্তি কালেকশন\r\n    </h3>\r\n\r\n    <div style=\"display: flex; flex-direction: column; gap: 15px; text-align: left;\">\r\n        <div>\r\n            <label style=\"font-weight: bold; display: block; margin-bottom: 5px; color: #94a3b8;\">সদস্য নির্বাচন করুন:</label>\r\n            <div id=\"memberDropdownWrap\" style=\"position: relative;\">\r\n                <input type=\"hidden\" id=\"memberDropdown\" value=\"\">\r\n                <div id=\"memberDropdownTrigger\" onclick=\"toggleMemberDropdown()\" style=\"width: 100%; padding: 12px; border-radius: 8px; border: 1px solid #334155; background: #0f172a; color: #fff; font-size: 14px; cursor: pointer; display: flex; justify-content: space-between; align-items: center; user-select: none;\">\r\n                    <span id=\"memberDropdownLabel\" style=\"overflow: hidden; text-overflow: ellipsis; white-space: nowrap;\">সদস্য লোড হচ্ছে...</span>\r\n                    <i class=\"fas fa-chevron-down\" style=\"color: #94a3b8; font-size: 12px; margin-left: 8px;\"></i>\r\n                </div>\r\n                <div id=\"memberDropdownList\" style=\"display: none; position: absolute; top: 100%; left: 0; right: 0; z-index: 500; background: #0f172a; border: 1px solid #334155; border-radius: 8px; margin-top: 4px; max-height: 260px; overflow-y: auto; box-shadow: 0 10px 25px rgba(0,0,0,0.5);\">\r\n                    <input type=\"text\" id=\"memberDropdownSearch\" placeholder=\"নাম লিখে খুঁজুন...\" oninput=\"filterMemberDropdown()\" style=\"width: 100%; padding: 10px 12px; border: none; border-bottom: 1px solid #334155; background: #1e293b; color: #fff; font-size: 14px; outline: none; box-sizing: border-box;\">\r\n                    <div id=\"memberDropdownItems\"></div>\r\n                </div>\r\n            </div>\r\n        </div>\r\n\r\n        <div style=\"display: grid; grid-template-columns: 1fr 1fr; gap: 15px;\">\r\n            <div>\r\n                <label style=\"font-weight: bold; display: block; margin-bottom: 5px; color: #94a3b8;\">তারিখ:</label>\r\n                <input type=\"date\" id=\"collDate\" style=\"width: 100%; padding: 11px; border-radius: 8px; border: 1px solid #334155; background: #0f172a; color: #fff; font-size: 14px;\">\r\n            </div>\r\n            <div>\r\n                <label style=\"font-weight: bold; display: block; margin-bottom: 5px; color: #94a3b8;\">রশিদ নং:</label>\r\n                <input type=\"text\" id=\"collReceipt\" readonly title=\"রশিদ নং সিস্টেম থেকে স্বয়ংক্রিয়ভাবে জেনারেট হয়, এটি সম্পাদনা করা যাবে না\" style=\"width: 100%; padding: 11px; border-radius: 8px; border: 1px solid #334155; background: #1e293b; color: #94a3b8; font-size: 14px; cursor: not-allowed;\">\r\n            </div>\r\n        </div>\r\n\r\n        <div style=\"display: grid; grid-template-columns: 1fr 1fr; gap: 15px;\">\r\n            <div>\r\n                <label style=\"font-weight: bold; display: block; margin-bottom: 5px; color: #94a3b8;\">কিস্তি পরিমাণ (৳):</label>\r\n                <input type=\"number\" id=\"collAmount\" value=\"1000\" placeholder=\"৫০০\" style=\"width: 100%; padding: 11px; border-radius: 8px; border: 1px solid #334155; background: #0f172a; color: #fff; font-size: 14px;\">\r\n            </div>\r\n            <div>\r\n                <label style=\"font-weight: bold; display: block; margin-bottom: 5px; color: #94a3b8;\">জরিমানা/ফি (৳):</label>\r\n                <input type=\"number\" id=\"collFee\" value=\"0\" placeholder=\"১০০\" style=\"width: 100%; padding: 11px; border-radius: 8px; border: 1px solid #334155; background: #0f172a; color: #fff; font-size: 14px;\">\r\n            </div>\r\n        </div>\r\n\r\n        <div>\r\n            <label style=\"font-weight: bold; display: block; margin-bottom: 5px; color: #94a3b8;\">কিস্তির মাস:</label>\r\n            <select id=\"collMonth\" style=\"width: 100%; padding: 12px; border-radius: 8px; border: 1px solid #334155; background: #0f172a; color: #fff; font-size: 14px;\">\r\n                <option value=\"January\">জানুয়ারি</option><option value=\"February\">ফেব্রুয়ারি</option><option value=\"March\">মার্চ</option><option value=\"April\">এপ্রিল</option>\r\n                <option value=\"May\">মে</option><option value=\"June\">জুন</option><option value=\"July\">জুলাই</option><option value=\"August\">আগস্ট</option>\r\n                <option value=\"September\">সেপ্টেম্বর</option><option value=\"October\">অক্টোবর</option><option value=\"November\">নভেম্বর</option><option value=\"December\">ডিসেম্বর</option>\r\n            </select>\r\n        </div>\r\n\r\n        <button type=\"button\" onclick=\"processCollection()\" id=\"submitBtn\" style=\"background: #10b981; color: white; padding: 14px; border: none; border-radius: 8px; cursor: pointer; font-weight: bold; font-size: 16px; margin-top: 10px; transition: 0.3s;\">\r\n            <i class=\"fas fa-save\"></i> কিস্তি জমা দিন\r\n        </button>\r\n\r\n        <!-- কিস্তি save-এর ঠিক নিচে fixed-group WhatsApp notification button -->\r\n        <button type=\"button\" onclick=\"pwaOpenCenterFromCollection()\" id=\"btn-pwa-collection\" style=\"background: #128c7e; color: white; padding: 14px; border: none; border-radius: 8px; cursor: pointer; font-weight: bold; font-size: 16px; margin-top: 0; width: 100%;\">\r\n            <i class=\"fas fa-comment-dots\"></i> WhatsApp বার্তা পাঠান\r\n        </button>\r\n    </div>\r\n</div>"
+    CollectionForm: "<!--\r\n  Existing কিস্তি গ্রহণ form-এর সম্পূর্ণ fixed version।\r\n  পুরোনো collection form-এর পরিবর্তে ব্যবহার করলে WhatsApp button\r\n  save button-এর ঠিক নিচে থাকবে।\r\n-->\r\n<div style=\"background: #1e293b; padding: 25px; border-radius: 12px; border: 1px solid #334155; max-width: 550px; margin: auto; color: #f8fafc; font-family: 'Noto Serif Bengali', sans-serif;\">\r\n    <h3 style=\"color: #3b82f6; border-bottom: 3px solid #10b981; padding-bottom: 10px; margin-bottom: 20px; text-align: center;\">\r\n        <i class=\"fas fa-money-check-alt\"></i> নতুন কিস্তি কালেকশন\r\n    </h3>\r\n\r\n    <div style=\"display: flex; flex-direction: column; gap: 15px; text-align: left;\">\r\n        <div>\r\n            <label style=\"font-weight: bold; display: block; margin-bottom: 5px; color: #94a3b8;\">সদস্য নির্বাচন করুন:</label>\r\n            <div id=\"memberDropdownWrap\" style=\"position: relative;\">\r\n                <input type=\"hidden\" id=\"memberDropdown\" value=\"\">\r\n                <div id=\"memberDropdownTrigger\" onclick=\"toggleMemberDropdown()\" style=\"width: 100%; padding: 12px; border-radius: 8px; border: 1px solid #334155; background: #0f172a; color: #fff; font-size: 14px; cursor: pointer; display: flex; justify-content: space-between; align-items: center; user-select: none;\">\r\n                    <span id=\"memberDropdownLabel\" style=\"overflow: hidden; text-overflow: ellipsis; white-space: nowrap;\">সদস্য লোড হচ্ছে...</span>\r\n                    <i class=\"fas fa-chevron-down\" style=\"color: #94a3b8; font-size: 12px; margin-left: 8px;\"></i>\r\n                </div>\r\n                <div id=\"memberDropdownList\" style=\"display: none; position: absolute; top: 100%; left: 0; right: 0; z-index: 500; background: #0f172a; border: 1px solid #334155; border-radius: 8px; margin-top: 4px; max-height: 260px; overflow-y: auto; box-shadow: 0 10px 25px rgba(0,0,0,0.5);\">\r\n                    <input type=\"text\" id=\"memberDropdownSearch\" placeholder=\"নাম লিখে খুঁজুন...\" oninput=\"filterMemberDropdown()\" style=\"width: 100%; padding: 10px 12px; border: none; border-bottom: 1px solid #334155; background: #1e293b; color: #fff; font-size: 14px; outline: none; box-sizing: border-box;\">\r\n                    <div id=\"memberDropdownItems\"></div>\r\n                </div>\r\n            </div>\r\n        </div>\r\n\r\n        <div style=\"display: grid; grid-template-columns: 1fr 1fr; gap: 15px;\">\r\n            <div>\r\n                <label style=\"font-weight: bold; display: block; margin-bottom: 5px; color: #94a3b8;\">তারিখ:</label>\r\n                <input type=\"date\" id=\"collDate\" style=\"width: 100%; padding: 11px; border-radius: 8px; border: 1px solid #334155; background: #0f172a; color: #fff; font-size: 14px;\">\r\n            </div>\r\n            <div>\r\n                <label style=\"font-weight: bold; display: block; margin-bottom: 5px; color: #94a3b8;\">রশিদ নং:</label>\r\n                <input type=\"text\" id=\"collReceipt\" readonly title=\"রশিদ নং সিস্টেম থেকে স্বয়ংক্রিয়ভাবে জেনারেট হয়, এটি সম্পাদনা করা যাবে না\" style=\"width: 100%; padding: 11px; border-radius: 8px; border: 1px solid #334155; background: #1e293b; color: #94a3b8; font-size: 14px; cursor: not-allowed;\">\r\n            </div>\r\n        </div>\r\n\r\n        <div style=\"display: grid; grid-template-columns: 1fr 1fr; gap: 15px;\">\r\n            <div>\r\n                <label style=\"font-weight: bold; display: block; margin-bottom: 5px; color: #94a3b8;\">কিস্তি পরিমাণ (৳):</label>\r\n                <input type=\"number\" id=\"collAmount\" value=\"1000\" placeholder=\"৫০০\" style=\"width: 100%; padding: 11px; border-radius: 8px; border: 1px solid #334155; background: #0f172a; color: #fff; font-size: 14px;\">\r\n            </div>\r\n            <div>\r\n                <label style=\"font-weight: bold; display: block; margin-bottom: 5px; color: #94a3b8;\">জরিমানা/ফি (৳):</label>\r\n                <input type=\"number\" id=\"collFee\" value=\"0\" placeholder=\"১০০\" style=\"width: 100%; padding: 11px; border-radius: 8px; border: 1px solid #334155; background: #0f172a; color: #fff; font-size: 14px;\">\r\n            </div>\r\n        </div>\r\n\r\n        <div>\r\n            <label style=\"font-weight: bold; display: block; margin-bottom: 5px; color: #94a3b8;\">কিস্তির মাস:</label>\r\n            <select id=\"collMonth\" style=\"width: 100%; padding: 12px; border-radius: 8px; border: 1px solid #334155; background: #0f172a; color: #fff; font-size: 14px;\">\r\n                <option value=\"April\">এপ্রিল</option>\r\n                <option value=\"May\">মে</option><option value=\"June\">জুন</option><option value=\"July\">জুলাই</option><option value=\"August\">আগস্ট</option>\r\n                <option value=\"September\">সেপ্টেম্বর</option><option value=\"October\">অক্টোবর</option><option value=\"November\">নভেম্বর</option><option value=\"December\">ডিসেম্বর</option>\r\n                <option value=\"January 2027\">জানুয়ারি ২০২৭ (অগ্রিম)</option><option value=\"February 2027\">ফেব্রুয়ারি ২০২৭ (অগ্রিম)</option><option value=\"March 2027\">মার্চ ২০২৭ (অগ্রিম)</option>\r\n            </select>\r\n        </div>\r\n\r\n        <button type=\"button\" onclick=\"processCollection()\" id=\"submitBtn\" style=\"background: #10b981; color: white; padding: 14px; border: none; border-radius: 8px; cursor: pointer; font-weight: bold; font-size: 16px; margin-top: 10px; transition: 0.3s;\">\r\n            <i class=\"fas fa-save\"></i> কিস্তি জমা দিন\r\n        </button>\r\n\r\n        <!-- কিস্তি save-এর ঠিক নিচে fixed-group WhatsApp notification button -->\r\n        <button type=\"button\" onclick=\"pwaOpenCenterFromCollection()\" id=\"btn-pwa-collection\" style=\"background: #128c7e; color: white; padding: 14px; border: none; border-radius: 8px; cursor: pointer; font-weight: bold; font-size: 16px; margin-top: 0; width: 100%;\">\r\n            <i class=\"fas fa-comment-dots\"></i> WhatsApp বার্তা পাঠান\r\n        </button>\r\n    </div>\r\n</div>"
   };
 
   function makeRunner(state) {
@@ -3347,7 +3347,27 @@ function showForm(type) {
             loadMemberNames();
             document.getElementById("collDate").value = getBangladeshDate();
             const collMonthEl = document.getElementById("collMonth");
-            if (collMonthEl) collMonthEl.value = getCurrentMonthName();
+            let userChangedMonth = false;
+            if (collMonthEl) {
+                collMonthEl.addEventListener("change", () => { userChangedMonth = true; });
+                (function () {
+                    const EN = ["January","February","March","April","May","June","July","August","September","October","November","December"];
+                    const BN = ["জানুয়ারি","ফেব্রুয়ারি","মার্চ","এপ্রিল","মে","জুন","জুলাই","আগস্ট","সেপ্টেম্বর","অক্টোবর","নভেম্বর","ডিসেম্বর"];
+                    const bd = getBangladeshDate();
+                    const cy = Number(bd.slice(0, 4)), cm = Number(bd.slice(5, 7)) - 1;
+                    const curIdx = cy * 12 + cm, startIdx = Math.max(2026 * 12 + 3, (cy - 1) * 12), endIdx = Math.max(cy * 12 + 11, curIdx + 6);
+                    const toBn = (v) => String(v).replace(/\d/g, d => "০১২৩৪৫৬৭৮৯"[d]);
+                    let htmlOpts = "";
+                    for (let t = startIdx; t <= endIdx; t++) {
+                        const yy = Math.floor(t / 12), mi = t % 12, enCap = EN[mi];
+                        const val = (yy === cy) ? enCap : (enCap + " " + yy);
+                        const adv = (t > curIdx) ? (" — অগ্রিম (" + (yy >= 2027 ? "৳২,০০০" : "৳১,০০০") + ")") : "";
+                        htmlOpts += `<option value="${val}">${BN[mi]} (${enCap}) ${toBn(yy)}${adv}</option>`;
+                    }
+                    collMonthEl.innerHTML = htmlOpts;
+                })();
+                collMonthEl.value = getCurrentMonthName();
+            }
 
             // HTML-এ value অ্যাট্রিবিউট যাই থাকুক, ফর্ম প্রথমবার খোলার সময়ও এখানে সরাসরি ডিফল্ট বসিয়ে নিশ্চিত করা হচ্ছে।
             const amtEl = document.getElementById("collAmount");
@@ -3424,27 +3444,31 @@ function showForm(type) {
                 }
             }
 
-            google.script.run.withSuccessHandler(activeList => {
-                if (activeList && activeList.length > 0) {
-                    const monthDropdown = document.getElementById("collMonth");
-                    if (!monthDropdown) return;
-
-                    [...activeList].reverse().forEach(sk => {
-                        let opt = document.createElement("option");
-                        opt.value = sk.name;
-                        opt.text  = "⭐ " + sk.name + " (৳" + Number(sk.target).toLocaleString('bn-BD') + ")";
-                        opt.style.fontWeight = "bold";
-                        opt.style.color = "#fbbf24";
-                        monthDropdown.add(opt, monthDropdown.options[0]);
-                    });
-
-                    // বিশেষ কিস্তির অপশনগুলো লিস্টের উপরে যুক্ত হয়, কিন্তু ডিফল্ট
-                    // সিলেকশন যেন চলতি মাসেই থাকে -- তাই এখানে selectedIndex জোর করে
-                    // ০ (বিশেষ কিস্তি) বসানো হচ্ছে না। ইউজার চাইলে ড্রপডাউন থেকে
-                    // ম্যানুয়ালি বিশেষ কিস্তি বেছে নিতে পারবেন।
-                    monthDropdown.value = getCurrentMonthName();
-                }
-            }).getSpecialKistiSettings();
+            const applySpecialList = (activeList) => {
+                if (!activeList || !activeList.length) return;
+                const monthDropdown = document.getElementById("collMonth");
+                if (!monthDropdown) return;
+                const prevVal = monthDropdown.value;
+                [...activeList].reverse().forEach(sk => {
+                    if ([...monthDropdown.options].some(o => o.value === sk.name)) return;
+                    let opt = document.createElement("option");
+                    opt.value = sk.name;
+                    opt.text  = "⭐ " + sk.name + " (৳" + Number(sk.target).toLocaleString('bn-BD') + ")";
+                    opt.style.fontWeight = "bold";
+                    opt.style.color = "#fbbf24";
+                    monthDropdown.add(opt, monthDropdown.options[0]);
+                });
+                monthDropdown.value = (userChangedMonth && prevVal) ? prevVal : getCurrentMonthName();
+            };
+            const skCache = window.__skCache;
+            if (skCache && (Date.now() - skCache.ts < 60000)) {
+                applySpecialList(skCache.list);
+            } else {
+                google.script.run.withSuccessHandler(activeList => {
+                    window.__skCache = { list: activeList || [], ts: Date.now() };
+                    applySpecialList(activeList);
+                }).getSpecialKistiSettings();
+            }
 
         }).getFormHtml('CollectionForm');
     } else {
@@ -3581,11 +3605,12 @@ function processCollection() {
     let lateBlocked = false;
     (function () {
         const mn = ["january","february","march","april","may","june","july","august","september","october","november","december"];
-        const idx = mn.indexOf(String(data.month || "").trim().toLowerCase());
+        const pm = String(data.month || "").trim().match(/^(january|february|march|april|may|june|july|august|september|october|november|december)(?:[\s\/\-]+(20\d{2}))?$/i);
         const m = String(data.date).match(/^(\d{4})-(\d{2})-(\d{2})/);
-        if (idx === -1 || !m) return;
-        const y = +m[1], dm = +m[2] - 1, d = +m[3];
-        const ky = (idx - dm > 6) ? y - 1 : y;
+        if (!pm || !m) return;
+        const idx = mn.indexOf(pm[1].toLowerCase()), y = +m[1], dm = +m[2] - 1, d = +m[3];
+        let ky = pm[2] ? Number(pm[2]) : ((idx - dm > 6) ? y - 1 : y);
+        if (!pm[2] && ky * 12 + idx < (2026 * 12 + 3) && (ky + 1) * 12 + idx >= (2026 * 12 + 3)) ky = ky + 1;
         const diff = (y * 12 + dm) - (ky * 12 + idx);
         if ((diff > 0 || (diff === 0 && d > 15)) && !(Number(data.fee) >= 100)) {
             document.getElementById("collFee").value = "100";
@@ -3616,7 +3641,7 @@ function processCollection() {
                 // ব্যাকগ্রাউন্ডে ইমেইল পাঠানো শুরু করা (ইউজারকে ওয়েট করাবে না)
                 if (res.receipt) google.script.run.sendSingleKistiReceipt(res.receipt);
                 google.script.run.logActivity(currentAdminId, "Admin", "KISTI", "কিস্তি জমা: " + data.name + " | মাস: " + data.month + " | ৳" + data.amount);
-                fetchDashboardData();
+                fetchDashboardData(true);
                 google.script.run.withSuccessHandler(nextNum => {
                     if (document.getElementById("collReceipt")) document.getElementById("collReceipt").value = nextNum;
                 }).getNextReceiptNumber();
@@ -4865,9 +4890,7 @@ function openInstallmentEditForm(row, name, receipt, amount, fee, month) {
                 <select id="editKistiMonth"
                     style="width:100%; padding:10px; border-radius:8px; background:#0f172a; color:white; border:1px solid #334155;">
                     <option value="${month}">${month}</option>
-                    <option value="January">January</option>
-                    <option value="February">February</option>
-                    <option value="March">March</option>
+                    ${new Date().getFullYear() >= 2027 ? '<option value="January">January</option><option value="February">February</option><option value="March">March</option>' : ''}
                     <option value="April">April</option>
                     <option value="May">May</option>
                     <option value="June">June</option>
@@ -4877,6 +4900,7 @@ function openInstallmentEditForm(row, name, receipt, amount, fee, month) {
                     <option value="October">October</option>
                     <option value="November">November</option>
                     <option value="December">December</option>
+                    ${new Date().getFullYear() < 2027 ? '<option value="January 2027">January 2027</option><option value="February 2027">February 2027</option><option value="March 2027">March 2027</option>' : ''}
                 </select>
             </div>
 
@@ -4931,7 +4955,7 @@ function confirmCancelInstallment(row, name, receipt, amount, fee, month) {
             toast("✅ " + res.message + emailNote);
 
             showKistiCorrectionSearch();
-            fetchDashboardData();
+            fetchDashboardData(true);
         } else {
             toast("❌ " + res.message);
         }
@@ -4959,7 +4983,7 @@ function saveKistiCorrection(row, name, receipt) {
             logAction("KISTI_EDIT", "কিস্তি সংশোধন সম্পন্ন | রশিদ: " + receipt + " | মাস: " + payload.month + " | ৳" + payload.amount);
             toast(res.message);
             showKistiCorrectionSearch();
-            fetchDashboardData();
+            fetchDashboardData(true);
         } else {
             toast("❌ " + res.message);
             btn.disabled = false;
@@ -13056,7 +13080,7 @@ function _tProfitApproval() {
     function finish() {
       var ok = all.filter(function (x) { return x.ok; }), bad = all.filter(function (x) { return !x.ok; });
       ok.forEach(function (x, i) { setTimeout(function () { try { google.script.run.withSuccessHandler(function () {}).withFailureHandler(function () {}).sendSingleKistiReceipt(x.receipt); } catch (e) {} }, i * 800); });   /* ইমেইল রশিদ পিছনে */
-      try { if (typeof fetchDashboardData === "function") fetchDashboardData(); } catch (e) {}
+      try { if (typeof fetchDashboardData === "function") fetchDashboardData(true); } catch (e) {}
       var h = '<div class="mc-form"><div style="text-align:center;font-size:38px">' + (bad.length ? "⚠️" : "✅") + '</div><div class="mc-who" style="text-align:center">' + bn(ok.length) + 'টি এন্ট্রি সম্পন্ন' + (bad.length ? ", " + bn(bad.length) + "টি হয়নি" : "") + '</div><div class="mc-meta" style="text-align:center">✔ সদস্যদের ওয়েবে জবাব গেছে &nbsp; ✔ ইমেইল রশিদ পাঠানো হচ্ছে</div>';
       if (ok.length) h += '<div class="mc-meta" style="margin:10px 0 4px">হোয়াটসঅ্যাপে জানান:</div>' + ok.map(function (x) {
         return '<div class="mc-row" style="margin:4px 0;justify-content:space-between"><span>' + esc(x.name) + ' — ' + esc(x.label) + ' ৳' + bn(x.amount) + ' (রশিদ ' + esc(x.receipt) + ')</span>' + (x.waUrl ? '<a class="mc-btn blue" style="text-decoration:none;padding:5px 10px;font-size:13px" target="_blank" rel="noopener" href="' + esc(x.waUrl) + '">📲 হোয়াটসঅ্যাপ</a>' : '<span class="mc-meta">নম্বর নেই</span>') + '</div>';
@@ -13216,15 +13240,59 @@ function _tProfitApproval() {
   }
 
   /* ── কিস্তি ফরম (সদস্য ও সুপার এডমিন একই ধরনের) ── */
+  var KISTI_START_YM_IDX = 2026 * 12 + 3; // এপ্রিল ২০২৬ থেকে সমিতি শুরু
+  function parseKistiM(mStr) {
+    var s = String(mStr || "").trim();
+    var m = s.match(/^(january|february|march|april|may|june|july|august|september|october|november|december)(?:[\s\/\-]+(20\d{2}))?$/i);
+    if (!m) return null;
+    var i = MONTHS_EN.map(function (x) { return x.toLowerCase(); }).indexOf(m[1].toLowerCase());
+    return { idx: i, enCap: MONTHS_EN[i], explicitYear: m[2] ? Number(m[2]) : null };
+  }
+  function buildKistiMonthItems(fd) {
+    if (fd && Array.isArray(fd.months) && fd.months.length) return fd.months;
+    var td = String((fd && fd.today) || "");
+    var cy = /^\d{4}/.test(td) ? Number(td.slice(0, 4)) : Number((fd && fd.year) || new Date().getFullYear());
+    var cm = /^\d{4}-\d{2}/.test(td) ? (Number(td.slice(5, 7)) - 1) : Math.max(0, MONTHS_EN.indexOf(String((fd && fd.month) || "")));
+    var curIdx = cy * 12 + cm;
+    var startIdx = Math.max(KISTI_START_YM_IDX, (cy - 1) * 12);
+    var endIdx = Math.max(cy * 12 + 11, curIdx + 6);
+    var paidArr = (fd && fd.paid) || [], items = [];
+    for (var t = startIdx; t <= endIdx; t++) {
+      var yy = Math.floor(t / 12), mi = t % 12, enCap = MONTHS_EN[mi];
+      var val = (yy === cy) ? enCap : (enCap + " " + yy);
+      var isPaid = paidArr.indexOf(val) !== -1 || (yy === cy && paidArr.indexOf(enCap) !== -1) || paidArr.indexOf(enCap + " " + yy) !== -1;
+      items.push({ value: val, month: enCap, year: yy, idx: t, paid: isPaid, advance: t > curIdx });
+    }
+    return items;
+  }
   function kistiFields(fd, init, lockName) {
     var sp = fd.specials || [], isSp = !!init.special;
-    var mOpts = MONTHS_EN.map(function (m, i) { return '<option value="' + m + '"' + (m === (init.month || fd.month) && !((fd.paid || []).indexOf(m) !== -1 && lockName) ? " selected" : "") + ((fd.paid || []).indexOf(m) !== -1 && lockName ? " disabled" : "") + '>' + ((fd.paid || []).indexOf(m) !== -1 && lockName ? "✔ জমা আছে — " : "") + MONTHS_BN[i] + ' (' + m + ') ' + bn(fd.year) + '</option>'; }).join("");
+    var items = buildKistiMonthItems(fd).slice();
+    var wantVal = String(init.month || fd.month || "");
+    if (wantVal && !items.some(function (o) { return o.value === wantVal; })) {
+      var wp = parseKistiM(wantVal);
+      if (wp) {
+        var wy = wp.explicitYear || Number(fd.year || new Date().getFullYear());
+        if (wy * 12 + wp.idx >= KISTI_START_YM_IDX) {
+          items.push({ value: wantVal, month: wp.enCap, year: wy, idx: wy * 12 + wp.idx, paid: false, advance: false });
+        }
+      }
+    }
+    var mOpts = items.map(function (o) {
+      var mi = MONTHS_EN.indexOf(o.month);
+      var isPaid = !!(o.paid && lockName);
+      var isSel = !isPaid && (o.value === wantVal || (wantVal === o.month && o.year === Number(fd.year)));
+      var advTag = o.advance ? (" — অগ্রিম (৳" + bn(kAmtFor(fd, o.value, fd.today)) + ")") : "";
+      var labelTxt = (isPaid ? "✔ জমা আছে — " : "") + (MONTHS_BN[mi] || o.month) + " (" + o.month + ") " + bn(o.year) + (!isPaid ? advTag : "");
+      return '<option value="' + esc(o.value) + '"' + (isSel ? " selected" : "") + (isPaid ? " disabled" : "") + '>' + labelTxt + '</option>';
+    }).join("");
+    var selInitMonth = (items.filter(function (o) { return !(o.paid && lockName) && (o.value === wantVal || (wantVal === o.month && o.year === Number(fd.year))); })[0] || items.filter(function (o) { return !(o.paid && lockName); })[0] || {}).value || wantVal;
     var sOpts = sp.map(function (s) { return '<option value="' + esc(s.name) + '" data-t="' + s.target + '"' + (s.name === init.special ? " selected" : "") + '>⭐ ' + esc(s.name) + (s.target ? " (৳" + bn(s.target) + ")" : "") + '</option>'; }).join("");
     return '<label>কিস্তির ধরন</label><select id="kfType"><option value="month"' + (isSp ? "" : " selected") + '>মাসিক কিস্তি</option>' + (sp.length ? '<option value="special"' + (isSp ? " selected" : "") + '>⭐ বিশেষ কিস্তি</option>' : "") + '</select>' +
       '<div id="kfMonthBox" style="' + (isSp ? "display:none" : "") + '"><label>মাস</label><select id="kfMonth">' + mOpts + '</select></div>' +
       '<div id="kfSpBox" style="' + (isSp ? "" : "display:none") + '"><label>বিশেষ কিস্তি</label><select id="kfSp">' + sOpts + '</select></div>' +
       '<label>জমার তারিখ</label><input type="date" id="kfDate" value="' + esc(init.date || fd.today) + '">' +
-      '<label>টাকার পরিমাণ (৳)</label><input type="number" id="kfAmt" min="1" value="' + esc(init.amount || kAmtFor(fd, init.month || fd.month, init.date || fd.today)) + '">' +
+      '<label>টাকার পরিমাণ (৳)</label><input type="number" id="kfAmt" min="1" value="' + esc(init.amount || kAmtFor(fd, selInitMonth, init.date || fd.today)) + '">' +
       (lockName
         ? '<label>জরিমানা (৳) — স্বয়ংক্রিয় (শুধু ১৫ তারিখের পর দেরিতে জমা দিলে ' + bn((fd.lateFee || 100)) + ' টাকা)</label><input type="number" id="kfFee" value="0" readonly style="opacity:.75;cursor:not-allowed" tabindex="-1">'
         : '<label>জরিমানা (৳) — না থাকলে ০</label><input type="number" id="kfFee" min="0" value="' + esc(init.fee || 0) + '">') +
@@ -13232,10 +13300,14 @@ function _tProfitApproval() {
   }
   /* কিস্তির হার (সার্ভারের KISTI_RATES) — মাসের ক্রমিক সংখ্যা ধরে; না পেলে ১০০০ */
   function kIdx(month, ds) {
-    var i = MONTHS_EN.map(function (x) { return x.toLowerCase(); }).indexOf(String(month || "").toLowerCase()), m = String(ds || "").match(/^(\d{4})-(\d{2})-(\d{2})/);
-    if (i < 0 || !m) return -1;
-    var y = +m[1], dm = +m[2] - 1, ky = (i - dm > 6) ? y - 1 : y;
-    return ky * 12 + i;
+    var p = parseKistiM(month);
+    if (!p) return -1;
+    if (p.explicitYear) return p.explicitYear * 12 + p.idx;
+    var m = String(ds || "").match(/^(\d{4})-(\d{2})-(\d{2})/);
+    if (!m) return -1;
+    var y = +m[1], dm = +m[2] - 1, ky = (p.idx - dm > 6) ? y - 1 : y;
+    if (ky * 12 + p.idx < KISTI_START_YM_IDX && (ky + 1) * 12 + p.idx >= KISTI_START_YM_IDX) ky = ky + 1;
+    return ky * 12 + p.idx;
   }
   var DEFAULT_KISTI_RATES = [{ from: "2013-01", amount: 1000 }, { from: "2027-01", amount: 2000 }];
   function kAmtFor(fd, month, ds) {
@@ -13252,11 +13324,10 @@ function _tProfitApproval() {
     var feeAmt = (fd && fd.lateFee) || 100, lastDay = (fd && fd.lastDay) || 15, seq = 0;
     function syncSp() { if ($("kfAmt")) $("kfAmt").min = "1"; var o = $("kfSp").options[$("kfSp").selectedIndex]; if (o && Number(o.getAttribute("data-t")) > 0) $("kfAmt").value = o.getAttribute("data-t"); }
     function isLate() {
-      var mn = ["january","february","march","april","may","june","july","august","september","october","november","december"];
-      var idx = mn.indexOf(String($("kfMonth").value || "").toLowerCase());
+      var targetIdx = kIdx($("kfMonth").value, $("kfDate").value);
       var m = String($("kfDate").value || "").match(/^(\d{4})-(\d{2})-(\d{2})/);
-      if (idx === -1 || !m) return false;
-      var y = +m[1], dm = +m[2] - 1, d = +m[3], ky = (idx - dm > 6) ? y - 1 : y, diff = (y * 12 + dm) - (ky * 12 + idx);
+      if (targetIdx < 0 || !m) return false;
+      var y = +m[1], dm = +m[2] - 1, d = +m[3], diff = (y * 12 + dm) - targetIdx;
       return diff > 0 || (diff === 0 && d > lastDay);
     }
     function lateSync() {
@@ -13309,7 +13380,7 @@ function _tProfitApproval() {
       var allMembers = (fd.members || []).filter(function (m) { return String(m.id) !== String(me().id); });
       var canProxy = !!(fd.canProxy && allMembers.length);
       var targetId = me().id, targetName = me().name, isProxyMode = false;
-      var paidCache = {}; paidCache[me().id] = fd.paid || [];
+      var paidCache = {}; paidCache[me().id] = { paid: fd.paid || [], months: fd.months || null };
 
       var proxyPickerHtml = canProxy ? (
         '<label>কার কিস্তি জমা দিচ্ছেন?</label>' +
@@ -13353,11 +13424,12 @@ function _tProfitApproval() {
         }
       }
 
-      function rebuildFieldsFor(tid, paidList) {
+      function rebuildFieldsFor(tid, entry) {
         var keepDate = $("kfDate") ? $("kfDate").value : fd.today;
         var keepType = $("kfType") ? $("kfType").value : "month";
         var keepSp = $("kfSp") ? $("kfSp").value : "";
-        fd.paid = paidList || [];
+        fd.paid = (entry && entry.paid) || [];
+        if (entry && entry.months) fd.months = entry.months;
         $("kfFieldsBox").innerHTML = kistiFields(fd, { date: keepDate, special: keepType === "special" ? keepSp : "" }, true);
         if ($("kfOk")) $("kfOk").disabled = false;
         wireKisti(fd, true, function () { return targetId; });
@@ -13366,15 +13438,19 @@ function _tProfitApproval() {
       function loadTargetPaid(tid) {
         updateWhoAndLabels();
         if (paidCache[tid]) { rebuildFieldsFor(tid, paidCache[tid]); return; }
+        if ($("kfMonth")) { $("kfMonth").innerHTML = '<option value="">⏳ লোড হচ্ছে…</option>'; $("kfMonth").disabled = true; }
         if ($("kfWarn")) $("kfWarn").innerHTML = '<div class="mc-meta">⏳ সদস্যের বকেয়া ও পূর্বের কিস্তি যাচাই হচ্ছে…</div>';
         if ($("kfOk")) $("kfOk").disabled = true;
         run("msgKistiFormData", [tid], function (fd2) {
           if (st.view !== "kform" || tid !== targetId) return;
-          paidCache[tid] = (fd2 && fd2.success && fd2.paid) ? fd2.paid : [];
+          paidCache[tid] = {
+            paid: (fd2 && fd2.success && fd2.paid) ? fd2.paid : [],
+            months: (fd2 && fd2.success && fd2.months) ? fd2.months : null
+          };
           rebuildFieldsFor(tid, paidCache[tid]);
         }, function () {
           if (st.view !== "kform" || tid !== targetId) return;
-          rebuildFieldsFor(tid, []);
+          rebuildFieldsFor(tid, { paid: [], months: null });
         });
       }
 
@@ -13523,12 +13599,12 @@ function _tProfitApproval() {
     v.force = !!force;
     var b = $("apOk"); b.disabled = true; b.textContent = "এন্ট্রি হচ্ছে…";
     run("msgApproveKisti", [r.id, v], function (x) {
-      if (x && x.already && confirm(x.message)) { b.disabled = false; return doApprove(r, true); }
+      if (x && x.already && confirm(x.message)) { b.disabled = false; return doApprove(r, true, fd); }
       b.disabled = false; b.textContent = "✅ অনুমোদন ও এন্ট্রি";
       if (!x || !x.success) { say((x && x.message) || "এন্ট্রি হয়নি"); return; }
       say(x.message);
       try { google.script.run.withSuccessHandler(function () {}).withFailureHandler(function () {}).sendSingleKistiReceipt(x.receipt); } catch (e) {}   /* ইমেইল রশিদ — পিছনে চলে */
-      try { if (typeof fetchDashboardData === "function") fetchDashboardData(); } catch (e) {}
+      try { if (typeof fetchDashboardData === "function") fetchDashboardData(true); } catch (e) {}
       var wa = x.waUrl ? '<a class="mc-btn blue" style="display:block;text-align:center;text-decoration:none;margin-top:8px" target="_blank" rel="noopener" href="' + esc(x.waUrl) + '">📲 হোয়াটসঅ্যাপে জানান</a>' : '<div class="mc-warn">সদস্যের ফোন নম্বর পাওয়া যায়নি — হোয়াটসঅ্যাপ লিংক তৈরি হয়নি।</div>';
       $("mcBody").innerHTML = '<div class="mc-form" style="text-align:center"><div style="font-size:42px">✅</div><div class="mc-who">কিস্তি এন্ট্রি সম্পন্ন</div><div class="mc-meta">রশিদ নং ' + esc(x.receipt) + '</div><div class="mc-meta">✔ ওয়েবসাইটে সদস্যকে জবাব গেছে &nbsp; ✔ ইমেইল রশিদ পাঠানো হচ্ছে</div>' + wa +
         '<div class="mc-row" style="justify-content:center"><button class="mc-btn gray" id="apBack">বার্তায় ফিরুন</button></div></div>';
@@ -14306,9 +14382,14 @@ function _tProfitApproval() {
   /* ── কিস্তির পরিমাণ: হার সার্ভার থেকে (Code.gs-এর KISTI_RATES), মাস অনুযায়ী ── */
   var rates = [{ from: '2013-01', amount: 1000 }, { from: '2027-01', amount: 2000 }], EN = ['january','february','march','april','may','june','july','august','september','october','november','december'];
   function kIdx(month, ds) {
-    var i = EN.indexOf(String(month || '').trim().toLowerCase()), m = String(ds || '').match(/^(\d{4})-(\d{2})-(\d{2})/);
-    if (i < 0 || !m) return -1;
+    var pm = String(month || '').trim().match(/^(january|february|march|april|may|june|july|august|september|october|november|december)(?:[\s\/\-]+(20\d{2}))?$/i);
+    if (!pm) return -1;
+    var i = EN.indexOf(pm[1].toLowerCase());
+    if (pm[2]) return Number(pm[2]) * 12 + i;
+    var m = String(ds || '').match(/^(\d{4})-(\d{2})-(\d{2})/);
+    if (!m) return -1;
     var y = +m[1], dm = +m[2] - 1, ky = (i - dm > 6) ? y - 1 : y;
+    if (ky * 12 + i < (2026 * 12 + 3) && (ky + 1) * 12 + i >= (2026 * 12 + 3)) ky = ky + 1;
     return ky * 12 + i;
   }
   function amountFor(month, ds) {
