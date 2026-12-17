@@ -1,0 +1,46 @@
+plugins {
+    id 'com.android.application'
+}
+
+android {
+    namespace 'com.bandhumahal.samiti2013'
+    compileSdk 34
+
+    defaultConfig {
+        applicationId "com.bandhumahal.samiti2013"
+        minSdk 23
+        targetSdk 34
+        versionCode 2
+        versionName "2.0"
+    }
+
+    buildFeatures {
+        buildConfig true
+    }
+
+    signingConfigs {
+        release {
+            def ks = file("release.keystore")
+            if (ks.exists()) {
+                storeFile ks
+                storePassword "bms2013pass"
+                keyAlias "bmskey"
+                keyPassword "bms2013pass"
+            }
+        }
+    }
+
+    buildTypes {
+        release {
+            minifyEnabled false
+            if (file("release.keystore").exists()) {
+                signingConfig signingConfigs.release
+            }
+        }
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+}
