@@ -10410,52 +10410,81 @@ function _tProfitApproval() {
   }
   #bmPrayerModal .bm-rm-drawer-body { padding:0 12px 12px; border-top:1px solid #182b46; padding-top:10px; }
 
-  /* ── FULLSCREEN IFTAR & QURAN OVERLAY (Pure Digits Countdown) ── */
+  /* ── FULLSCREEN IFTAR & QURAN OVERLAY ── */
   #bmIftarQuranScreen {
-    position:fixed; inset:0; z-index:10025;
+    position:fixed; inset:0; width:100%; height:100vh; height:100dvh; z-index:10025;
     background:radial-gradient(circle at top,#0a2038 0%,#040a14 75%);
     color:#f8fafc; font-family:'Hind Siliguri',sans-serif;
-    display:flex; flex-direction:column; justify-content:space-between;
-    padding:14px 16px; overflow-y:auto;
+    display:flex; flex-direction:column;
+    padding:12px 16px; box-sizing:border-box; overflow:hidden;
   }
   #bmIftarQuranScreen .bm-fs-top {
-    display:flex; align-items:center; justify-content:space-between; gap:10px;
-    border-bottom:1px solid rgba(148,163,184,.14); padding-bottom:12px;
+    flex-shrink:0; display:flex; flex-direction:column; gap:8px;
+    border-bottom:1px solid rgba(148,163,184,.16); padding-bottom:10px;
   }
-  #bmIftarQuranScreen .bm-fs-cd-wrap { flex:1; text-align:center; padding-left:44px; }
+  #bmIftarQuranScreen .bm-fs-bar {
+    display:flex; align-items:center; justify-content:space-between; gap:8px; flex-wrap:wrap;
+  }
+  #bmIftarQuranScreen .bm-fs-mode-btns {
+    display:inline-flex; gap:3px; padding:3px; border-radius:9px;
+    background:rgba(0,0,0,.35); border:1px solid rgba(255,255,255,.12);
+  }
+  #bmIftarQuranScreen .bm-fs-mode-btn {
+    min-height:32px; padding:4px 10px; border-radius:6px;
+    background:transparent; border:none;
+    color:#cbd5e1; font:700 11.5px 'Hind Siliguri',sans-serif; cursor:pointer;
+    white-space:nowrap;
+  }
+  #bmIftarQuranScreen .bm-fs-mode-btn.on { background:#d97706; color:#1c0a00; }
+  #bmIftarQuranScreen .bm-fs-cd-wrap {
+    text-align:center; display:flex; flex-direction:column; align-items:center; gap:2px;
+  }
+  #bmIftarQuranScreen .bm-fs-cd-lbl {
+    font-size:12.5px; font-weight:700; color:#fde68a; letter-spacing:.03em;
+  }
   #bmIftarQuranScreen .bm-fs-cd-big {
-    font-size:clamp(38px,10.5vw,68px); font-weight:800; color:#fbbf24;
+    font-size:clamp(38px,8.5vw,66px); font-weight:800; color:#fbbf24;
     line-height:1.05; letter-spacing:2px;
   }
+  #bmIftarQuranScreen .bm-fs-times {
+    display:flex; align-items:center; justify-content:center; gap:14px; flex-wrap:wrap;
+    font-size:12px; color:#cbd5e1; margin-top:2px;
+  }
+  #bmIftarQuranScreen .bm-fs-times b { color:#fef3c7; font-weight:800; }
   #bmIftarQuranScreen .bm-fs-top-btns { display:flex; gap:6px; align-items:center; flex-shrink:0; }
   #bmIftarQuranScreen .bm-fs-btn {
-    min-height:42px; padding:8px 12px; border-radius:10px;
+    min-height:38px; padding:6px 11px; border-radius:10px;
     background:rgba(255,255,255,.08); border:1px solid rgba(255,255,255,.16);
-    color:#f8fafc; font:700 12.5px 'Hind Siliguri',sans-serif; cursor:pointer;
+    color:#f8fafc; font:700 12px 'Hind Siliguri',sans-serif; cursor:pointer;
     display:inline-flex; align-items:center; justify-content:center; gap:5px; white-space:nowrap;
   }
-  #bmIftarQuranScreen .bm-fs-btn.icon { width:40px; min-width:40px; height:40px; min-height:40px; padding:0; }
+  #bmIftarQuranScreen .bm-fs-btn.icon { width:38px; min-width:38px; height:38px; min-height:38px; padding:0; }
   #bmIftarQuranScreen .bm-fs-btn.on { background:#065f46; border-color:#10b981; }
   #bmIftarQuranScreen .bm-fs-center {
-    flex:1; display:flex; flex-direction:column; align-items:center; justify-content:center;
-    max-width:860px; width:100%; margin:14px auto; text-align:center;
+    flex:1; min-height:0; overflow-y:auto; width:100%;
+    display:flex; flex-direction:column; align-items:center;
+    padding:10px 4px; scrollbar-width:thin; scrollbar-color:#1e3a5c transparent;
+  }
+  #bmIftarQuranScreen .bm-fs-stage {
+    margin:auto 0; width:100%; max-width:860px; text-align:center;
   }
   #bmIftarQuranScreen .bm-fs-meta { font-size:13px; color:#94a3b8; margin-bottom:12px; }
   #bmIftarQuranScreen .bm-fs-ar {
     font-size:clamp(25px,4.2vw,42px); line-height:1.95; color:#ffffff; direction:rtl;
-    font-family:'Amiri','Scheherazade New',serif; margin-bottom:16px;
+    font-family:'Amiri','Scheherazade New',serif; margin-bottom:14px;
+    overflow-wrap:break-word;
   }
   #bmIftarQuranScreen .bm-fs-bn {
     font-size:clamp(17px,2.5vw,24px); line-height:1.75; color:#fde68a; font-weight:600;
-    max-width:760px;
+    max-width:760px; margin:0 auto; overflow-wrap:break-word;
   }
   #bmIftarQuranScreen .bm-fs-phase { font-size:12.5px; color:#38bdf8; margin-top:10px; min-height:18px; }
   #bmIftarQuranScreen .bm-fs-dock {
-    display:flex; flex-direction:column; align-items:center; gap:8px;
-    border-top:1px solid rgba(148,163,184,.14); padding-top:10px;
+    flex-shrink:0; display:flex; flex-direction:column; align-items:center; gap:8px;
+    border-top:1px solid rgba(148,163,184,.16); padding-top:10px;
   }
   #bmIftarQuranScreen .bm-fs-sel-row {
-    display:grid; grid-template-columns:1.2fr 1fr; gap:6px; width:100%; max-width:520px;
+    display:grid; grid-template-columns:1.25fr 1fr 1.1fr; gap:6px; width:100%; max-width:760px;
   }
   #bmIftarQuranScreen .bm-fs-ctrl-row {
     display:flex; align-items:center; justify-content:center; gap:7px; flex-wrap:wrap; width:100%;
@@ -10538,7 +10567,13 @@ function _tProfitApproval() {
     #bmPrayerModal #bmQReciterSel { grid-column:span 2; }
     #bmPrayerModal .bm-p-next-cd { font-size:24px; }
     #bmPrayerModal .bm-p-clock { display:none; }
-    #bmIftarQuranScreen .bm-fs-cd-wrap { padding-left:0; text-align:left; }
+    #bmIftarQuranScreen { padding:10px 10px; }
+    #bmIftarQuranScreen .bm-fs-bar { justify-content:space-between; gap:5px; }
+    #bmIftarQuranScreen .bm-fs-mode-btn { padding:4px 7px; font-size:11px; }
+    #bmIftarQuranScreen .bm-fs-btn { min-height:34px; padding:5px 8px; font-size:11.5px; }
+    #bmIftarQuranScreen .bm-fs-btn.icon { width:34px; min-width:34px; height:34px; min-height:34px; }
+    #bmIftarQuranScreen .bm-fs-sel-row { grid-template-columns:1.15fr 1fr; }
+    #bmIftarQuranScreen #bmFsReciterSel { grid-column:span 2; }
   }
 </style>
 
@@ -12169,14 +12204,15 @@ function _tProfitApproval() {
     var metaTxt = "সূরা " + bn_(bmQS.surah) + ": " + info[0] + "  |  আয়াত " + bn_(bmQS.ayah) + " / " + bn_(info[1]);
     var phaseTxt = bmQS.phase || (bmQS.playing ? "তিলাওয়াত চলছে..." : "শুরু করতে নিচের প্লে বাটনে ট্যাপ করুন");
 
+    var isMob = (window.innerWidth || 800) <= 640;
     ["bmQMeta","bmFsMeta"].forEach(function(id){ var el = $id_(id); if (el) el.textContent = metaTxt; });
     ["bmQAr","bmFsAr"].forEach(function(id){
       var el = $id_(id);
-      if (el) { el.textContent = arTxt; el.style.fontSize = Math.round((id === "bmFsAr" ? 32 : 22) * bmQS.fontScale) + "px"; }
+      if (el) { el.textContent = arTxt; el.style.fontSize = Math.round((id === "bmFsAr" ? (isMob ? 26 : 34) : 22) * bmQS.fontScale) + "px"; }
     });
     ["bmQBn","bmFsBn"].forEach(function(id){
       var el = $id_(id);
-      if (el) { el.textContent = bnTxt; el.style.fontSize = Math.round((id === "bmFsBn" ? 21 : 15.5) * bmQS.fontScale) + "px"; }
+      if (el) { el.textContent = bnTxt; el.style.fontSize = Math.round((id === "bmFsBn" ? (isMob ? 17 : 21) : 15.5) * bmQS.fontScale) + "px"; }
     });
     ["bmQPhase","bmFsPhase"].forEach(function(id){ var el = $id_(id); if (el) el.textContent = phaseTxt; });
 
@@ -12197,6 +12233,7 @@ function _tProfitApproval() {
     if ($id_("bmQModeSel")) $id_("bmQModeSel").value = bmQS.mode;
     if ($id_("bmFsModeSel")) $id_("bmFsModeSel").value = bmQS.mode;
     if ($id_("bmQReciterSel")) $id_("bmQReciterSel").value = bmQS.reciter;
+    if ($id_("bmFsReciterSel")) $id_("bmFsReciterSel").value = bmQS.reciter;
   }
   function bmAdvanceAyah_(step) {
     var total = (QURAN_SURAHS[bmQS.surah - 1] || ["", 7])[1];
@@ -12296,25 +12333,44 @@ function _tProfitApproval() {
     bmCloseFullscreenQuran_();
     bmQS.fsOpen = true;
     var surahOpts = QURAN_SURAHS.map(function(s, i){
-      return '<option value="' + (i + 1) + '"' + (bmQS.surah === i + 1 ? " selected" : "") + '>' + bn_(i + 1) + '. ' + s[0] + '</option>';
+      return '<option value="' + (i + 1) + '"' + (bmQS.surah === i + 1 ? " selected" : "") + '>' + bn_(i + 1) + '. ' + s[0] + ' (' + bn_(s[1]) + ')</option>';
+    }).join("");
+    var recOpts = QURAN_RECITERS.map(function(r){
+      return '<option value="' + r.id + '"' + (bmQS.reciter === r.id ? " selected" : "") + '>' + r.name + '</option>';
     }).join("");
     var fs = document.createElement("div");
     fs.id = "bmIftarQuranScreen";
     fs.innerHTML = [
       '<div class="bm-fs-top">',
-        '<div class="bm-fs-cd-wrap">',
-          '<div class="bm-fs-cd-big bm-num-ui" id="bmFsCdBig">--:--:--</div>',
+        '<div class="bm-fs-bar">',
+          '<div class="bm-fs-mode-btns">',
+            '<button type="button" class="bm-fs-mode-btn' + (bmPS.rmMode === "auto" ? " on" : "") + '" data-fsrmm="auto">স্বয়ংক্রিয়</button>',
+            '<button type="button" class="bm-fs-mode-btn' + (bmPS.rmMode === "iftar" ? " on" : "") + '" data-fsrmm="iftar">ইফতার</button>',
+            '<button type="button" class="bm-fs-mode-btn' + (bmPS.rmMode === "sehri" ? " on" : "") + '" data-fsrmm="sehri">সাহারী</button>',
+          '</div>',
+          '<div class="bm-fs-top-btns">',
+            '<button type="button" class="bm-fs-btn icon bm-num-ui" id="bmFsFontMinus" aria-label="ফন্ট ছোট">A-</button>',
+            '<button type="button" class="bm-fs-btn icon bm-num-ui" id="bmFsFontPlus" aria-label="ফন্ট বড়">A+</button>',
+            '<button type="button" class="bm-fs-btn icon" id="bmFsWakeBtn" aria-label="স্ক্রিন চালু রাখুন"><i class="fas fa-sun"></i></button>',
+            '<button type="button" class="bm-fs-btn" id="bmFsCloseBtn" aria-label="সাধারণ স্ক্রিন"><i class="fas fa-compress"></i> সাধারণ</button>',
+          '</div>',
         '</div>',
-        '<div class="bm-fs-top-btns">',
-          '<button type="button" class="bm-fs-btn icon" id="bmFsWakeBtn" aria-label="স্ক্রিন চালু রাখুন"><i class="fas fa-sun"></i></button>',
-          '<button type="button" class="bm-fs-btn icon" id="bmFsCloseBtn" aria-label="সাধারণ স্ক্রিন"><i class="fas fa-compress"></i></button>',
+        '<div class="bm-fs-cd-wrap">',
+          '<div class="bm-fs-cd-lbl" id="bmFsCdLbl">ইফতারের বাকি</div>',
+          '<div class="bm-fs-cd-big bm-num-ui" id="bmFsCdBig">--:--:--</div>',
+          '<div class="bm-fs-times" id="bmFsTimes">',
+            '<span>সাহারী শেষ: <b class="bm-num-ui" id="bmFsSehriVal">--:--</b></span>',
+            '<span>ইফতার: <b class="bm-num-ui" id="bmFsIftarVal">--:--</b></span>',
+          '</div>',
         '</div>',
       '</div>',
       '<div class="bm-fs-center">',
-        '<div class="bm-fs-meta" id="bmFsMeta"></div>',
-        '<div class="bm-fs-ar" id="bmFsAr"></div>',
-        '<div class="bm-fs-bn" id="bmFsBn"></div>',
-        '<div class="bm-fs-phase" id="bmFsPhase"></div>',
+        '<div class="bm-fs-stage">',
+          '<div class="bm-fs-meta" id="bmFsMeta"></div>',
+          '<div class="bm-fs-ar" id="bmFsAr"></div>',
+          '<div class="bm-fs-bn" id="bmFsBn"></div>',
+          '<div class="bm-fs-phase" id="bmFsPhase"></div>',
+        '</div>',
       '</div>',
       '<div class="bm-fs-dock">',
         '<div class="bm-fs-sel-row">',
@@ -12324,6 +12380,7 @@ function _tProfitApproval() {
             '<option value="ar">শুধু আরবি (পর্দায় অর্থ)</option>',
             '<option value="bn">শুধু বাংলা অর্থ</option>',
           '</select>',
+          '<select class="bm-fs-sel" id="bmFsReciterSel">' + recOpts + '</select>',
         '</div>',
         '<div class="bm-fs-ctrl-row">',
           '<button type="button" class="bm-fs-btn icon" id="bmFsPrevBtn" aria-label="পূর্বের আয়াত"><i class="fas fa-backward-step"></i></button>',
@@ -12339,14 +12396,27 @@ function _tProfitApproval() {
     bmFetchSurah_(bmQS.surah).then(bmUpdateQuranViews_).catch(bmUpdateQuranViews_);
     bmTick_();
 
+    fs.querySelectorAll(".bm-fs-mode-btn").forEach(function(b){
+      b.onclick = function(){
+        bmPS.rmMode = this.getAttribute("data-fsrmm") || "auto";
+        fs.querySelectorAll(".bm-fs-mode-btn").forEach(function(x){ x.classList.toggle("on", x === b); });
+        document.querySelectorAll("#bmPrayerModal .bm-rm-mode-btn").forEach(function(x){
+          x.classList.toggle("on", x.getAttribute("data-rmm") === bmPS.rmMode);
+        });
+        bmTick_();
+      };
+    });
     $id_("bmFsCloseBtn").onclick = bmCloseFullscreenQuran_;
+    $id_("bmFsFontMinus").onclick = function(){ bmQS.fontScale = Math.max(0.8, +(bmQS.fontScale - 0.1).toFixed(1)); bmSaveQuranPref_(); bmUpdateQuranViews_(); };
+    $id_("bmFsFontPlus").onclick = function(){ bmQS.fontScale = Math.min(1.4, +(bmQS.fontScale + 0.1).toFixed(1)); bmSaveQuranPref_(); bmUpdateQuranViews_(); };
     $id_("bmFsWakeBtn").onclick = function(){ bmPS.wakeLock ? bmReleaseWakeLock_() : bmRequestWakeLock_(); };
     $id_("bmFsSurahSel").onchange = function(){
       bmQS.surah = parseInt(this.value, 10) || 1; bmQS.ayah = 1; bmSaveQuranPref_();
       if (bmQS.playing) bmPlayCurrentAyah_();
       else bmFetchSurah_(bmQS.surah).then(bmUpdateQuranViews_).catch(bmUpdateQuranViews_);
     };
-    $id_("bmFsModeSel").onchange = function(){ bmQS.mode = this.value; bmSaveQuranPref_(); if (bmQS.playing) bmPlayCurrentAyah_(); };
+    $id_("bmFsModeSel").onchange = function(){ bmQS.mode = this.value; bmSaveQuranPref_(); bmUpdateQuranViews_(); if (bmQS.playing) bmPlayCurrentAyah_(); };
+    $id_("bmFsReciterSel").onchange = function(){ bmQS.reciter = this.value; bmSaveQuranPref_(); bmUpdateQuranViews_(); if (bmQS.playing) bmPlayCurrentAyah_(); };
     $id_("bmFsPlayBtn").onclick = function(){ bmQS.playing ? bmPauseQuran_() : bmPlayCurrentAyah_(); };
     $id_("bmFsStopBtn").onclick = bmStopQuran_;
     $id_("bmFsPrevBtn").onclick = function(){ bmAdvanceAyah_(-1); if (bmQS.playing) bmPlayCurrentAyah_(); else bmFetchSurah_(bmQS.surah).then(bmUpdateQuranViews_).catch(bmUpdateQuranViews_); };
@@ -13033,8 +13103,12 @@ function _tProfitApproval() {
       var rmLbl = $id_("bmRmCdLbl"), rmMain = $id_("bmRmCdMain");
       if (rmLbl) rmLbl.textContent = rc.verb;
       if (rmMain) rmMain.textContent = rc.hhmmss;
-      var fsBig = $id_("bmFsCdBig");
+      var fsLbl = $id_("bmFsCdLbl"), fsBig = $id_("bmFsCdBig");
+      var fsS = $id_("bmFsSehriVal"), fsI = $id_("bmFsIftarVal");
+      if (fsLbl) fsLbl.textContent = rc.verb;
       if (fsBig) fsBig.textContent = rc.hhmmss;
+      if (fsS) fsS.textContent = fmt12_(rc.sehriStr);
+      if (fsI) fsI.textContent = fmt12_(rc.iftarStr);
     }
   }
 
@@ -18601,10 +18675,22 @@ function _tProfitApproval() {
     html[data-theme="light"] #bmIftarQuranScreen .bm-fs-dock {
       border-color: #cbd5e1 !important;
     }
+    html[data-theme="light"] #bmIftarQuranScreen .bm-fs-mode-btns {
+      background: #e2e8f0 !important;
+      border-color: #cbd5e1 !important;
+    }
+    html[data-theme="light"] #bmIftarQuranScreen .bm-fs-mode-btn:not(.on) {
+      color: #334155 !important;
+    }
+    html[data-theme="light"] #bmIftarQuranScreen .bm-fs-mode-btn.on {
+      background: #d97706 !important;
+      color: #ffffff !important;
+    }
     html[data-theme="light"] #bmIftarQuranScreen .bm-fs-cd-lbl { color: #b45309 !important; }
     html[data-theme="light"] #bmIftarQuranScreen .bm-fs-cd-big { color: #d97706 !important; }
     html[data-theme="light"] #bmIftarQuranScreen .bm-fs-times,
     html[data-theme="light"] #bmIftarQuranScreen .bm-fs-meta { color: #475569 !important; }
+    html[data-theme="light"] #bmIftarQuranScreen .bm-fs-times b { color: #0f172a !important; }
     html[data-theme="light"] #bmIftarQuranScreen .bm-fs-ar { color: #0f172a !important; }
     html[data-theme="light"] #bmIftarQuranScreen .bm-fs-bn { color: #065f46 !important; }
     html[data-theme="light"] #bmIftarQuranScreen .bm-fs-phase { color: #0369a1 !important; }
@@ -18613,6 +18699,11 @@ function _tProfitApproval() {
       background: #ffffff !important;
       color: #0f172a !important;
       border-color: #cbd5e1 !important;
+    }
+    html[data-theme="light"] #bmIftarQuranScreen .bm-fs-btn.on {
+      background: #065f46 !important;
+      border-color: #059669 !important;
+      color: #ffffff !important;
     }
     html[data-theme="light"] #bmDmModal .dm-tab.on,
     html[data-theme="light"] #bmMcModal .mc-tab.on {
