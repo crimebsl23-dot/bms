@@ -9942,227 +9942,277 @@ function _tProfitApproval() {
 
   #bmPrayerModal {
     position:fixed; inset:0; z-index:9999;
-    background:rgba(4,10,20,.78); backdrop-filter:blur(8px);
-    display:flex; align-items:center; justify-content:center; padding:8px;
+    background:rgba(3,8,18,.82); backdrop-filter:blur(10px);
+    display:flex; align-items:center; justify-content:center; padding:6px;
     font-family:'Hind Siliguri',sans-serif;
     animation:bmPfadeIn .2s ease;
   }
   @keyframes bmPfadeIn{ from{opacity:0} to{opacity:1} }
 
+  #bmPrayerModal .bm-num-ui,
+  #bmIftarQuranScreen .bm-num-ui {
+    font-family:'Roboto','Segoe UI',system-ui,-apple-system,sans-serif;
+    font-variant-numeric:tabular-nums;
+  }
+
   #bmPrayerModal .bm-p-box {
-    width:min(100%, 790px); max-height:94vh; overflow-y:auto;
-    background:#091322; color:#e2e8f0;
-    border:1px solid #1b314d; border-radius:22px;
-    box-shadow:0 28px 80px rgba(0,0,0,.72), 0 0 0 1px rgba(16,185,129,.12);
+    width:min(100%, 760px); max-height:94vh; overflow-y:auto;
+    background:#07101e; color:#e2e8f0;
+    border:1px solid rgba(56,189,248,.16); border-radius:20px;
+    box-shadow:0 24px 70px rgba(0,0,0,.78);
     display:flex; flex-direction:column;
-    animation:bmPslide .24s cubic-bezier(.22,1,.36,1);
+    animation:bmPslide .22s cubic-bezier(.16,1,.3,1);
     scrollbar-width:thin; scrollbar-color:#1e3a5c transparent;
   }
-  #bmPrayerModal .bm-p-box::-webkit-scrollbar{ width:5px; }
+  #bmPrayerModal .bm-p-box::-webkit-scrollbar{ width:4px; }
   #bmPrayerModal .bm-p-box::-webkit-scrollbar-thumb{ background:#1e3a5c; border-radius:3px; }
-  @keyframes bmPslide{ from{transform:translateY(20px);opacity:0} to{transform:none;opacity:1} }
+  @keyframes bmPslide{ from{transform:translateY(14px);opacity:0} to{transform:none;opacity:1} }
 
-  /* ── Header ── */
+  /* ── Sleek Single-Row Header ── */
   #bmPrayerModal .bm-p-head {
     position:relative; overflow:hidden; flex-shrink:0;
-    padding:15px 18px 13px;
-    background:linear-gradient(135deg,#042f2e 0%,#064e3b 48%,#065f46 100%);
+    padding:11px 14px;
+    background:linear-gradient(135deg,#042422 0%,#064e3b 62%,#0a3d3a 100%);
     border-bottom:1px solid rgba(52,211,153,.18);
   }
-  #bmPrayerModal .bm-p-head::before {
-    content:""; position:absolute; inset:0; opacity:.07; pointer-events:none;
-    background-image:url("data:image/svg+xml,%3Csvg width='56' height='56' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' stroke='%23fff' stroke-width='1'%3E%3Cpolygon points='30,2 56,17 56,43 30,58 4,43 4,17'/%3E%3Cpolygon points='30,12 46,21 46,39 30,48 14,39 14,21'/%3E%3C/g%3E%3C/svg%3E");
-    background-size:56px 56px;
-  }
   #bmPrayerModal .bm-p-head-row {
-    position:relative; display:flex; align-items:center; justify-content:space-between; gap:12px;
+    display:flex; align-items:center; justify-content:space-between; gap:10px;
   }
-  #bmPrayerModal .bm-p-head-l { display:flex; align-items:center; gap:11px; min-width:0; flex:1; }
+  #bmPrayerModal .bm-p-head-l { display:flex; align-items:center; gap:10px; min-width:0; flex:1; }
   #bmPrayerModal .bm-p-head-icon {
-    width:42px; height:42px; border-radius:12px; flex-shrink:0;
-    background:rgba(255,255,255,.12); border:1px solid rgba(255,255,255,.18);
-    display:grid; place-items:center; font-size:22px;
+    width:36px; height:36px; border-radius:10px; flex-shrink:0;
+    background:rgba(255,255,255,.12); border:1px solid rgba(255,255,255,.16);
+    display:grid; place-items:center; font-size:16px; color:#a7f3d0;
   }
   #bmPrayerModal .bm-p-head-text { min-width:0; flex:1; }
   #bmPrayerModal .bm-p-head-text h3 {
-    margin:0; font-size:17px; font-weight:800; color:#f0fdf4; line-height:1.25;
+    margin:0; font-size:15.5px; font-weight:800; color:#f0fdf4; line-height:1.2;
+    white-space:nowrap; overflow:hidden; text-overflow:ellipsis;
   }
   #bmPrayerModal .bm-p-head-meta {
-    font-size:11.5px; color:#a7f3d0; margin-top:2px;
+    font-size:11px; color:#a7f3d0; margin-top:2px;
     white-space:nowrap; overflow:hidden; text-overflow:ellipsis;
-    font-variant-numeric:tabular-nums;
   }
-  #bmPrayerModal .bm-p-head-r { display:flex; align-items:center; gap:8px; flex-shrink:0; }
+  #bmPrayerModal .bm-p-head-r { display:flex; align-items:center; gap:7px; flex-shrink:0; }
   #bmPrayerModal .bm-p-clock {
-    font-size:13px; font-weight:700; color:#ecfdf5;
-    font-variant-numeric:tabular-nums;
-    background:rgba(0,0,0,.22); padding:6px 10px; border-radius:9px;
+    font-size:12.5px; font-weight:700; color:#ecfdf5;
+    background:rgba(0,0,0,.25); padding:5px 9px; border-radius:8px;
     border:1px solid rgba(255,255,255,.12);
   }
   #bmPrayerModal .bm-p-close {
-    width:40px; height:40px; border-radius:10px;
-    background:rgba(255,255,255,.12); border:1px solid rgba(255,255,255,.14);
-    color:#ecfdf5; font-size:21px; line-height:1; cursor:pointer;
-    display:grid; place-items:center;
+    width:36px; height:36px; border-radius:10px;
+    background:rgba(255,255,255,.12); border:1px solid rgba(255,255,255,.16);
+    color:#ecfdf5; font-size:16px; cursor:pointer;
+    display:grid; place-items:center; transition:background .15s;
   }
   #bmPrayerModal .bm-p-close:hover { background:rgba(239,68,68,.55); }
 
-  /* ── Tabs (4 Columns) ── */
+  /* ── Single-Row 4-Column Segmented Tabs (Always 4 Cols) ── */
   #bmPrayerModal .bm-p-tabs {
-    display:grid; grid-template-columns:repeat(4,1fr); gap:6px;
-    padding:10px 16px 0; background:#091322;
+    display:grid; grid-template-columns:repeat(4,1fr); gap:4px;
+    padding:4px; margin:10px 12px 0;
+    background:#0c1729; border:1px solid #182b46; border-radius:12px;
   }
   #bmPrayerModal .bm-p-tab {
-    min-height:42px; padding:7px 8px; border-radius:11px;
-    border:1px solid #1b314d; background:#0e1d33; color:#94a3b8;
-    font:700 12.5px 'Hind Siliguri',sans-serif; cursor:pointer;
-    display:flex; align-items:center; justify-content:center; gap:5px;
-    white-space:nowrap; transition:all .18s ease;
+    min-height:42px; padding:5px 4px; border-radius:9px;
+    border:1px solid transparent; background:transparent; color:#94a3b8;
+    font:700 11.5px 'Hind Siliguri',sans-serif; cursor:pointer;
+    display:flex; flex-direction:column; align-items:center; justify-content:center; gap:2px;
+    white-space:nowrap; transition:all .16s ease;
   }
-  #bmPrayerModal .bm-p-tab:hover { color:#e2e8f0; border-color:#2b4b73; }
+  #bmPrayerModal .bm-p-tab i { font-size:13px; }
+  #bmPrayerModal .bm-p-tab:hover { color:#e2e8f0; }
   #bmPrayerModal .bm-p-tab.on {
-    background:#065f46; border-color:#10b981; color:#ecfdf5;
-    box-shadow:0 4px 14px rgba(16,185,129,.22);
+    background:#065f46; border-color:rgba(16,185,129,.5); color:#ecfdf5;
+    box-shadow:0 2px 10px rgba(16,185,129,.22);
   }
 
-  #bmPrayerModal .bm-p-body { padding:14px 16px 18px; flex:1; }
+  #bmPrayerModal .bm-p-body { padding:10px 12px 14px; flex:1; }
 
-  /* ── Location & Method Bar ── */
+  /* ── Compact Location & Method Bar ── */
   #bmPrayerModal .bm-p-locbar {
-    display:grid; grid-template-columns:1fr auto auto; gap:8px; align-items:center;
-    background:#0e1d33; border:1px solid #1b314d;
-    padding:9px 12px; border-radius:12px; margin-bottom:12px;
+    background:#0c1729; border:1px solid #182b46;
+    padding:8px 10px; border-radius:12px; margin-bottom:10px;
   }
-  #bmPrayerModal .bm-p-locinfo { min-width:0; }
+  #bmPrayerModal .bm-p-locinfo {
+    display:flex; align-items:center; justify-content:space-between; gap:8px;
+    margin-bottom:6px; min-width:0;
+  }
   #bmPrayerModal .bm-p-locname {
-    font-size:13px; font-weight:700; color:#e2e8f0;
+    font-size:12px; font-weight:700; color:#e2e8f0;
     white-space:nowrap; overflow:hidden; text-overflow:ellipsis;
   }
-  #bmPrayerModal .bm-p-locsub { font-size:11px; color:#64748b; font-variant-numeric:tabular-nums; }
+  #bmPrayerModal .bm-p-locname i { color:#34d399; margin-right:4px; }
+  #bmPrayerModal .bm-p-locsub {
+    font-size:10.5px; color:#64748b; white-space:nowrap; flex-shrink:0;
+  }
+  #bmPrayerModal .bm-p-locsel-row {
+    display:grid; grid-template-columns:1.35fr 0.85fr; gap:6px;
+  }
   #bmPrayerModal .bm-p-sel {
-    min-height:40px; padding:6px 10px; border-radius:9px;
-    background:#081220; border:1px solid #243b5c; color:#cbd5e1;
+    width:100%; height:38px; min-height:38px; padding:5px 9px; border-radius:9px;
+    background:#07101e; border:1px solid #223857; color:#e2e8f0;
     font:600 12px 'Hind Siliguri',sans-serif; outline:none; cursor:pointer;
+    box-sizing:border-box;
   }
 
   /* ── Next Prayer Hero ── */
   #bmPrayerModal .bm-p-hero {
-    position:relative; overflow:hidden;
-    padding:16px 18px; border-radius:15px; margin-bottom:12px;
-    background:linear-gradient(135deg,#0c3b5e 0%,#075985 52%,#0369a1 100%);
-    border:1px solid rgba(56,189,248,.28);
+    padding:13px 14px; border-radius:14px; margin-bottom:10px;
+    background:linear-gradient(135deg,#0c3658 0%,#075985 55%,#0369a1 100%);
+    border:1px solid rgba(56,189,248,.26);
   }
   #bmPrayerModal .bm-p-hero-top {
-    display:flex; align-items:flex-end; justify-content:space-between; gap:12px; flex-wrap:wrap;
+    display:flex; align-items:center; justify-content:space-between; gap:10px; flex-wrap:wrap;
   }
-  #bmPrayerModal .bm-p-next-label { font-size:11.5px; color:#bae6fd; font-weight:600; }
-  #bmPrayerModal .bm-p-next-name { font-size:22px; font-weight:800; color:#f0f9ff; line-height:1.2; }
+  #bmPrayerModal .bm-p-next-label { font-size:11px; color:#bae6fd; font-weight:600; }
+  #bmPrayerModal .bm-p-next-name { font-size:19px; font-weight:800; color:#f0f9ff; line-height:1.2; }
+  #bmPrayerModal .bm-p-hero-cur {
+    font-size:11.5px; color:#a7f3d0; font-weight:700; margin-top:4px; line-height:1.35;
+  }
   #bmPrayerModal .bm-p-next-cd {
-    font-size:32px; font-weight:900; color:#7dd3fc; letter-spacing:1.5px;
-    font-variant-numeric:tabular-nums; line-height:1;
+    font-size:28px; font-weight:800; color:#e0f2fe; letter-spacing:1px; line-height:1;
   }
   #bmPrayerModal .bm-p-progress {
-    height:5px; background:rgba(8,28,48,.55); border-radius:3px;
-    margin-top:12px; overflow:hidden;
+    height:4px; background:rgba(8,28,48,.55); border-radius:3px;
+    margin-top:10px; overflow:hidden;
   }
   #bmPrayerModal .bm-p-progress-fill {
     height:100%; background:linear-gradient(90deg,#34d399,#38bdf8);
     border-radius:3px; transition:width .5s ease;
   }
   #bmPrayerModal .bm-p-makruh {
-    display:none; margin-bottom:12px; padding:10px 13px; border-radius:11px;
+    display:none; margin-bottom:10px; padding:9px 12px; border-radius:10px;
     background:rgba(180,83,9,.22); border:1px solid #f59e0b;
-    color:#fde68a; font-size:12.5px; font-weight:700; line-height:1.45;
+    color:#fde68a; font-size:12px; font-weight:700; line-height:1.4;
   }
   #bmPrayerModal .bm-p-makruh.show { display:block; }
 
   #bmPrayerModal .bm-p-iftar-bar {
-    display:none; padding:11px 14px; border-radius:12px; margin-bottom:12px;
+    display:none; padding:10px 12px; border-radius:11px; margin-bottom:10px;
     background:linear-gradient(135deg,#451a03,#78350f);
-    border:1px solid #f59e0b;
-    align-items:center; justify-content:space-between; gap:10px;
+    border:1px solid rgba(245,158,11,.6);
+    align-items:center; justify-content:space-between; gap:8px;
   }
   #bmPrayerModal .bm-p-iftar-bar.show { display:flex; }
-  #bmPrayerModal .bm-p-iftar-label { font-size:12.5px; color:#fde68a; font-weight:700; }
+  #bmPrayerModal .bm-p-iftar-label { font-size:12px; color:#fde68a; font-weight:700; }
   #bmPrayerModal .bm-p-iftar-cd {
-    font-size:20px; font-weight:900; color:#fbbf24;
-    font-variant-numeric:tabular-nums; letter-spacing:1px;
+    font-size:19px; font-weight:800; color:#fbbf24; letter-spacing:1px;
   }
 
   /* ── 5 Waqt Cards Grid ── */
   #bmPrayerModal .bm-p-grid {
-    display:grid; grid-template-columns:repeat(5,1fr); gap:8px; margin-bottom:12px;
+    display:grid; grid-template-columns:repeat(5,1fr); gap:6px; margin-bottom:10px;
   }
   #bmPrayerModal .bm-p-card {
-    text-align:center; background:#0e1d33;
-    border:1px solid #1b314d; border-radius:13px;
-    padding:12px 6px 10px; transition:border-color .25s, background .25s, transform .2s;
+    text-align:center; background:#0c1729;
+    border:1px solid #182b46; border-radius:12px;
+    padding:9px 4px 8px; transition:border-color .2s, background .2s;
   }
   #bmPrayerModal .bm-p-card.past { opacity:.52; }
+  #bmPrayerModal .bm-p-card.current {
+    opacity:1;
+    border-color:#10b981;
+    background:linear-gradient(165deg,#063b2d,#0a2220);
+    box-shadow:0 0 14px rgba(16,185,129,.16);
+  }
   #bmPrayerModal .bm-p-card.next {
     border-color:#22d3ee;
     background:linear-gradient(165deg,#0d3249,#0a2136);
-    box-shadow:0 0 16px rgba(34,211,238,.16);
-    transform:translateY(-2px);
+    box-shadow:0 0 14px rgba(34,211,238,.14);
   }
   #bmPrayerModal .bm-p-card.maghrib-card.next {
     border-color:#f59e0b;
     background:linear-gradient(165deg,#451a03,#2d1103);
-    box-shadow:0 0 16px rgba(245,158,11,.2);
   }
-  #bmPrayerModal .bm-p-arabic { font-size:15px; color:#34d399; line-height:1.1; margin-bottom:3px; }
+  #bmPrayerModal .bm-p-arabic { font-size:14px; color:#34d399; line-height:1.1; margin-bottom:2px; }
   #bmPrayerModal .bm-p-card.next .bm-p-arabic { color:#67e8f9; }
-  #bmPrayerModal .bm-p-name { font-size:12px; color:#94a3b8; font-weight:700; margin-bottom:4px; }
+  #bmPrayerModal .bm-p-name { font-size:11.5px; color:#94a3b8; font-weight:700; margin-bottom:4px; }
+  #bmPrayerModal .bm-p-card.current .bm-p-name { color:#6ee7b7; }
   #bmPrayerModal .bm-p-time {
-    font-size:17px; font-weight:800; color:#f1f5f9;
-    font-variant-numeric:tabular-nums;
+    font-size:13.5px; font-weight:800; color:#f1f5f9; white-space:nowrap; line-height:1.25;
   }
-  #bmPrayerModal .bm-p-card-cd {
-    font-size:10.5px; color:#64748b; margin-top:4px;
-    font-variant-numeric:tabular-nums;
+  #bmPrayerModal .bm-p-range {
+    font-size:11px; font-weight:600; color:#94a3b8; white-space:nowrap; margin-top:2px; line-height:1.25;
   }
+  #bmPrayerModal .bm-p-lbl-s { font-size:10px; font-weight:600; color:#64748b; }
+  #bmPrayerModal .bm-p-card.current .bm-p-lbl-s { color:#34d399; }
+  #bmPrayerModal .bm-p-card.current .bm-p-range { color:#a7f3d0; }
+  #bmPrayerModal .bm-p-card-cd { font-size:10px; color:#64748b; margin-top:4px; font-weight:600; }
+  #bmPrayerModal .bm-p-card.current .bm-p-card-cd { color:#34d399; font-weight:800; }
   #bmPrayerModal .bm-p-card.next .bm-p-card-cd { color:#38bdf8; font-weight:700; }
+
+  /* ── 3 Daily Forbidden / Makruh Prayer Windows ── */
+  #bmPrayerModal .bm-p-forbid-box {
+    background:#17120c; border:1px solid rgba(245,158,11,.34);
+    border-radius:12px; padding:9px 10px; margin-bottom:10px;
+  }
+  #bmPrayerModal .bm-p-forbid-head {
+    display:flex; align-items:center; justify-content:space-between; gap:6px;
+    font-size:11.5px; font-weight:800; color:#fbbf24; margin-bottom:7px;
+  }
+  #bmPrayerModal .bm-p-forbid-sub { font-size:10.5px; font-weight:600; color:#d97706; }
+  #bmPrayerModal .bm-p-forbid-grid {
+    display:grid; grid-template-columns:repeat(3,1fr); gap:6px;
+  }
+  #bmPrayerModal .bm-p-forbid-item {
+    background:rgba(15,23,42,.55); border:1px solid rgba(245,158,11,.2);
+    border-radius:9px; padding:6px 8px; text-align:center; transition:all .2s;
+  }
+  #bmPrayerModal .bm-p-forbid-item.active {
+    background:rgba(180,83,9,.36); border-color:#f59e0b;
+    box-shadow:0 0 12px rgba(245,158,11,.22);
+  }
+  #bmPrayerModal .bm-p-forbid-lbl {
+    font-size:11px; font-weight:700; color:#fde68a; display:block;
+  }
+  #bmPrayerModal .bm-p-forbid-time {
+    font-size:12px; font-weight:800; color:#fef3c7; display:block; margin-top:2px; white-space:nowrap;
+  }
+  #bmPrayerModal .bm-p-forbid-note {
+    font-size:10px; color:#94a3b8; display:block; margin-top:1px;
+  }
+  #bmPrayerModal .bm-p-forbid-item.active .bm-p-forbid-note { color:#fbbf24; font-weight:700; }
 
   /* ── Sunnah & Solar Times Strip ── */
   #bmPrayerModal .bm-p-extras {
-    display:grid; grid-template-columns:repeat(4,1fr); gap:8px; margin-bottom:12px;
+    display:grid; grid-template-columns:repeat(4,1fr); gap:6px; margin-bottom:10px;
   }
   #bmPrayerModal .bm-p-extra-item {
-    background:#0c182a; border:1px solid #182b45; border-radius:11px;
-    padding:8px 10px; text-align:center;
+    background:#0c1729; border:1px solid #182b46; border-radius:10px;
+    padding:7px 8px; text-align:center;
   }
-  #bmPrayerModal .bm-p-extra-item label { display:block; font-size:10.5px; color:#64748b; }
-  #bmPrayerModal .bm-p-extra-item b {
-    display:block; font-size:13.5px; color:#cbd5e1; margin-top:2px;
-    font-variant-numeric:tabular-nums;
-  }
+  #bmPrayerModal .bm-p-extra-item label { display:block; font-size:10px; color:#64748b; }
+  #bmPrayerModal .bm-p-extra-item b { display:block; font-size:13px; color:#cbd5e1; margin-top:2px; }
 
   /* ── Adhan Studio Panel ── */
   #bmPrayerModal .bm-p-azan-panel {
-    background:#0e1d33; border:1px solid #1b314d;
-    border-radius:14px; margin-bottom:12px; overflow:hidden;
+    background:#0c1729; border:1px solid #182b46;
+    border-radius:13px; margin-bottom:10px; overflow:hidden;
   }
   #bmPrayerModal .bm-p-azan-header {
     display:flex; align-items:center; justify-content:space-between; gap:8px;
-    padding:11px 14px; border-bottom:1px solid #182c48; flex-wrap:wrap;
+    padding:10px 12px; border-bottom:1px solid #182b46; flex-wrap:wrap;
   }
-  #bmPrayerModal .bm-p-azan-title { font-size:13.5px; font-weight:800; color:#6ee7b7; }
-  #bmPrayerModal .bm-p-azan-head-btns { display:flex; align-items:center; gap:6px; flex-wrap:wrap; }
+  #bmPrayerModal .bm-p-azan-title { font-size:13px; font-weight:800; color:#6ee7b7; display:flex; align-items:center; gap:6px; }
+  #bmPrayerModal .bm-p-azan-head-btns { display:flex; align-items:center; gap:5px; flex-wrap:wrap; }
   #bmPrayerModal .bm-p-test-btn {
-    min-height:38px; padding:6px 13px; border-radius:8px; border:none;
+    min-height:36px; padding:6px 12px; border-radius:8px; border:none;
     background:linear-gradient(135deg,#d97706,#f59e0b); color:#1c0a00;
-    font:800 12px 'Hind Siliguri',sans-serif; cursor:pointer;
+    font:800 11.5px 'Hind Siliguri',sans-serif; cursor:pointer;
+    display:inline-flex; align-items:center; gap:5px;
   }
   #bmPrayerModal .bm-p-test-btn.playing { background:linear-gradient(135deg,#b91c1c,#ef4444); color:#fff; }
   #bmPrayerModal .bm-p-mini-btn {
-    min-height:38px; padding:6px 11px; border-radius:8px;
-    background:#081220; border:1px solid #243b5c; color:#cbd5e1;
-    font:600 12px 'Hind Siliguri',sans-serif; cursor:pointer;
+    min-height:34px; padding:5px 10px; border-radius:8px;
+    background:#07101e; border:1px solid #223857; color:#cbd5e1;
+    font:600 11.5px 'Hind Siliguri',sans-serif; cursor:pointer;
+    display:inline-flex; align-items:center; justify-content:center; gap:5px; white-space:nowrap;
   }
   #bmPrayerModal .bm-p-mini-btn.on {
     background:#065f46; border-color:#10b981; color:#ecfdf5;
   }
-  #bmPrayerModal .bm-p-azan-body { padding:12px 14px; }
+  #bmPrayerModal .bm-p-azan-body { padding:10px 12px; }
   #bmPrayerModal .bm-p-azan-controls {
     display:grid; grid-template-columns:1fr 1fr 1fr; gap:8px; margin-bottom:10px;
   }
@@ -10170,18 +10220,18 @@ function _tProfitApproval() {
   #bmPrayerModal .bm-p-ctrl label { font-size:11px; color:#94a3b8; }
   #bmPrayerModal .bm-p-ctrl input[type="range"] { width:100%; accent-color:#10b981; cursor:pointer; }
 
-  #bmPrayerModal .bm-p-azan-toggles { display:flex; flex-wrap:wrap; gap:7px; }
+  #bmPrayerModal .bm-p-azan-toggles { display:grid; grid-template-columns:repeat(3,1fr); gap:6px; }
   #bmPrayerModal .bm-p-azan-toggle-btn {
-    display:inline-flex; align-items:center; gap:6px; min-height:40px;
-    background:#081220; border:1px solid #243b5c;
-    border-radius:9px; padding:6px 12px; cursor:pointer;
-    font:600 12px 'Hind Siliguri',sans-serif; color:#94a3b8; transition:all .18s;
+    display:flex; align-items:center; justify-content:center; gap:6px; min-height:38px;
+    background:#07101e; border:1px solid #223857;
+    border-radius:9px; padding:5px 8px; cursor:pointer;
+    font:600 12px 'Hind Siliguri',sans-serif; color:#94a3b8; transition:all .15s;
   }
   #bmPrayerModal .bm-p-azan-toggle-btn.on {
     background:#052e16; border-color:#10b981; color:#6ee7b7;
   }
   #bmPrayerModal .bm-p-azan-toggle-dot {
-    width:8px; height:8px; border-radius:50%; background:#334155;
+    width:7px; height:7px; border-radius:50%; background:#334155; flex-shrink:0;
   }
   #bmPrayerModal .bm-p-azan-toggle-btn.on .bm-p-azan-toggle-dot { background:#34d399; }
   #bmPrayerModal .bm-p-azan-foot {
@@ -10189,209 +10239,246 @@ function _tProfitApproval() {
     margin-top:10px; flex-wrap:wrap;
   }
   #bmPrayerModal .bm-p-notif-btn {
-    min-height:38px; background:none; border:1px solid #243b5c; color:#94a3b8;
-    border-radius:8px; padding:6px 11px; cursor:pointer; font:600 11.5px 'Hind Siliguri',sans-serif;
+    min-height:36px; background:#07101e; border:1px solid #223857; color:#cbd5e1;
+    border-radius:8px; padding:5px 10px; cursor:pointer; font:600 11.5px 'Hind Siliguri',sans-serif;
+    display:inline-flex; align-items:center; gap:5px;
   }
-  #bmPrayerModal .bm-p-cache-status { font-size:11px; color:#64748b; }
+  #bmPrayerModal .bm-p-cache-status { font-size:10.5px; color:#64748b; }
 
   #bmPrayerModal .bm-p-ramadan {
-    display:none; margin-bottom:12px; padding:12px 14px;
+    display:none; margin-bottom:10px; padding:10px 12px;
     background:linear-gradient(135deg,#451a03,#78350f);
-    border:1px solid #d97706; border-radius:13px;
+    border:1px solid #d97706; border-radius:12px;
   }
   #bmPrayerModal .bm-p-ramadan.show { display:block; }
-  #bmPrayerModal .bm-p-ramadan-head { font-size:14px; font-weight:800; color:#fcd34d; margin-bottom:8px; }
+  #bmPrayerModal .bm-p-ramadan-head { font-size:13px; font-weight:800; color:#fcd34d; margin-bottom:6px; }
   #bmPrayerModal .bm-p-ramadan-row { display:flex; justify-content:space-around; gap:10px; text-align:center; }
   #bmPrayerModal .bm-p-ramadan-row label { font-size:11px; color:#fde68a; }
-  #bmPrayerModal .bm-p-ramadan-row b { display:block; font-size:20px; color:#fbbf24; font-variant-numeric:tabular-nums; }
+  #bmPrayerModal .bm-p-ramadan-row b { display:block; font-size:18px; color:#fbbf24; }
 
-  /* ── RAMADAN HERO, SEHRI ALARM & QURAN TAB ── */
+  /* ── MODERN RAMADAN HERO (Sleek Digital Digits) ── */
   #bmPrayerModal .bm-rm-hero {
-    padding:16px 18px; border-radius:15px; margin-bottom:12px;
-    background:linear-gradient(135deg,#2e1065 0%,#4c1d95 45%,#0f172a 100%);
-    border:1px solid rgba(251,191,36,.35);
+    padding:12px 14px; border-radius:14px; margin-bottom:10px;
+    background:linear-gradient(145deg,#0f172a 0%,#172554 55%,#064e3b 100%);
+    border:1px solid rgba(251,191,36,.24);
   }
   #bmPrayerModal .bm-rm-top {
-    display:flex; align-items:center; justify-content:space-between; gap:8px; flex-wrap:wrap; margin-bottom:8px;
+    display:flex; align-items:center; justify-content:space-between; gap:6px; margin-bottom:10px;
   }
-  #bmPrayerModal .bm-rm-title { font-size:13px; font-weight:700; color:#fde68a; }
-  #bmPrayerModal .bm-rm-mode-btns { display:flex; gap:5px; align-items:center; flex-wrap:wrap; }
+  #bmPrayerModal .bm-rm-mode-btns {
+    display:inline-flex; gap:3px; padding:3px; border-radius:9px;
+    background:rgba(0,0,0,.32); border:1px solid rgba(255,255,255,.1);
+  }
   #bmPrayerModal .bm-rm-mode-btn {
-    min-height:36px; padding:4px 10px; border-radius:8px;
-    background:rgba(255,255,255,.1); border:1px solid rgba(255,255,255,.16);
-    color:#e2e8f0; font:700 11.5px 'Hind Siliguri',sans-serif; cursor:pointer;
+    min-height:32px; padding:4px 9px; border-radius:6px;
+    background:transparent; border:none;
+    color:#cbd5e1; font:700 11.5px 'Hind Siliguri',sans-serif; cursor:pointer;
+    white-space:nowrap;
   }
-  #bmPrayerModal .bm-rm-mode-btn.on { background:#d97706; border-color:#fbbf24; color:#1c0a00; }
+  #bmPrayerModal .bm-rm-mode-btn.on { background:#d97706; color:#1c0a00; }
   #bmPrayerModal .bm-rm-fs-btn {
-    min-height:38px; padding:6px 13px; border-radius:9px; border:none;
+    min-height:36px; padding:5px 11px; border-radius:9px; border:none;
     background:linear-gradient(135deg,#059669,#10b981); color:#022c22;
-    font:800 12px 'Hind Siliguri',sans-serif; cursor:pointer;
+    font:800 11.5px 'Hind Siliguri',sans-serif; cursor:pointer;
+    display:inline-flex; align-items:center; gap:5px; white-space:nowrap; flex-shrink:0;
   }
+  #bmPrayerModal .bm-rm-cd-wrap { text-align:center; padding:4px 0 8px; }
+  #bmPrayerModal .bm-rm-cd-lbl { font-size:11.5px; font-weight:700; color:#fde68a; letter-spacing:.03em; margin-bottom:2px; }
   #bmPrayerModal .bm-rm-cd-main {
-    font-size:27px; font-weight:900; color:#fbbf24; line-height:1.25;
-    font-variant-numeric:tabular-nums;
+    font-size:36px; font-weight:800; color:#fbbf24; line-height:1.1; letter-spacing:1.5px;
   }
-  #bmPrayerModal .bm-rm-cd-sub {
-    font-size:12.5px; color:#e2e8f0; margin-top:4px;
-    font-variant-numeric:tabular-nums;
+  #bmPrayerModal .bm-rm-times {
+    display:grid; grid-template-columns:1fr 1fr; gap:8px;
+    border-top:1px solid rgba(255,255,255,.1); padding-top:8px; margin-top:2px;
+    text-align:center; font-size:12px; color:#cbd5e1;
   }
+  #bmPrayerModal .bm-rm-times b { color:#fef3c7; font-weight:800; }
 
-  /* ── Quran Player Card ── */
+  /* ── MODERN QURAN PLAYER CARD ── */
   #bmPrayerModal .bm-q-card {
-    background:#0e1d33; border:1px solid #1b314d;
-    border-radius:15px; padding:14px; margin-bottom:12px;
+    background:#0c1729; border:1px solid #182b46;
+    border-radius:14px; padding:12px; margin-bottom:10px;
   }
   #bmPrayerModal .bm-q-head {
-    display:flex; align-items:center; justify-content:space-between; gap:8px; flex-wrap:wrap; margin-bottom:10px;
+    display:flex; align-items:center; justify-content:space-between; gap:8px; margin-bottom:8px;
   }
-  #bmPrayerModal .bm-q-title { font-size:14px; font-weight:800; color:#6ee7b7; }
+  #bmPrayerModal .bm-q-title {
+    font-size:13.5px; font-weight:800; color:#6ee7b7;
+    display:flex; align-items:center; gap:6px; white-space:nowrap; min-width:0;
+  }
+  #bmPrayerModal .bm-q-head-tools { display:flex; gap:5px; align-items:center; flex-shrink:0; }
   #bmPrayerModal .bm-q-quick {
-    display:flex; gap:6px; overflow-x:auto; padding-bottom:6px; margin-bottom:8px;
-    scrollbar-width:thin;
+    display:flex; gap:5px; overflow-x:auto; padding-bottom:6px; margin-bottom:8px;
+    scrollbar-width:none;
   }
+  #bmPrayerModal .bm-q-quick::-webkit-scrollbar { display:none; }
   #bmPrayerModal .bm-q-chip {
-    flex-shrink:0; min-height:36px; padding:5px 11px; border-radius:8px;
-    background:#081220; border:1px solid #243b5c; color:#cbd5e1;
-    font:700 11.5px 'Hind Siliguri',sans-serif; cursor:pointer;
+    flex-shrink:0; min-height:32px; padding:4px 10px; border-radius:8px;
+    background:#07101e; border:1px solid #223857; color:#cbd5e1;
+    font:700 11.5px 'Hind Siliguri',sans-serif; cursor:pointer; white-space:nowrap;
   }
   #bmPrayerModal .bm-q-chip.on { background:#065f46; border-color:#10b981; color:#ecfdf5; }
   #bmPrayerModal .bm-q-selectors {
-    display:grid; grid-template-columns:1.2fr 1fr 1.1fr; gap:7px; margin-bottom:10px;
+    display:grid; grid-template-columns:1.25fr 1fr 1fr; gap:6px; margin-bottom:9px;
   }
   #bmPrayerModal .bm-q-stage {
-    background:#081220; border:1px solid #1e3a5c; border-radius:13px;
-    padding:16px 14px; text-align:center; margin-bottom:10px;
+    background:#07101e; border:1px solid #192e4b; border-radius:12px;
+    padding:14px 12px; text-align:center; margin-bottom:10px;
   }
   #bmPrayerModal .bm-q-meta {
-    font-size:12px; color:#94a3b8; margin-bottom:10px; font-variant-numeric:tabular-nums;
+    font-size:11.5px; color:#94a3b8; margin-bottom:8px;
   }
   #bmPrayerModal .bm-q-ar {
-    font-size:24px; line-height:1.95; color:#f8fafc; direction:rtl;
-    font-family:'Amiri','Scheherazade New',serif; margin-bottom:10px;
+    font-size:23px; line-height:1.95; color:#f8fafc; direction:rtl;
+    font-family:'Amiri','Scheherazade New',serif; margin-bottom:8px;
   }
   #bmPrayerModal .bm-q-bn {
-    font-size:16.5px; line-height:1.7; color:#fde68a; font-weight:600;
+    font-size:15.5px; line-height:1.65; color:#fde68a; font-weight:600;
   }
   #bmPrayerModal .bm-q-phase {
-    font-size:11.5px; color:#38bdf8; margin-top:8px; min-height:16px;
+    font-size:11px; color:#38bdf8; margin-top:7px; min-height:15px;
   }
-  #bmPrayerModal .bm-q-controls {
-    display:flex; align-items:center; justify-content:center; gap:7px; flex-wrap:wrap;
+  #bmPrayerModal .bm-q-dock { display:flex; flex-direction:column; gap:7px; align-items:center; }
+  #bmPrayerModal .bm-q-dock-main {
+    display:flex; align-items:center; justify-content:center; gap:7px; width:100%; max-width:340px;
+  }
+  #bmPrayerModal .bm-q-dock-sub {
+    display:grid; grid-template-columns:1fr 1fr; gap:6px; width:100%; max-width:260px;
   }
   #bmPrayerModal .bm-q-btn {
-    min-width:44px; min-height:44px; padding:8px 12px; border-radius:10px;
-    background:#081220; border:1px solid #243b5c; color:#e2e8f0;
-    font:700 13px 'Hind Siliguri',sans-serif; cursor:pointer;
+    min-width:42px; min-height:42px; padding:7px 10px; border-radius:10px;
+    background:#07101e; border:1px solid #223857; color:#e2e8f0;
+    font:700 12.5px 'Hind Siliguri',sans-serif; cursor:pointer;
+    display:inline-flex; align-items:center; justify-content:center; gap:6px; white-space:nowrap;
   }
+  #bmPrayerModal .bm-q-btn.sub { min-height:34px; font-size:11.5px; border-radius:8px; }
   #bmPrayerModal .bm-q-btn.primary {
-    min-width:130px; background:linear-gradient(135deg,#047857,#059669);
-    border-color:#10b981; color:#fff;
+    flex:1; min-height:44px; background:linear-gradient(135deg,#047857,#059669);
+    border-color:#10b981; color:#fff; font-size:13.5px;
   }
   #bmPrayerModal .bm-q-btn.on { background:#075985; border-color:#38bdf8; color:#e0f2fe; }
 
-  /* ── Sehri Alarm & Calibration Panel ── */
-  #bmPrayerModal .bm-rm-grid { display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-bottom:12px; }
+  /* ── SEHRI ALARM CARD & COLLAPSIBLE DRAWERS ── */
   #bmPrayerModal .bm-rm-box {
-    background:#0e1d33; border:1px solid #1b314d; border-radius:14px; padding:13px;
+    background:#0c1729; border:1px solid #182b46; border-radius:13px; padding:12px; margin-bottom:10px;
   }
   #bmPrayerModal .bm-rm-box h4 {
     margin:0 0 9px; font-size:13.5px; font-weight:800; color:#fbbf24;
-    display:flex; align-items:center; justify-content:space-between; gap:6px; flex-wrap:wrap;
+    display:flex; align-items:center; justify-content:space-between; gap:8px;
   }
+  #bmPrayerModal .bm-rm-box h4 span { display:inline-flex; align-items:center; gap:6px; }
   #bmPrayerModal .bm-rm-row {
     display:flex; align-items:center; justify-content:space-between; gap:8px; margin-bottom:8px; font-size:12px;
   }
-  #bmPrayerModal .bm-rm-presets { display:flex; flex-wrap:wrap; gap:5px; margin-bottom:8px; }
+  #bmPrayerModal .bm-rm-presets {
+    display:grid; grid-template-columns:repeat(5,1fr); gap:5px; margin-bottom:8px;
+  }
+  #bmPrayerModal .bm-rm-presets.cols-3 { grid-template-columns:repeat(3,1fr); }
   #bmPrayerModal .bm-rm-pre {
-    min-height:36px; padding:5px 9px; border-radius:8px;
-    background:#081220; border:1px solid #243b5c; color:#cbd5e1;
-    font:700 11.5px 'Hind Siliguri',sans-serif; cursor:pointer;
+    min-height:34px; padding:4px 4px; border-radius:8px;
+    background:#07101e; border:1px solid #223857; color:#cbd5e1;
+    font:700 11px 'Hind Siliguri',sans-serif; cursor:pointer; text-align:center; white-space:nowrap;
   }
   #bmPrayerModal .bm-rm-pre.on { background:#b45309; border-color:#f59e0b; color:#fffbeb; }
-  #bmPrayerModal .bm-rm-step {
-    display:inline-flex; align-items:center; gap:6px;
-  }
+  #bmPrayerModal .bm-rm-step { display:inline-flex; align-items:center; gap:6px; }
   #bmPrayerModal .bm-rm-step button {
     width:36px; height:36px; border-radius:8px;
-    background:#081220; border:1px solid #243b5c; color:#e2e8f0; font:800 15px inherit; cursor:pointer;
+    background:#07101e; border:1px solid #223857; color:#e2e8f0;
+    font-size:12px; cursor:pointer; display:grid; place-items:center;
   }
   #bmPrayerModal .bm-rm-step span {
-    min-width:54px; text-align:center; font-weight:800; font-size:13px; font-variant-numeric:tabular-nums;
+    min-width:54px; text-align:center; font-weight:800; font-size:13px;
   }
-  #bmPrayerModal .bm-rm-next-info {
-    font-size:11.5px; color:#6ee7b7; background:#052e16; border:1px solid #047857;
-    padding:7px 10px; border-radius:9px; margin-top:6px; line-height:1.45;
+  #bmPrayerModal .bm-rm-info-line {
+    font-size:11.5px; color:#94a3b8; border-top:1px solid #182b46;
+    padding-top:8px; margin-top:8px; line-height:1.45;
   }
+  #bmPrayerModal .bm-rm-info-line b { color:#6ee7b7; }
 
-  /* ── FULLSCREEN IFTAR & QURAN OVERLAY ── */
+  #bmPrayerModal .bm-rm-drawer {
+    background:#0c1729; border:1px solid #182b46; border-radius:13px; margin-bottom:10px; overflow:hidden;
+  }
+  #bmPrayerModal .bm-rm-drawer-btn {
+    width:100%; background:transparent; border:none; color:#e2e8f0;
+    padding:11px 12px; display:flex; align-items:center; justify-content:space-between; gap:8px;
+    cursor:pointer; font:700 12.5px 'Hind Siliguri',sans-serif; text-align:left;
+  }
+  #bmPrayerModal .bm-rm-drawer-l { display:flex; align-items:center; gap:7px; min-width:0; }
+  #bmPrayerModal .bm-rm-drawer-l i { color:#34d399; flex-shrink:0; }
+  #bmPrayerModal .bm-rm-drawer-r {
+    display:flex; align-items:center; gap:6px; font-size:11px; color:#94a3b8; flex-shrink:0;
+  }
+  #bmPrayerModal .bm-rm-drawer-body { padding:0 12px 12px; border-top:1px solid #182b46; padding-top:10px; }
+
+  /* ── FULLSCREEN IFTAR & QURAN OVERLAY (Pure Digits Countdown) ── */
   #bmIftarQuranScreen {
     position:fixed; inset:0; z-index:10025;
-    background:radial-gradient(circle at top,#0a2540 0%,#050d1a 70%);
+    background:radial-gradient(circle at top,#0a2038 0%,#040a14 75%);
     color:#f8fafc; font-family:'Hind Siliguri',sans-serif;
     display:flex; flex-direction:column; justify-content:space-between;
-    padding:16px 20px; overflow-y:auto;
+    padding:14px 16px; overflow-y:auto;
   }
   #bmIftarQuranScreen .bm-fs-top {
-    display:flex; align-items:center; justify-content:space-between; gap:12px; flex-wrap:wrap;
-    border-bottom:1px solid rgba(148,163,184,.18); padding-bottom:12px;
+    display:flex; align-items:center; justify-content:space-between; gap:10px;
+    border-bottom:1px solid rgba(148,163,184,.14); padding-bottom:12px;
   }
-  #bmIftarQuranScreen .bm-fs-cd-wrap { flex:1; min-width:220px; }
-  #bmIftarQuranScreen .bm-fs-cd-lbl { font-size:13px; color:#fde68a; font-weight:700; }
+  #bmIftarQuranScreen .bm-fs-cd-wrap { flex:1; text-align:center; padding-left:44px; }
   #bmIftarQuranScreen .bm-fs-cd-big {
-    font-size:clamp(24px,4vw,40px); font-weight:900; color:#fbbf24;
-    font-variant-numeric:tabular-nums; line-height:1.2;
+    font-size:clamp(38px,10.5vw,68px); font-weight:800; color:#fbbf24;
+    line-height:1.05; letter-spacing:2px;
   }
-  #bmIftarQuranScreen .bm-fs-times {
-    font-size:13px; color:#cbd5e1; margin-top:3px; font-variant-numeric:tabular-nums;
-  }
-  #bmIftarQuranScreen .bm-fs-top-btns { display:flex; gap:8px; align-items:center; }
+  #bmIftarQuranScreen .bm-fs-top-btns { display:flex; gap:6px; align-items:center; flex-shrink:0; }
   #bmIftarQuranScreen .bm-fs-btn {
-    min-height:44px; padding:8px 14px; border-radius:10px;
-    background:rgba(255,255,255,.1); border:1px solid rgba(255,255,255,.18);
-    color:#f8fafc; font:700 13px 'Hind Siliguri',sans-serif; cursor:pointer;
+    min-height:42px; padding:8px 12px; border-radius:10px;
+    background:rgba(255,255,255,.08); border:1px solid rgba(255,255,255,.16);
+    color:#f8fafc; font:700 12.5px 'Hind Siliguri',sans-serif; cursor:pointer;
+    display:inline-flex; align-items:center; justify-content:center; gap:5px; white-space:nowrap;
   }
+  #bmIftarQuranScreen .bm-fs-btn.icon { width:40px; min-width:40px; height:40px; min-height:40px; padding:0; }
   #bmIftarQuranScreen .bm-fs-btn.on { background:#065f46; border-color:#10b981; }
   #bmIftarQuranScreen .bm-fs-center {
     flex:1; display:flex; flex-direction:column; align-items:center; justify-content:center;
-    max-width:880px; width:100%; margin:18px auto; text-align:center;
+    max-width:860px; width:100%; margin:14px auto; text-align:center;
   }
-  #bmIftarQuranScreen .bm-fs-meta {
-    font-size:14px; color:#94a3b8; margin-bottom:14px; font-variant-numeric:tabular-nums;
-  }
+  #bmIftarQuranScreen .bm-fs-meta { font-size:13px; color:#94a3b8; margin-bottom:12px; }
   #bmIftarQuranScreen .bm-fs-ar {
-    font-size:clamp(26px,4.2vw,42px); line-height:1.95; color:#ffffff; direction:rtl;
-    font-family:'Amiri','Scheherazade New',serif; margin-bottom:18px;
+    font-size:clamp(25px,4.2vw,42px); line-height:1.95; color:#ffffff; direction:rtl;
+    font-family:'Amiri','Scheherazade New',serif; margin-bottom:16px;
   }
   #bmIftarQuranScreen .bm-fs-bn {
-    font-size:clamp(18px,2.5vw,25px); line-height:1.75; color:#fde68a; font-weight:600;
-    max-width:780px;
+    font-size:clamp(17px,2.5vw,24px); line-height:1.75; color:#fde68a; font-weight:600;
+    max-width:760px;
   }
-  #bmIftarQuranScreen .bm-fs-phase { font-size:13px; color:#38bdf8; margin-top:12px; min-height:20px; }
+  #bmIftarQuranScreen .bm-fs-phase { font-size:12.5px; color:#38bdf8; margin-top:10px; min-height:18px; }
   #bmIftarQuranScreen .bm-fs-dock {
-    display:flex; align-items:center; justify-content:center; gap:8px; flex-wrap:wrap;
-    border-top:1px solid rgba(148,163,184,.18); padding-top:12px;
+    display:flex; flex-direction:column; align-items:center; gap:8px;
+    border-top:1px solid rgba(148,163,184,.14); padding-top:10px;
+  }
+  #bmIftarQuranScreen .bm-fs-sel-row {
+    display:grid; grid-template-columns:1.2fr 1fr; gap:6px; width:100%; max-width:520px;
+  }
+  #bmIftarQuranScreen .bm-fs-ctrl-row {
+    display:flex; align-items:center; justify-content:center; gap:7px; flex-wrap:wrap; width:100%;
   }
   #bmIftarQuranScreen .bm-fs-sel {
-    min-height:44px; padding:7px 12px; border-radius:10px;
-    background:#0e1d33; border:1px solid #243b5c; color:#f1f5f9;
-    font:600 13px 'Hind Siliguri',sans-serif;
+    width:100%; height:40px; min-height:40px; padding:6px 10px; border-radius:10px;
+    background:#0c1729; border:1px solid #223857; color:#f1f5f9;
+    font:600 12.5px 'Hind Siliguri',sans-serif; box-sizing:border-box;
   }
 
   /* ── Qibla & Tasbih Tab ── */
-  #bmPrayerModal .bm-p-qt-grid { display:grid; grid-template-columns:1fr 1fr; gap:12px; }
+  #bmPrayerModal .bm-p-qt-grid { display:grid; grid-template-columns:1fr 1fr; gap:10px; }
   #bmPrayerModal .bm-p-panel {
-    background:#0e1d33; border:1px solid #1b314d; border-radius:15px; padding:14px;
+    background:#0c1729; border:1px solid #182b46; border-radius:14px; padding:12px;
   }
   #bmPrayerModal .bm-p-panel h4 {
-    margin:0 0 10px; font-size:14px; font-weight:800; color:#e2e8f0;
+    margin:0 0 10px; font-size:13.5px; font-weight:800; color:#e2e8f0;
     display:flex; align-items:center; justify-content:space-between; gap:8px;
   }
   #bmPrayerModal .bm-qibla-wrap { display:flex; flex-direction:column; align-items:center; text-align:center; }
-  #bmPrayerModal .bm-qibla-dial { position:relative; width:178px; height:178px; margin:4px 0 8px; }
+  #bmPrayerModal .bm-qibla-dial { position:relative; width:170px; height:170px; margin:4px 0 8px; }
   #bmPrayerModal .bm-qibla-dial svg { width:100%; height:100%; display:block; }
-  #bmPrayerModal .bm-qibla-deg {
-    font-size:24px; font-weight:900; color:#34d399; font-variant-numeric:tabular-nums;
-  }
+  #bmPrayerModal .bm-qibla-deg { font-size:22px; font-weight:800; color:#34d399; }
   #bmPrayerModal .bm-qibla-sub { font-size:11.5px; color:#94a3b8; margin-top:2px; line-height:1.45; }
 
   #bmPrayerModal .bm-tasbih-wrap { display:flex; flex-direction:column; align-items:center; text-align:center; }
@@ -10399,15 +10486,15 @@ function _tProfitApproval() {
     display:grid; grid-template-columns:1.3fr .7fr; gap:6px; width:100%; margin-bottom:10px;
   }
   #bmPrayerModal .bm-tasbih-tap {
-    width:136px; height:136px; border-radius:50%; border:none; cursor:pointer;
+    width:132px; height:132px; border-radius:50%; border:none; cursor:pointer;
     background:radial-gradient(circle at 30% 30%,#059669,#064e3b);
     color:#ecfdf5; position:relative; display:grid; place-items:center;
-    box-shadow:0 10px 26px rgba(4,120,87,.4), inset 0 0 0 3px rgba(52,211,153,.35);
+    box-shadow:0 10px 24px rgba(4,120,87,.38), inset 0 0 0 3px rgba(52,211,153,.35);
     transition:transform .08s ease; user-select:none; -webkit-tap-highlight-color:transparent;
     margin:6px 0 10px;
   }
   #bmPrayerModal .bm-tasbih-tap:active { transform:scale(.95); }
-  #bmPrayerModal .bm-tasbih-cnt { font-size:36px; font-weight:900; line-height:1; font-variant-numeric:tabular-nums; }
+  #bmPrayerModal .bm-tasbih-cnt { font-size:34px; font-weight:900; line-height:1; }
   #bmPrayerModal .bm-tasbih-tgt { font-size:11px; color:#a7f3d0; margin-top:2px; }
   #bmPrayerModal .bm-tasbih-foot {
     display:flex; align-items:center; justify-content:space-between; width:100%; gap:8px;
@@ -10419,36 +10506,39 @@ function _tProfitApproval() {
     display:flex; align-items:center; justify-content:space-between;
     margin-bottom:10px; gap:8px; flex-wrap:wrap;
   }
-  #bmPrayerModal .bm-p-month-nav { display:flex; align-items:center; gap:8px; }
+  #bmPrayerModal .bm-p-month-nav { display:flex; align-items:center; gap:6px; }
   #bmPrayerModal .bm-p-nav-btn {
-    min-height:38px; background:#0e1d33; border:1px solid #243b5c; color:#cbd5e1;
-    border-radius:9px; padding:6px 13px; cursor:pointer; font-size:13px;
+    min-width:36px; min-height:36px; background:#0c1729; border:1px solid #223857; color:#cbd5e1;
+    border-radius:9px; padding:5px 10px; cursor:pointer; font-size:12px; display:grid; place-items:center;
   }
-  #bmPrayerModal .bm-p-month-label { font-size:14px; font-weight:800; color:#e2e8f0; min-width:120px; text-align:center; }
-  #bmPrayerModal .bm-p-table-wrap { overflow-x:auto; border-radius:12px; border:1px solid #1b314d; }
-  #bmPrayerModal .bm-p-table { width:100%; border-collapse:collapse; font-size:12px; font-variant-numeric:tabular-nums; }
-  #bmPrayerModal .bm-p-table th { background:#0e1d33; border-bottom:1px solid #1b314d; padding:9px 6px; color:#7dd3fc; font-weight:700; white-space:nowrap; }
-  #bmPrayerModal .bm-p-table td { border-bottom:1px solid #14263f; padding:7px 6px; text-align:center; color:#cbd5e1; white-space:nowrap; }
+  #bmPrayerModal .bm-p-month-label { font-size:13.5px; font-weight:800; color:#e2e8f0; min-width:110px; text-align:center; }
+  #bmPrayerModal .bm-p-table-wrap { overflow-x:auto; border-radius:11px; border:1px solid #182b46; }
+  #bmPrayerModal .bm-p-table { width:100%; border-collapse:collapse; font-size:11.5px; font-variant-numeric:tabular-nums; }
+  #bmPrayerModal .bm-p-table th { background:#0c1729; border-bottom:1px solid #182b46; padding:8px 5px; color:#7dd3fc; font-weight:700; white-space:nowrap; }
+  #bmPrayerModal .bm-p-table td { border-bottom:1px solid #13233a; padding:6px 5px; text-align:center; color:#cbd5e1; white-space:nowrap; }
   #bmPrayerModal .bm-p-table tr.today td { background:#0c3253; color:#e0f2fe; font-weight:800; }
   #bmPrayerModal .bm-p-table tr.ramadan-row td { background:rgba(120,53,15,.22); color:#fde68a; }
 
-  #bmPrayerModal .bm-p-error { color:#94a3b8; text-align:center; padding:28px 14px; font-size:13.5px; }
+  #bmPrayerModal .bm-p-error { color:#94a3b8; text-align:center; padding:24px 12px; font-size:13px; }
   #bmPrayerModal .bm-p-spin { animation:bmPspin 1s linear infinite; display:inline-block; }
   @keyframes bmPspin{ to{transform:rotate(360deg)} }
 
   @media(max-width:640px) {
-    #bmPrayerModal .bm-p-tabs { grid-template-columns:repeat(2,1fr); }
-    #bmPrayerModal .bm-p-locbar { grid-template-columns:1fr 1fr; }
-    #bmPrayerModal .bm-p-locinfo { grid-column:span 2; }
     #bmPrayerModal .bm-p-grid { grid-template-columns:repeat(2,1fr); }
     #bmPrayerModal .bm-p-grid .bm-p-card:last-child { grid-column:span 2; }
+    #bmPrayerModal .bm-p-forbid-grid { grid-template-columns:1fr; }
+    #bmPrayerModal .bm-p-forbid-item {
+      display:flex; align-items:center; justify-content:space-between; gap:8px; text-align:left;
+    }
+    #bmPrayerModal .bm-p-forbid-item .bm-p-forbid-note { display:none; }
     #bmPrayerModal .bm-p-extras { grid-template-columns:repeat(2,1fr); }
     #bmPrayerModal .bm-p-azan-controls { grid-template-columns:1fr; }
-    #bmPrayerModal .bm-p-qt-grid,
-    #bmPrayerModal .bm-rm-grid { grid-template-columns:1fr; }
-    #bmPrayerModal .bm-q-selectors { grid-template-columns:1fr; }
-    #bmPrayerModal .bm-p-next-cd { font-size:27px; }
+    #bmPrayerModal .bm-p-qt-grid { grid-template-columns:1fr; }
+    #bmPrayerModal .bm-q-selectors { grid-template-columns:1.15fr 1fr; }
+    #bmPrayerModal #bmQReciterSel { grid-column:span 2; }
+    #bmPrayerModal .bm-p-next-cd { font-size:24px; }
     #bmPrayerModal .bm-p-clock { display:none; }
+    #bmIftarQuranScreen .bm-fs-cd-wrap { padding-left:0; text-align:left; }
   }
 </style>
 
@@ -10532,7 +10622,7 @@ function _tProfitApproval() {
     timer:null, azanTimer:null, worker:null, data:null, dataDate:"",
     lat:null, lon:null, label:"", cityId:"dhaka", tz:"Asia/Dhaka",
     school:1, method:1, /* 1 = Hanafi, Method 1 = Karachi/Bangladesh */
-    tab:"today", rmMode:"auto", rmShowTable:false, rmRows:null,
+    tab:"today", rmMode:"auto", rmShowTable:false, calOpen:false, rmRows:null,
     azanSettings:{
       fajr:true, dhuhr:true, asr:true, maghrib:true, isha:true, iftar:null,
       track:"makkah", volume:0.9, preMin:0
@@ -10801,12 +10891,88 @@ function _tProfitApproval() {
       var obj = Object.assign({}, bmPS.azanSettings, { school: bmPS.school, method: bmPS.method });
       localStorage.setItem(LS_SETTINGS, JSON.stringify(obj));
     } catch(e) {}
+    bmSyncNativeAlarms_();
   }
   function bmSaveSehriAlarm_() {
     try { localStorage.setItem(LS_SEHRI_ALARM, JSON.stringify(bmPS.sehriAlarm)); } catch(e) {}
+    bmSyncNativeAlarms_();
   }
   function bmSaveRamadanCal_() {
     try { localStorage.setItem(LS_RAMADAN_CAL, JSON.stringify(bmPS.ramadanCal)); } catch(e) {}
+    bmSyncNativeAlarms_();
+  }
+  function bmSyncNativeAlarms_() {
+    try {
+      if (!window.BmAndroid || typeof window.BmAndroid.syncPrayerAlarms !== "function") return;
+      var lat = bmPS.lat || DEFAULT_LOC.lat, lon = bmPS.lon || DEFAULT_LOC.lon;
+      var todayD = bmPS.data || computeLocalTimes_(new Date(), lat, lon, bmPS.school, bmPS.method);
+      var tomDate = new Date(); tomDate.setDate(tomDate.getDate() + 1);
+      var tomD = computeLocalTimes_(tomDate, lat, lon, bmPS.school, bmPS.method);
+      var tr = AZAN_TRACKS[bmPS.azanSettings.track] || AZAN_TRACKS.makkah;
+      var streamUrl = (tr.urls && tr.urls[0]) ? tr.urls[0] : "";
+      var vol = bmPS.azanSettings.volume || 0.9;
+      var preMin = bmPS.azanSettings.preMin || 0;
+      var alarms = [], slot = 0, nowMs = Date.now();
+
+      function pushAlarm(dayOffset, hhmm, minAdj, title, body, kind) {
+        if (!hhmm) return;
+        var p = String(hhmm).split(":");
+        if (p.length < 2) return;
+        var dt = new Date();
+        dt.setHours(+p[0], +p[1], 0, 0);
+        if (dayOffset) dt.setDate(dt.getDate() + dayOffset);
+        var ts = dt.getTime() + (minAdj || 0) * 60000;
+        if (ts <= nowMs + 2000) return;
+        alarms.push({ slot: slot++, triggerAtMs: ts, title: title, body: body, kind: kind, streamUrl: streamUrl, volume: vol });
+      }
+
+      [{ off: 0, d: todayD }, { off: 1, d: tomD }].forEach(function(item){
+        var d = item.d, off = item.off;
+        var isRam = String(d.hijriMonth) === "9";
+        var calIftar = bmGetCalIftar_(d) || d.maghrib;
+        var calSehri = bmGetCalSehri_(d) || d.imsak;
+
+        PRAYER_KEYS.forEach(function(key){
+          var tStr = key === "maghrib" ? calIftar : d[key];
+          var isIftar = (key === "maghrib" && bmIftarOn_(isRam));
+          var enabled = key === "maghrib" ? (isIftar || bmPS.azanSettings.maghrib) : !!bmPS.azanSettings[key];
+          if (!enabled || !tStr) return;
+
+          if (preMin > 0) {
+            pushAlarm(off, tStr, -preMin,
+              "⏰ " + bn_(preMin) + " মিনিট পর " + (BN_NAMES[key] || key),
+              (BN_NAMES[key] || key) + " ওয়াক্ত শুরু হতে " + bn_(preMin) + " মিনিট বাকি।",
+              "pre");
+          }
+          pushAlarm(off, tStr, 0,
+            isIftar ? "🌙 ইফতারের সময় হয়েছে" : "🕌 " + (BN_NAMES[key] || key) + " ওয়াক্ত হয়েছে",
+            isIftar ? "ইফতারের সময় হয়েছে। আল্লাহ কবুল করুন।" : (BN_NAMES[key] || key) + " নামাজের সময় হয়েছে।",
+            isIftar ? "iftar" : "azan");
+        });
+
+        if (bmPS.sehriAlarm && bmPS.sehriAlarm.enabled && calSehri) {
+          var sPre = Math.max(5, Math.min(120, bmPS.sehriAlarm.preMin || 45));
+          pushAlarm(off, calSehri, -sPre,
+            "🌙 সাহারী খাওয়ার সময় হয়েছে!",
+            "সাহারী শেষ হতে " + bn_(sPre) + " মিনিট বাকি (শেষ সময়: " + fmt12_(calSehri) + ")।",
+            "sehri");
+          if (bmPS.sehriAlarm.warn5) {
+            pushAlarm(off, calSehri, -5,
+              "⏳ সাহারীর মাত্র ৫ মিনিট বাকি!",
+              "পানি পান ও নিয়ত সেরে নিন (শেষ সময়: " + fmt12_(calSehri) + ")",
+              "sehri");
+          }
+          if (bmPS.sehriAlarm.warnEnd) {
+            pushAlarm(off, calSehri, 0,
+              "🛑 সাহারীর শেষ সময় হয়েছে",
+              "আজকের সাহারীর সময় শেষ (" + fmt12_(calSehri) + ")।",
+              "pre");
+          }
+        }
+      });
+
+      window.BmAndroid.syncPrayerAlarms(JSON.stringify(alarms));
+    } catch(e) {}
   }
   function bmSaveTasbih_() {
     try { localStorage.setItem(LS_TASBIH, JSON.stringify(bmPS.tasbih)); } catch(e) {}
@@ -10866,11 +11032,12 @@ function _tProfitApproval() {
     }
     var secs = target ? Math.max(0, Math.floor((target.getTime() - nowMs) / 1000)) : 0;
     var totalMins = Math.ceil(secs / 60);
-    subVerb = "মোট " + bn_(totalMins) + " মিনিট বাকি · সাহারী: " + fmt12_(sehriStr) + " · ইফতার: " + fmt12_(iftarStr);
+    subVerb = "সাহারী: " + fmt12_(sehriStr) + "  |  ইফতার: " + fmt12_(iftarStr);
     return {
       kind: kind,
       verb: verb,
       secs: secs,
+      totalMins: totalMins,
       hhmmss: fmtCD_(secs),
       longText: verb + " " + bmFormatRemainLong_(secs),
       subText: subVerb,
@@ -10890,7 +11057,7 @@ function _tProfitApproval() {
       dayWord = "আগামী রাতে";
     }
     var hhmm = pad2_(trig.getHours()) + ":" + pad2_(trig.getMinutes());
-    return dayWord + " " + fmt12_(hhmm) + " (" + bn_(bmPS.sehriAlarm.preMin) + " মিনিট আগে · শেষ সময় " + fmt12_(sehriStr) + ")";
+    return dayWord + " " + fmt12_(hhmm) + " (" + bn_(bmPS.sehriAlarm.preMin) + " মি আগে  |  শেষ: " + fmt12_(sehriStr) + ")";
   }
 
   function bmLoadFiredToday_() {
@@ -11068,6 +11235,7 @@ function _tProfitApproval() {
   function bmStopAzan_() {
     bmStopChimeTimers_();
     try { var a = $id_("bmAzanAudioGlobal"); if (a) { a.pause(); a.currentTime = 0; } } catch(e) {}
+    try { if (window.BmAndroid && window.BmAndroid.stopPlayingAlarm) window.BmAndroid.stopPlayingAlarm(); } catch(e) {}
     bmPS.isPlaying = false;
     bmPS.playingKind = "";
     bmHideStopFloat_();
@@ -11078,20 +11246,20 @@ function _tProfitApproval() {
     if (btn) {
       if (bmPS.isPlaying && bmPS.playingKind !== "sehri") {
         btn.classList.add("playing");
-        btn.textContent = "⏹ আযান বন্ধ করুন";
+        btn.innerHTML = '<i class="fas fa-stop"></i> বন্ধ করুন';
       } else {
         btn.classList.remove("playing");
-        btn.textContent = "🔊 আযান টেস্ট";
+        btn.innerHTML = '<i class="fas fa-volume-up"></i> আযান টেস্ট';
       }
     }
     var sBtn = $id_("bmRmSehriTestBtn");
     if (sBtn) {
       if (bmPS.isPlaying && bmPS.playingKind === "sehri") {
         sBtn.classList.add("playing");
-        sBtn.textContent = "⏹ অ্যালার্ম বন্ধ করুন";
+        sBtn.innerHTML = '<i class="fas fa-stop"></i> বন্ধ করুন';
       } else {
         sBtn.classList.remove("playing");
-        sBtn.textContent = "🔔 টেস্ট অ্যালার্ম";
+        sBtn.innerHTML = '<i class="fas fa-bell"></i> টেস্ট';
       }
     }
   }
@@ -11275,11 +11443,13 @@ function _tProfitApproval() {
     /* অবিলম্বে লোকাল অফলাইন গণনা বসাও — যাতে ব্যাকগ্রাউন্ড আযান কখনো না থামে */
     var localRes = { success: true, data: computeLocalTimes_(new Date(), loc.lat, loc.lon, bmPS.school, bmPS.method) };
     bmPS.data = localRes.data; bmPS.dataDate = todayDateStr_();
+    bmSyncNativeAlarms_();
 
     fetchAlAdhanToday_(loc.lat, loc.lon, bmPS.method, bmPS.school)
       .then(function(res){
         lsSet_(cKey, res);
         bmPS.data = res.data; bmPS.dataDate = todayDateStr_();
+        bmSyncNativeAlarms_();
       })
       .catch(function(){});
   }
@@ -11429,37 +11599,39 @@ function _tProfitApproval() {
         '<div class="bm-p-head">',
           '<div class="bm-p-head-row">',
             '<div class="bm-p-head-l">',
-              '<div class="bm-p-head-icon">🕌</div>',
+              '<div class="bm-p-head-icon"><i class="fas fa-mosque"></i></div>',
               '<div class="bm-p-head-text">',
-                '<h3>নামাজ, রমজান ও কুরআন স্টুডিও</h3>',
+                '<h3>নামাজ ও রমজান স্টুডিও</h3>',
                 '<div class="bm-p-head-meta" id="bmPHijri">সময়সূচি প্রস্তুত হচ্ছে...</div>',
               '</div>',
             '</div>',
             '<div class="bm-p-head-r">',
-              '<div class="bm-p-clock" id="bmPLiveClock">--:--:--</div>',
-              '<button class="bm-p-close" id="bmPClose" type="button" aria-label="বন্ধ করুন">&times;</button>',
+              '<div class="bm-p-clock bm-num-ui" id="bmPLiveClock">--:--:--</div>',
+              '<button class="bm-p-close" id="bmPClose" type="button" aria-label="বন্ধ করুন"><i class="fas fa-times"></i></button>',
             '</div>',
           '</div>',
         '</div>',
         '<div class="bm-p-tabs">',
-          '<button type="button" class="bm-p-tab' + (bmPS.tab === "today" ? " on" : "") + '" data-ptab="today">🕌 আজকের ওয়াক্ত</button>',
-          '<button type="button" class="bm-p-tab' + (bmPS.tab === "ramadan" ? " on" : "") + '" data-ptab="ramadan">🌙 রমজান ও কুরআন</button>',
-          '<button type="button" class="bm-p-tab' + (bmPS.tab === "qibla" ? " on" : "") + '" data-ptab="qibla">🧭 কিবলা ও তাসবিহ</button>',
-          '<button type="button" class="bm-p-tab' + (bmPS.tab === "month" ? " on" : "") + '" data-ptab="month">📅 মাসিক সূচি</button>',
+          '<button type="button" class="bm-p-tab' + (bmPS.tab === "today" ? " on" : "") + '" data-ptab="today"><i class="fas fa-clock"></i><span>ওয়াক্ত</span></button>',
+          '<button type="button" class="bm-p-tab' + (bmPS.tab === "ramadan" ? " on" : "") + '" data-ptab="ramadan"><i class="fas fa-moon"></i><span>রমজান</span></button>',
+          '<button type="button" class="bm-p-tab' + (bmPS.tab === "qibla" ? " on" : "") + '" data-ptab="qibla"><i class="fas fa-compass"></i><span>কিবলা</span></button>',
+          '<button type="button" class="bm-p-tab' + (bmPS.tab === "month" ? " on" : "") + '" data-ptab="month"><i class="fas fa-calendar-alt"></i><span>সূচি</span></button>',
         '</div>',
         '<div class="bm-p-body">',
           '<div class="bm-p-locbar">',
             '<div class="bm-p-locinfo">',
-              '<div class="bm-p-locname" id="bmPLocLabel">লোকেশন লোড হচ্ছে...</div>',
-              '<div class="bm-p-locsub" id="bmPLocSub">বাংলাদেশ · হানাফি</div>',
+              '<div class="bm-p-locname" id="bmPLocLabel"><i class="fas fa-map-marker-alt"></i> লোকেশন লোড হচ্ছে...</div>',
+              '<div class="bm-p-locsub bm-num-ui" id="bmPLocSub">বাংলাদেশ</div>',
             '</div>',
-            '<select class="bm-p-sel" id="bmPCitySel" aria-label="শহর নির্বাচন">' + cityOpts + '</select>',
-            '<select class="bm-p-sel" id="bmPSchoolSel" aria-label="মাজহাব">',
-              '<option value="1">হানাফি</option>',
-              '<option value="0">শাফেয়ী</option>',
-            '</select>',
+            '<div class="bm-p-locsel-row">',
+              '<select class="bm-p-sel" id="bmPCitySel" aria-label="শহর নির্বাচন">' + cityOpts + '</select>',
+              '<select class="bm-p-sel" id="bmPSchoolSel" aria-label="মাজহাব">',
+                '<option value="1">হানাফি</option>',
+                '<option value="0">শাফেয়ী</option>',
+              '</select>',
+            '</div>',
           '</div>',
-          '<div id="bmPContent"><div class="bm-p-error"><span class="bm-p-spin">🔄</span> সময়সূচি লোড হচ্ছে...</div></div>',
+          '<div id="bmPContent"><div class="bm-p-error"><i class="fas fa-spinner bm-p-spin"></i> সময়সূচি লোড হচ্ছে...</div></div>',
         '</div>',
       '</div>'
     ].join("");
@@ -11532,8 +11704,8 @@ function _tProfitApproval() {
     bmPS.qiblaDeg = q.deg; bmPS.qiblaDist = q.distKm;
 
     var lbl = $id_("bmPLocLabel"), sub = $id_("bmPLocSub");
-    if (lbl) lbl.textContent = "📍 " + label;
-    if (sub) sub.textContent = bn_(Number(lat).toFixed(3)) + "° N, " + bn_(Number(lon).toFixed(3)) + "° E · " + (bmPS.school === 1 ? "হানাফি" : "শাফেয়ী");
+    if (lbl) lbl.innerHTML = '<i class="fas fa-map-marker-alt"></i> ' + label;
+    if (sub) sub.textContent = Number(lat).toFixed(2) + "°N, " + Number(lon).toFixed(2) + "°E";
 
     var cKey = LS_DATA_PFX + Number(lat).toFixed(3) + "_" + Number(lon).toFixed(3) + "_" + bmPS.school + "_" + bmPS.method + "_" + todayDateStr_();
     var entry = lsGet_(cKey);
@@ -11562,13 +11734,14 @@ function _tProfitApproval() {
 
     var hijriEl = $id_("bmPHijri");
     if (hijriEl) {
-      hijriEl.textContent = (d.hijriDate ? d.hijriDate + " " : "") + (d.hijriMonthName || "") + " " + (d.hijriYear || "") + " হিজরি  ·  " + bn_(d.gregorianDate || "");
+      hijriEl.textContent = (d.hijriDate ? d.hijriDate + " " : "") + (d.hijriMonthName || "") + " " + (d.hijriYear || "") + " হিজরি  |  " + bn_(d.gregorianDate || "");
     }
     bmRenderActiveTab_();
     if (bmPS.timer) clearInterval(bmPS.timer);
     bmTick_();
     bmPS.timer = setInterval(bmTick_, 1000);
     bmStartTicker_();
+    bmSyncNativeAlarms_();
   }
 
   function bmRenderActiveTab_() {
@@ -11586,12 +11759,18 @@ function _tProfitApproval() {
     var d = bmPS.data;
     var isRamadan = String(d.hijriMonth) === "9";
     var calSehri = bmGetCalSehri_(d), calIftar = bmGetCalIftar_(d);
+    var ssTime = d.sunset || d.maghrib;
     var prayers = [
-      { key:"fajr",    ar:ARABIC.fajr,    bn:"ফজর",    time:d.fajr },
-      { key:"dhuhr",   ar:ARABIC.dhuhr,   bn:"যোহর",   time:d.dhuhr },
-      { key:"asr",     ar:ARABIC.asr,     bn:"আসর",    time:d.asr },
-      { key:"maghrib", ar:ARABIC.maghrib, bn:"মাগরিব", time:d.maghrib, special:true },
-      { key:"isha",    ar:ARABIC.isha,    bn:"এশা",    time:d.isha }
+      { key:"fajr",    ar:ARABIC.fajr,    bn:"ফজর",    time:d.fajr,    end:addMinsHHMM_(d.sunrise, -1) },
+      { key:"dhuhr",   ar:ARABIC.dhuhr,   bn:"যোহর",   time:d.dhuhr,   end:addMinsHHMM_(d.asr, -1) },
+      { key:"asr",     ar:ARABIC.asr,     bn:"আসর",    time:d.asr,     end:addMinsHHMM_(ssTime, -1) },
+      { key:"maghrib", ar:ARABIC.maghrib, bn:"মাগরিব", time:d.maghrib, end:addMinsHHMM_(d.isha, -1), special:true },
+      { key:"isha",    ar:ARABIC.isha,    bn:"এশা",    time:d.isha,    end:addMinsHHMM_(d.fajr, -1) }
+    ];
+    var forbids = [
+      { lbl:"🌅 সূর্যোদয় (ভোর)", start:d.sunrise, end:addMinsHHMM_(d.sunrise, 15), note:"ইশরাকের আগ পর্যন্ত" },
+      { lbl:"☀️ ঠিক দ্বিপ্রহর", start:addMinsHHMM_(d.dhuhr, -10), end:d.dhuhr, note:"যোহরের ১০মিঃ আগে" },
+      { lbl:"🌇 সূর্যাস্ত (সন্ধ্যা)", start:addMinsHHMM_(ssTime, -15), end:ssTime, note:"মাগরিবের ১৫মিঃ আগে" }
     ];
     var trackOpts = Object.keys(AZAN_TRACKS).map(function(k){
       return '<option value="' + k + '"' + (bmPS.azanSettings.track === k ? " selected" : "") + '>' + AZAN_TRACKS[k].name + '</option>';
@@ -11608,8 +11787,9 @@ function _tProfitApproval() {
           '<div>',
             '<div class="bm-p-next-label">পরবর্তী ওয়াক্ত</div>',
             '<div class="bm-p-next-name" id="bmPNextName">—</div>',
+            '<div class="bm-p-hero-cur bm-num-ui" id="bmPCurrentWaqt"></div>',
           '</div>',
-          '<div class="bm-p-next-cd" id="bmPNextCd">--:--:--</div>',
+          '<div class="bm-p-next-cd bm-num-ui" id="bmPNextCd">--:--:--</div>',
         '</div>',
         '<div class="bm-p-progress"><div class="bm-p-progress-fill" id="bmPProgress" style="width:0%"></div></div>',
       '</div>',
@@ -11618,7 +11798,7 @@ function _tProfitApproval() {
 
       '<div class="bm-p-iftar-bar" id="bmPIftarBar">',
         '<span class="bm-p-iftar-label" id="bmPIftarLabel"></span>',
-        '<span class="bm-p-iftar-cd" id="bmPIftarCd"></span>',
+        '<span class="bm-p-iftar-cd bm-num-ui" id="bmPIftarCd"></span>',
       '</div>',
 
       '<div class="bm-p-grid">',
@@ -11626,37 +11806,54 @@ function _tProfitApproval() {
           return '<div class="bm-p-card' + (p.special ? " maghrib-card" : "") + '" data-prayer="' + p.key + '">' +
             '<div class="bm-p-arabic">' + p.ar + '</div>' +
             '<div class="bm-p-name">' + p.bn + '</div>' +
-            '<div class="bm-p-time">' + fmt12_(p.time) + '</div>' +
-            '<div class="bm-p-card-cd" id="bmCd_' + p.key + '">--:--:--</div>' +
+            '<div class="bm-p-time bm-num-ui"><span class="bm-p-lbl-s">শুরু:</span> ' + fmt12_(p.time) + '</div>' +
+            '<div class="bm-p-range bm-num-ui"><span class="bm-p-lbl-s">শেষ:</span> ' + fmt12_(p.end) + '</div>' +
+            '<div class="bm-p-card-cd bm-num-ui" id="bmCd_' + p.key + '">--:--:--</div>' +
           '</div>';
         }).join(""),
       '</div>',
 
+      '<div class="bm-p-forbid-box">',
+        '<div class="bm-p-forbid-head">',
+          '<span>⛔ নামাজের নিষিদ্ধ সময় (৩ ওয়াক্ত)</span>',
+          '<span class="bm-p-forbid-sub">এই সময়ে নামাজ পড়া মাকরূহ</span>',
+        '</div>',
+        '<div class="bm-p-forbid-grid">',
+          forbids.map(function(f, idx){
+            return '<div class="bm-p-forbid-item" id="bmForbid_' + idx + '">' +
+              '<span class="bm-p-forbid-lbl">' + f.lbl + '</span>' +
+              '<span class="bm-p-forbid-time bm-num-ui">' + fmt12_(f.start) + ' – ' + fmt12_(f.end) + '</span>' +
+              '<span class="bm-p-forbid-note">' + f.note + '</span>' +
+            '</div>';
+          }).join(""),
+        '</div>',
+      '</div>',
+
       '<div class="bm-p-extras">',
-        '<div class="bm-p-extra-item"><label>সেহরির শেষ</label><b>' + fmt12_(calSehri) + '</b></div>',
-        '<div class="bm-p-extra-item"><label>ইফতারের সময়</label><b>' + fmt12_(calIftar) + '</b></div>',
-        '<div class="bm-p-extra-item"><label>সূর্যোদয়</label><b>' + fmt12_(d.sunrise) + '</b></div>',
-        '<div class="bm-p-extra-item"><label>তাহাজ্জুদ (শেষ রাত)</label><b>' + fmt12_(d.tahajjud) + '</b></div>',
+        '<div class="bm-p-extra-item"><label>সেহরির শেষ</label><b class="bm-num-ui">' + fmt12_(calSehri) + '</b></div>',
+        '<div class="bm-p-extra-item"><label>ইফতারের সময়</label><b class="bm-num-ui">' + fmt12_(calIftar) + '</b></div>',
+        '<div class="bm-p-extra-item"><label>সূর্যোদয়</label><b class="bm-num-ui">' + fmt12_(d.sunrise) + '</b></div>',
+        '<div class="bm-p-extra-item"><label>তাহাজ্জুদ</label><b class="bm-num-ui">' + fmt12_(d.tahajjud) + '</b></div>',
       '</div>',
 
       isRamadan ? [
         '<div class="bm-p-ramadan show">',
-          '<div class="bm-p-ramadan-head">🌙 পবিত্র রমজানুল মোবারক</div>',
+          '<div class="bm-p-ramadan-head"><i class="fas fa-moon"></i> পবিত্র রমজানুল মোবারক</div>',
           '<div class="bm-p-ramadan-row">',
-            '<div><label>সেহরির শেষ সময়</label><b>' + fmt12_(calSehri) + '</b></div>',
-            '<div><label>ইফতারের সময়</label><b>' + fmt12_(calIftar) + '</b></div>',
+            '<div><label>সেহরির শেষ</label><b class="bm-num-ui">' + fmt12_(calSehri) + '</b></div>',
+            '<div><label>ইফতারের সময়</label><b class="bm-num-ui">' + fmt12_(calIftar) + '</b></div>',
           '</div>',
         '</div>'
       ].join("") : "",
 
       '<div class="bm-p-azan-panel">',
         '<div class="bm-p-azan-header">',
-          '<span class="bm-p-azan-title">🔔 অটো আযান ও সতর্কতা স্টুডিও</span>',
+          '<span class="bm-p-azan-title"><i class="fas fa-bell"></i> অটো আযান ও সতর্কতা</span>',
           '<div class="bm-p-azan-head-btns">',
-            '<button type="button" class="bm-p-test-btn" id="bmPTestAzanBtn">🔊 আযান টেস্ট</button>',
+            '<button type="button" class="bm-p-test-btn" id="bmPTestAzanBtn"><i class="fas fa-volume-up"></i> আযান টেস্ট</button>',
             '<button type="button" class="bm-p-mini-btn" id="bmPAllOnBtn">সব চালু</button>',
             '<button type="button" class="bm-p-mini-btn" id="bmPAllOffBtn">সব বন্ধ</button>',
-            '<button type="button" class="bm-p-mini-btn" id="bmPCopySchedBtn">📋 কপি</button>',
+            '<button type="button" class="bm-p-mini-btn" id="bmPCopySchedBtn"><i class="fas fa-copy"></i> কপি</button>',
           '</div>',
         '</div>',
         '<div class="bm-p-azan-body">',
@@ -11681,8 +11878,8 @@ function _tProfitApproval() {
           '</div>',
           '<div class="bm-p-azan-toggles">' + togglesHtml + '</div>',
           '<div class="bm-p-azan-foot">',
-            '<button type="button" class="bm-p-notif-btn" id="bmPNotifBtn">🔔 ব্রাউজার নোটিফিকেশন চালু করুন</button>',
-            '<span class="bm-p-cache-status">' + (d.source === "aladhan" ? "✅ AlAdhan লাইভ" : "📡 অফলাইন ক্যালকুলেশন") + (bmPS.savedTs ? " · আপডেট " + fmtSavedTime_(bmPS.savedTs) : "") + '</span>',
+            '<button type="button" class="bm-p-notif-btn" id="bmPNotifBtn"><i class="fas fa-bell"></i> নোটিফিকেশন চালু</button>',
+            '<span class="bm-p-cache-status">' + (d.source === "aladhan" ? "AlAdhan লাইভ" : "অফলাইন হিসাব") + (bmPS.savedTs ? "  |  " + fmtSavedTime_(bmPS.savedTs) : "") + '</span>',
           '</div>',
         '</div>',
       '</div>'
@@ -11692,7 +11889,7 @@ function _tProfitApproval() {
     $id_("bmPTestAzanBtn").onclick = function() {
       bmEnsureAudioCtx_();
       if (bmPS.isPlaying) { bmStopAzan_(); return; }
-      bmPlayAzanStream_(true, "⏹ টেস্ট আযান বন্ধ করুন");
+      bmPlayAzanStream_(true, "টেস্ট আযান বন্ধ করুন");
     };
     $id_("bmPAllOnBtn").onclick = function() {
       PRAYER_KEYS.forEach(function(k){ bmPS.azanSettings[k] = true; });
@@ -11710,15 +11907,22 @@ function _tProfitApproval() {
     };
     $id_("bmPCopySchedBtn").onclick = function() {
       var btn = this;
-      var txt = "🕌 আজকের নামাজের সময়সূচি (" + bmPS.label + ")\n" +
+      var txt = "আজকের নামাজের সময়সূচি (" + bmPS.label + ")\n" +
         "তারিখ: " + (d.gregorianDate || "") + "\n" +
-        "• ফজর: " + fmt12_(d.fajr) + "\n• সূর্যোদয়: " + fmt12_(d.sunrise) +
-        "\n• যোহর: " + fmt12_(d.dhuhr) + "\n• আসর: " + fmt12_(d.asr) +
-        "\n• মাগরিব: " + fmt12_(d.maghrib) + "\n• এশা: " + fmt12_(d.isha);
+        "• ফজর: " + fmt12_(d.fajr) + " – " + fmt12_(addMinsHHMM_(d.sunrise, -1)) +
+        "\n• সূর্যোদয়: " + fmt12_(d.sunrise) +
+        "\n• যোহর: " + fmt12_(d.dhuhr) + " – " + fmt12_(addMinsHHMM_(d.asr, -1)) +
+        "\n• আসর: " + fmt12_(d.asr) + " – " + fmt12_(addMinsHHMM_(ssTime, -1)) +
+        "\n• মাগরিব: " + fmt12_(d.maghrib) + " – " + fmt12_(addMinsHHMM_(d.isha, -1)) +
+        "\n• এশা: " + fmt12_(d.isha) + " – " + fmt12_(addMinsHHMM_(d.fajr, -1)) +
+        "\n\n⛔ নামাজের নিষিদ্ধ সময়:\n" +
+        "• সূর্যোদয়: " + fmt12_(d.sunrise) + " – " + fmt12_(addMinsHHMM_(d.sunrise, 15)) +
+        "\n• ঠিক দ্বিপ্রহর: " + fmt12_(addMinsHHMM_(d.dhuhr, -10)) + " – " + fmt12_(d.dhuhr) +
+        "\n• সূর্যাস্ত: " + fmt12_(addMinsHHMM_(ssTime, -15)) + " – " + fmt12_(ssTime);
       try {
         navigator.clipboard.writeText(txt).then(function(){
-          btn.textContent = "✅ কপি হয়েছে";
-          setTimeout(function(){ btn.textContent = "📋 কপি"; }, 1800);
+          btn.innerHTML = '<i class="fas fa-check"></i> কপি হয়েছে';
+          setTimeout(function(){ btn.innerHTML = '<i class="fas fa-copy"></i> কপি'; }, 1800);
         });
       } catch(e) {}
     };
@@ -11733,16 +11937,24 @@ function _tProfitApproval() {
     };
 
     var notifBtn = $id_("bmPNotifBtn");
-    if (window.Notification && Notification.permission === "granted") {
-      notifBtn.textContent = "✅ নোটিফিকেশন চালু আছে";
-    }
-    notifBtn.onclick = function() {
-      if (window.Notification) {
-        Notification.requestPermission().then(function(p){
-          if (p === "granted") notifBtn.textContent = "✅ নোটিফিকেশন চালু আছে";
-        }).catch(function(){});
+    var hasNativeApk = !!(window.BmAndroid && window.BmAndroid.syncPrayerAlarms);
+    if (hasNativeApk) {
+      notifBtn.innerHTML = '<i class="fas fa-shield-alt"></i> অ্যাপ অনুমতি / ব্যাটারি';
+      notifBtn.onclick = function() {
+        try { window.BmAndroid.openNotificationSettings(); } catch(e) {}
+      };
+    } else {
+      if (window.Notification && Notification.permission === "granted") {
+        notifBtn.innerHTML = '<i class="fas fa-check"></i> নোটিফিকেশন চালু';
       }
-    };
+      notifBtn.onclick = function() {
+        if (window.Notification) {
+          Notification.requestPermission().then(function(p){
+            if (p === "granted") notifBtn.innerHTML = '<i class="fas fa-check"></i> নোটিফিকেশন চালু';
+          }).catch(function(){});
+        }
+      };
+    }
 
     AZAN_KEYS.forEach(function(key){
       var btn = $id_("bmATgl_" + key);
@@ -11954,24 +12166,24 @@ function _tProfitApproval() {
     var idx = Math.max(0, Math.min(info[1] - 1, bmQS.ayah - 1));
     var arTxt = data && data.ar[idx] ? data.ar[idx] : "আরবি আয়াত লোড হচ্ছে...";
     var bnTxt = data && data.bn[idx] ? data.bn[idx] : "বাংলা অর্থ লোড হচ্ছে...";
-    var metaTxt = "সূরা " + bn_(bmQS.surah) + ": " + info[0] + " · আয়াত " + bn_(bmQS.ayah) + " / " + bn_(info[1]);
-    var phaseTxt = bmQS.phase || (bmQS.playing ? "চলছে..." : "চালু করতে নিচের প্লে বাটনে ট্যাপ করুন");
+    var metaTxt = "সূরা " + bn_(bmQS.surah) + ": " + info[0] + "  |  আয়াত " + bn_(bmQS.ayah) + " / " + bn_(info[1]);
+    var phaseTxt = bmQS.phase || (bmQS.playing ? "তিলাওয়াত চলছে..." : "শুরু করতে নিচের প্লে বাটনে ট্যাপ করুন");
 
     ["bmQMeta","bmFsMeta"].forEach(function(id){ var el = $id_(id); if (el) el.textContent = metaTxt; });
     ["bmQAr","bmFsAr"].forEach(function(id){
       var el = $id_(id);
-      if (el) { el.textContent = arTxt; el.style.fontSize = Math.round((id === "bmFsAr" ? 32 : 23) * bmQS.fontScale) + "px"; }
+      if (el) { el.textContent = arTxt; el.style.fontSize = Math.round((id === "bmFsAr" ? 32 : 22) * bmQS.fontScale) + "px"; }
     });
     ["bmQBn","bmFsBn"].forEach(function(id){
       var el = $id_(id);
-      if (el) { el.textContent = bnTxt; el.style.fontSize = Math.round((id === "bmFsBn" ? 21 : 16.5) * bmQS.fontScale) + "px"; }
+      if (el) { el.textContent = bnTxt; el.style.fontSize = Math.round((id === "bmFsBn" ? 21 : 15.5) * bmQS.fontScale) + "px"; }
     });
     ["bmQPhase","bmFsPhase"].forEach(function(id){ var el = $id_(id); if (el) el.textContent = phaseTxt; });
 
     var pBtn = $id_("bmQPlayBtn");
-    if (pBtn) pBtn.textContent = bmQS.playing ? "⏸ বিরতি" : "▶ কুরআন ও অর্থ শুরু";
+    if (pBtn) pBtn.innerHTML = bmQS.playing ? '<i class="fas fa-pause"></i> বিরতি' : '<i class="fas fa-play"></i> শুরু করুন';
     var fsPBtn = $id_("bmFsPlayBtn");
-    if (fsPBtn) fsPBtn.textContent = bmQS.playing ? "⏸ বিরতি" : "▶ প্লে করুন";
+    if (fsPBtn) fsPBtn.innerHTML = bmQS.playing ? '<i class="fas fa-pause"></i> বিরতি' : '<i class="fas fa-play"></i> প্লে করুন';
 
     ["bmQRepeatBtn","bmFsRepeatBtn"].forEach(function(id){ var e = $id_(id); if (e) e.classList.toggle("on", !!bmQS.repeatAyah); });
     ["bmQAutoBtn","bmFsAutoBtn"].forEach(function(id){ var e = $id_(id); if (e) e.classList.toggle("on", !!bmQS.autoNext); });
@@ -12091,13 +12303,11 @@ function _tProfitApproval() {
     fs.innerHTML = [
       '<div class="bm-fs-top">',
         '<div class="bm-fs-cd-wrap">',
-          '<div class="bm-fs-cd-lbl" id="bmFsCdLbl">🌙 ইফতার কাউন্টডাউন</div>',
-          '<div class="bm-fs-cd-big" id="bmFsCdBig">-- মিনিট -- সেকেন্ড</div>',
-          '<div class="bm-fs-times" id="bmFsTimes">—</div>',
+          '<div class="bm-fs-cd-big bm-num-ui" id="bmFsCdBig">--:--:--</div>',
         '</div>',
         '<div class="bm-fs-top-btns">',
-          '<button type="button" class="bm-fs-btn" id="bmFsWakeBtn">🌙 স্ক্রিন চালু</button>',
-          '<button type="button" class="bm-fs-btn" id="bmFsCloseBtn">✕ সাধারণ স্ক্রিন</button>',
+          '<button type="button" class="bm-fs-btn icon" id="bmFsWakeBtn" aria-label="স্ক্রিন চালু রাখুন"><i class="fas fa-sun"></i></button>',
+          '<button type="button" class="bm-fs-btn icon" id="bmFsCloseBtn" aria-label="সাধারণ স্ক্রিন"><i class="fas fa-compress"></i></button>',
         '</div>',
       '</div>',
       '<div class="bm-fs-center">',
@@ -12107,18 +12317,22 @@ function _tProfitApproval() {
         '<div class="bm-fs-phase" id="bmFsPhase"></div>',
       '</div>',
       '<div class="bm-fs-dock">',
-        '<select class="bm-fs-sel" id="bmFsSurahSel">' + surahOpts + '</select>',
-        '<select class="bm-fs-sel" id="bmFsModeSel">',
-          '<option value="ar_bn">আরবি + বাংলা অর্থ</option>',
-          '<option value="ar">শুধু আরবি (পর্দায় অর্থ)</option>',
-          '<option value="bn">শুধু বাংলা অর্থ</option>',
-        '</select>',
-        '<button type="button" class="bm-fs-btn" id="bmFsPrevBtn">⏮ পূর্বের</button>',
-        '<button type="button" class="bm-fs-btn on" id="bmFsPlayBtn">▶ প্লে করুন</button>',
-        '<button type="button" class="bm-fs-btn" id="bmFsStopBtn">⏹ থামান</button>',
-        '<button type="button" class="bm-fs-btn" id="bmFsNextBtn">পরের ⏭</button>',
-        '<button type="button" class="bm-fs-btn" id="bmFsRepeatBtn">🔁 রিপিট</button>',
-        '<button type="button" class="bm-fs-btn" id="bmFsAutoBtn">⏩ অটো-পরের</button>',
+        '<div class="bm-fs-sel-row">',
+          '<select class="bm-fs-sel" id="bmFsSurahSel">' + surahOpts + '</select>',
+          '<select class="bm-fs-sel" id="bmFsModeSel">',
+            '<option value="ar_bn">আরবি + বাংলা অর্থ</option>',
+            '<option value="ar">শুধু আরবি (পর্দায় অর্থ)</option>',
+            '<option value="bn">শুধু বাংলা অর্থ</option>',
+          '</select>',
+        '</div>',
+        '<div class="bm-fs-ctrl-row">',
+          '<button type="button" class="bm-fs-btn icon" id="bmFsPrevBtn" aria-label="পূর্বের আয়াত"><i class="fas fa-backward-step"></i></button>',
+          '<button type="button" class="bm-fs-btn on" id="bmFsPlayBtn"><i class="fas fa-play"></i> প্লে করুন</button>',
+          '<button type="button" class="bm-fs-btn icon" id="bmFsStopBtn" aria-label="থামান"><i class="fas fa-stop"></i></button>',
+          '<button type="button" class="bm-fs-btn icon" id="bmFsNextBtn" aria-label="পরের আয়াত"><i class="fas fa-forward-step"></i></button>',
+          '<button type="button" class="bm-fs-btn" id="bmFsRepeatBtn"><i class="fas fa-repeat"></i> রিপিট</button>',
+          '<button type="button" class="bm-fs-btn" id="bmFsAutoBtn"><i class="fas fa-forward"></i> অটো</button>',
+        '</div>',
       '</div>'
     ].join("");
     document.body.appendChild(fs);
@@ -12190,38 +12404,43 @@ function _tProfitApproval() {
     var preChoices = [30, 45, 60, 75, 90];
 
     content.innerHTML = [
-      /* 1. লাইভ ইফতার / সাহারী কাউন্টডাউন + ফুলস্ক্রিন বাটন */
+      /* 1. লাইভ ডিজিটাল ইফতার / সাহারী কাউন্টডাউন + ফুলস্ক্রিন */
       '<div class="bm-rm-hero">',
         '<div class="bm-rm-top">',
-          '<span class="bm-rm-title">🌙 লাইভ ইফতার ও সাহারী কাউন্টডাউন</span>',
           '<div class="bm-rm-mode-btns">',
             '<button type="button" class="bm-rm-mode-btn' + (bmPS.rmMode === "auto" ? " on" : "") + '" data-rmm="auto">স্বয়ংক্রিয়</button>',
             '<button type="button" class="bm-rm-mode-btn' + (bmPS.rmMode === "iftar" ? " on" : "") + '" data-rmm="iftar">ইফতার</button>',
             '<button type="button" class="bm-rm-mode-btn' + (bmPS.rmMode === "sehri" ? " on" : "") + '" data-rmm="sehri">সাহারী</button>',
-            '<button type="button" class="bm-rm-fs-btn" id="bmRmFsOpenBtn">📺 ফুলস্ক্রিন</button>',
           '</div>',
+          '<button type="button" class="bm-rm-fs-btn" id="bmRmFsOpenBtn"><i class="fas fa-expand"></i> ফুলস্ক্রিন</button>',
         '</div>',
-        '<div class="bm-rm-cd-main" id="bmRmCdMain">ইফতারের বাকি — হিসাব হচ্ছে...</div>',
-        '<div class="bm-rm-cd-sub" id="bmRmCdSub">সাহারীর শেষ: ' + fmt12_(calSehri) + ' · ইফতার: ' + fmt12_(calIftar) + '</div>',
+        '<div class="bm-rm-cd-wrap">',
+          '<div class="bm-rm-cd-lbl" id="bmRmCdLbl">ইফতারের বাকি</div>',
+          '<div class="bm-rm-cd-main bm-num-ui" id="bmRmCdMain">--:--:--</div>',
+        '</div>',
+        '<div class="bm-rm-times">',
+          '<div>সাহারী শেষ: <b class="bm-num-ui">' + fmt12_(calSehri) + '</b></div>',
+          '<div>ইফতার: <b class="bm-num-ui">' + fmt12_(calIftar) + '</b></div>',
+        '</div>',
       '</div>',
 
-      /* 2. কুরআন মাজিদ (বাংলা অর্থসহ ধারাবাহিক তিলাওয়াত) */
+      /* 2. কুরআন মাজিদ প্লেয়ার (বাংলা অর্থসহ) */
       '<div class="bm-q-card">',
         '<div class="bm-q-head">',
-          '<span class="bm-q-title">📖 কুরআন মাজিদ (আরবি ও স্পষ্ট বাংলা অর্থসহ)</span>',
-          '<div style="display:flex;gap:5px;align-items:center">',
-            '<button type="button" class="bm-p-mini-btn" id="bmQFontMinus">ক−</button>',
-            '<button type="button" class="bm-p-mini-btn" id="bmQFontPlus">ক+</button>',
-            '<button type="button" class="bm-p-mini-btn" id="bmQWakeBtn">🌙 স্ক্রিন চালু</button>',
+          '<span class="bm-q-title"><i class="fas fa-book-open"></i> কুরআন ও বাংলা অর্থ</span>',
+          '<div class="bm-q-head-tools">',
+            '<button type="button" class="bm-p-mini-btn bm-num-ui" id="bmQFontMinus" aria-label="ফন্ট ছোট">A-</button>',
+            '<button type="button" class="bm-p-mini-btn bm-num-ui" id="bmQFontPlus" aria-label="ফন্ট বড়">A+</button>',
+            '<button type="button" class="bm-p-mini-btn" id="bmQWakeBtn"><i class="fas fa-sun"></i> স্ক্রিন</button>',
           '</div>',
         '</div>',
         '<div class="bm-q-quick">' + quickChips + '</div>',
         '<div class="bm-q-selectors">',
           '<select class="bm-p-sel" id="bmQSurahSel">' + surahOpts + '</select>',
           '<select class="bm-p-sel" id="bmQModeSel">',
-            '<option value="ar_bn">আরবি + বাংলা অর্থ পাঠ</option>',
-            '<option value="ar">শুধু আরবি (পর্দায় অর্থ)</option>',
-            '<option value="bn">শুধু বাংলা অর্থ পাঠ</option>',
+            '<option value="ar_bn">আরবি + বাংলা</option>',
+            '<option value="ar">শুধু আরবি</option>',
+            '<option value="bn">শুধু বাংলা অর্থ</option>',
           '</select>',
           '<select class="bm-p-sel" id="bmQReciterSel">' + recOpts + '</select>',
         '</div>',
@@ -12231,80 +12450,90 @@ function _tProfitApproval() {
           '<div class="bm-q-bn" id="bmQBn"></div>',
           '<div class="bm-q-phase" id="bmQPhase"></div>',
         '</div>',
-        '<div class="bm-q-controls">',
-          '<button type="button" class="bm-q-btn" id="bmQPrevBtn">⏮ পূর্বের</button>',
-          '<button type="button" class="bm-q-btn primary" id="bmQPlayBtn">▶ কুরআন ও অর্থ শুরু</button>',
-          '<button type="button" class="bm-q-btn" id="bmQStopBtn">⏹</button>',
-          '<button type="button" class="bm-q-btn" id="bmQNextBtn">পরের ⏭</button>',
-          '<button type="button" class="bm-q-btn" id="bmQRepeatBtn">🔁 রিপিট</button>',
-          '<button type="button" class="bm-q-btn" id="bmQAutoBtn">⏩ অটো-পরের</button>',
+        '<div class="bm-q-dock">',
+          '<div class="bm-q-dock-main">',
+            '<button type="button" class="bm-q-btn" id="bmQPrevBtn" aria-label="পূর্বের আয়াত"><i class="fas fa-backward-step"></i></button>',
+            '<button type="button" class="bm-q-btn primary" id="bmQPlayBtn"><i class="fas fa-play"></i> শুরু করুন</button>',
+            '<button type="button" class="bm-q-btn" id="bmQStopBtn" aria-label="থামান"><i class="fas fa-stop"></i></button>',
+            '<button type="button" class="bm-q-btn" id="bmQNextBtn" aria-label="পরের আয়াত"><i class="fas fa-forward-step"></i></button>',
+          '</div>',
+          '<div class="bm-q-dock-sub">',
+            '<button type="button" class="bm-q-btn sub" id="bmQRepeatBtn"><i class="fas fa-repeat"></i> রিপিট</button>',
+            '<button type="button" class="bm-q-btn sub" id="bmQAutoBtn"><i class="fas fa-forward"></i> অটো-পরের</button>',
+          '</div>',
         '</div>',
       '</div>',
 
-      /* 3. সাহারী জাগরণের অ্যালার্ম + নির্ভূল সাহারী/ইফতার সমন্বয় */
-      '<div class="bm-rm-grid">',
-        '<div class="bm-rm-box">',
-          '<h4><span>⏰ সাহারীর জাগরণ অ্যালার্ম</span>' +
-            '<button type="button" class="bm-p-mini-btn' + (sa.enabled ? " on" : "") + '" id="bmRmSehriEnBtn">' + (sa.enabled ? "✅ চালু আছে" : "অ্যালার্ম চালু করুন") + '</button>' +
-          '</h4>',
-          '<div class="bm-rm-row"><span>সাহারী শেষ হওয়ার কত মিনিট আগে বাজবে:</span><b>' + bn_(sa.preMin) + ' মিনিট</b></div>',
-          '<div class="bm-rm-presets">' +
-            preChoices.map(function(m){
-              return '<button type="button" class="bm-rm-pre' + (sa.preMin === m ? " on" : "") + '" data-spre="' + m + '">' + (m === 60 ? "১ ঘণ্টা" : bn_(m) + " মি") + '</button>';
-            }).join("") +
-          '</div>',
-          '<div class="bm-rm-row">',
-            '<span>কাস্টম সময় (৫–১২০ মি):</span>',
-            '<div class="bm-rm-step">',
-              '<button type="button" id="bmRmPreMinus">−</button>',
-              '<span id="bmRmPreVal">' + bn_(sa.preMin) + ' মি</span>',
-              '<button type="button" id="bmRmPrePlus">+</button>',
-            '</div>',
-          '</div>',
-          '<div class="bm-rm-row">',
-            '<label style="display:flex;align-items:center;gap:6px;cursor:pointer"><input type="checkbox" id="bmRmWarn5"' + (sa.warn5 ? " checked" : "") + '> ৫ মিনিট আগে সতর্কতা</label>',
-            '<label style="display:flex;align-items:center;gap:6px;cursor:pointer"><input type="checkbox" id="bmRmWarnEnd"' + (sa.warnEnd ? " checked" : "") + '> শেষ সময়ে অ্যালার্ট</label>',
-          '</div>',
-          '<div style="display:flex;gap:7px;flex-wrap:wrap;margin-top:6px">',
-            '<button type="button" class="bm-p-test-btn" id="bmRmSehriTestBtn">🔔 টেস্ট অ্যালার্ম</button>',
-            '<button type="button" class="bm-p-mini-btn" id="bmRmNotifBtn">🔔 অনুমতি দিন</button>',
-          '</div>',
-          '<div class="bm-rm-next-info" id="bmRmNextAlarmInfo">' + (sa.enabled ? "পরবর্তী অ্যালার্ম: " + bmGetNextSehriAlarmInfo_(d, new Date()) : "অ্যালার্ম চালু করলে নির্দিষ্ট সময়ে জোরে বেল ও নোটিফিকেশন বাজবে।") + '</div>',
-        '</div>',
-
-        '<div class="bm-rm-box">',
-          '<h4><span>🎯 নির্ভূল সাহারী ও ইফতার সমন্বয়</span></h4>',
-          '<div class="bm-rm-presets">',
-            '<button type="button" class="bm-rm-pre' + (rc.preset === "ifb" ? " on" : "") + '" data-calp="ifb">IFB মানক (-৬ / +১)</button>',
-            '<button type="button" class="bm-rm-pre' + (rc.preset === "aladhan" ? " on" : "") + '" data-calp="aladhan">সরাসরি (০ / ০)</button>',
-            '<button type="button" class="bm-rm-pre' + (rc.preset === "safe" ? " on" : "") + '" data-calp="safe">সতর্ক (-১০ / +২)</button>',
-          '</div>',
-          '<div class="bm-rm-row">',
-            '<span>সাহারী শেষ (ফজর থেকে):</span>',
-            '<div class="bm-rm-step">',
-              '<button type="button" id="bmCalSMinus">−</button>',
-              '<span>' + (rc.sehriAdj >= 0 ? "+" : "") + bn_(rc.sehriAdj) + ' মি</span>',
-              '<button type="button" id="bmCalSPlus">+</button>',
-            '</div>',
-          '</div>',
-          '<div class="bm-rm-row">',
-            '<span>ইফতার (মাগরিব থেকে):</span>',
-            '<div class="bm-rm-step">',
-              '<button type="button" id="bmCalIMinus">−</button>',
-              '<span>' + (rc.iftarAdj >= 0 ? "+" : "") + bn_(rc.iftarAdj) + ' মি</span>',
-              '<button type="button" id="bmCalIPlus">+</button>',
-            '</div>',
-          '</div>',
-          '<div class="bm-rm-next-info">সমন্বিত আজকের সময়: <b>সাহারী ' + fmt12_(calSehri) + '</b> · <b>ইফতার ' + fmt12_(calIftar) + '</b><br><small>এলাকার মসজিদ বা ইসলামিক ফাউন্ডেশনের ক্যালেন্ডারের সাথে ১ মিনিট মিলিয়ে নিতে পারেন।</small></div>',
-        '</div>',
-      '</div>',
-
-      /* 4. আসন্ন ৩০ দিনের রমজান ক্যালেন্ডার */
-      '<div class="bm-p-panel">',
-        '<h4><span>📅 আসন্ন ৩০ দিনের রমজান সাহারী ও ইফতার সূচি</span>' +
-          '<button type="button" class="bm-p-mini-btn" id="bmRmTableToggleBtn">' + (bmPS.rmShowTable ? "▲ লুকান" : "▼ পুরো ৩০ দিনের সূচি দেখুন") + '</button>' +
+      /* 3. সাহারীর জাগরণ অ্যালার্ম */
+      '<div class="bm-rm-box">',
+        '<h4><span><i class="fas fa-bell"></i> সাহারীর অ্যালার্ম</span>' +
+          '<button type="button" class="bm-p-mini-btn' + (sa.enabled ? " on" : "") + '" id="bmRmSehriEnBtn">' + (sa.enabled ? '<i class="fas fa-check"></i> চালু' : "চালু করুন") + '</button>' +
         '</h4>',
-        '<div id="bmRmTableArea"></div>',
+        '<div class="bm-rm-presets">' +
+          preChoices.map(function(m){
+            return '<button type="button" class="bm-rm-pre' + (sa.preMin === m ? " on" : "") + '" data-spre="' + m + '">' + (m === 60 ? "১ ঘণ্টা" : bn_(m) + " মি") + '</button>';
+          }).join("") +
+        '</div>',
+        '<div class="bm-rm-row">',
+          '<span>কাস্টম সময় (<span class="bm-num-ui">5-120</span> মি):</span>',
+          '<div class="bm-rm-step">',
+            '<button type="button" id="bmRmPreMinus" aria-label="কমান"><i class="fas fa-minus"></i></button>',
+            '<span class="bm-num-ui" id="bmRmPreVal">' + bn_(sa.preMin) + ' মি</span>',
+            '<button type="button" id="bmRmPrePlus" aria-label="বাড়ান"><i class="fas fa-plus"></i></button>',
+          '</div>',
+        '</div>',
+        '<div class="bm-rm-row">',
+          '<label style="display:flex;align-items:center;gap:6px;cursor:pointer"><input type="checkbox" id="bmRmWarn5"' + (sa.warn5 ? " checked" : "") + '> ৫ মি আগে সতর্কতা</label>',
+          '<label style="display:flex;align-items:center;gap:6px;cursor:pointer"><input type="checkbox" id="bmRmWarnEnd"' + (sa.warnEnd ? " checked" : "") + '> শেষ সময়ে অ্যালার্ট</label>',
+        '</div>',
+        '<div style="display:flex;gap:7px;flex-wrap:wrap;margin-top:6px">',
+          '<button type="button" class="bm-p-test-btn" id="bmRmSehriTestBtn"><i class="fas fa-bell"></i> টেস্ট</button>',
+          '<button type="button" class="bm-p-mini-btn" id="bmRmNotifBtn"><i class="fas fa-bell"></i> নোটিফিকেশন</button>',
+        '</div>',
+        '<div class="bm-rm-info-line" id="bmRmNextAlarmInfo">' + (sa.enabled ? 'পরবর্তী অ্যালার্ম: <b>' + bmGetNextSehriAlarmInfo_(d, new Date()) + '</b>' : "অ্যালার্ম চালু করলে সাহারীর নির্দিষ্ট সময় আগে বেল ও নোটিফিকেশন বাজবে।") + '</div>',
+      '</div>',
+
+      /* 4. নির্ভূল সাহারী ও ইফতার সমন্বয় (Collapsible Drawer) */
+      '<div class="bm-rm-drawer">',
+        '<button type="button" class="bm-rm-drawer-btn" id="bmRmCalToggleBtn">',
+          '<span class="bm-rm-drawer-l"><i class="fas fa-sliders-h"></i><span>সাহারী ও ইফতার সমন্বয়</span></span>',
+          '<span class="bm-rm-drawer-r"><span class="bm-num-ui">' + fmt12_(calSehri) + ' / ' + fmt12_(calIftar) + '</span><i class="fas fa-chevron-' + (bmPS.calOpen ? "up" : "down") + '"></i></span>',
+        '</button>',
+        (bmPS.calOpen ? [
+          '<div class="bm-rm-drawer-body">',
+            '<div class="bm-rm-presets cols-3">',
+              '<button type="button" class="bm-rm-pre' + (rc.preset === "ifb" ? " on" : "") + '" data-calp="ifb">IFB <span class="bm-num-ui">(-6/+1)</span></button>',
+              '<button type="button" class="bm-rm-pre' + (rc.preset === "aladhan" ? " on" : "") + '" data-calp="aladhan">সরাসরি <span class="bm-num-ui">(0/0)</span></button>',
+              '<button type="button" class="bm-rm-pre' + (rc.preset === "safe" ? " on" : "") + '" data-calp="safe">সতর্ক <span class="bm-num-ui">(-10/+2)</span></button>',
+            '</div>',
+            '<div class="bm-rm-row">',
+              '<span>সাহারী শেষ (ফজর থেকে):</span>',
+              '<div class="bm-rm-step">',
+                '<button type="button" id="bmCalSMinus" aria-label="সাহারী কমান"><i class="fas fa-minus"></i></button>',
+                '<span class="bm-num-ui">' + (rc.sehriAdj >= 0 ? "+" : "") + rc.sehriAdj + ' মি</span>',
+                '<button type="button" id="bmCalSPlus" aria-label="সাহারী বাড়ান"><i class="fas fa-plus"></i></button>',
+              '</div>',
+            '</div>',
+            '<div class="bm-rm-row">',
+              '<span>ইফতার (মাগরিব থেকে):</span>',
+              '<div class="bm-rm-step">',
+                '<button type="button" id="bmCalIMinus" aria-label="ইফতার কমান"><i class="fas fa-minus"></i></button>',
+                '<span class="bm-num-ui">' + (rc.iftarAdj >= 0 ? "+" : "") + rc.iftarAdj + ' মি</span>',
+                '<button type="button" id="bmCalIPlus" aria-label="ইফতার বাড়ান"><i class="fas fa-plus"></i></button>',
+              '</div>',
+            '</div>',
+            '<div class="bm-rm-info-line">আজকের সমন্বিত সময়: <b class="bm-num-ui">সাহারী ' + fmt12_(calSehri) + '  |  ইফতার ' + fmt12_(calIftar) + '</b></div>',
+          '</div>'
+        ].join("") : ""),
+      '</div>',
+
+      /* 5. আসন্ন ৩০ দিনের রমজান সূচি (Collapsible Drawer) */
+      '<div class="bm-rm-drawer">',
+        '<button type="button" class="bm-rm-drawer-btn" id="bmRmTableToggleBtn">',
+          '<span class="bm-rm-drawer-l"><i class="fas fa-calendar-alt"></i><span>৩০ দিনের রমজান সূচি</span></span>',
+          '<span class="bm-rm-drawer-r"><i class="fas fa-chevron-' + (bmPS.rmShowTable ? "up" : "down") + '"></i></span>',
+        '</button>',
+        (bmPS.rmShowTable ? '<div class="bm-rm-drawer-body"><div id="bmRmTableArea"></div></div>' : '<div id="bmRmTableArea"></div>'),
       '</div>'
     ].join("");
 
@@ -12376,38 +12605,52 @@ function _tProfitApproval() {
     $id_("bmRmSehriTestBtn").onclick = function(){
       bmEnsureAudioCtx_();
       if (bmPS.isPlaying && bmPS.playingKind === "sehri") { bmStopAzan_(); return; }
-      bmPlaySehriAlarm_(true, "⏹ টেস্ট সাহারী অ্যালার্ম বন্ধ করুন");
+      bmPlaySehriAlarm_(true, "টেস্ট সাহারী অ্যালার্ম বন্ধ করুন");
     };
     $id_("bmRmNotifBtn").onclick = function(){
-      if (window.Notification) Notification.requestPermission().then(function(){ bmRenderRamadanTab_(content); }).catch(function(){});
+      if (window.BmAndroid && window.BmAndroid.openNotificationSettings) {
+        try { window.BmAndroid.openNotificationSettings(); } catch(e) {}
+      } else if (window.Notification) {
+        Notification.requestPermission().then(function(){ bmRenderRamadanTab_(content); }).catch(function(){});
+      }
     };
-    if (window.Notification && Notification.permission === "granted") $id_("bmRmNotifBtn").textContent = "✅ অনুমতি চালু আছে";
+    if (window.BmAndroid && window.BmAndroid.syncPrayerAlarms) {
+      $id_("bmRmNotifBtn").innerHTML = '<i class="fas fa-check"></i> ব্যাকগ্রাউন্ড সক্রিয়';
+    } else if (window.Notification && Notification.permission === "granted") {
+      $id_("bmRmNotifBtn").innerHTML = '<i class="fas fa-check"></i> অনুমতি চালু';
+    }
     bmUpdateTestBtn_();
 
-    /* ক্যালিব্রেশন হ্যান্ডলার */
-    content.querySelectorAll("[data-calp]").forEach(function(b){
-      b.onclick = function(){
-        var p = this.getAttribute("data-calp");
-        bmPS.ramadanCal.preset = p;
-        if (p === "ifb") { bmPS.ramadanCal.sehriAdj = -6; bmPS.ramadanCal.iftarAdj = 1; }
-        else if (p === "aladhan") { bmPS.ramadanCal.sehriAdj = 0; bmPS.ramadanCal.iftarAdj = 0; }
-        else { bmPS.ramadanCal.sehriAdj = -10; bmPS.ramadanCal.iftarAdj = 2; }
-        bmSaveRamadanCal_(); bmRenderRamadanTab_(content);
-      };
-    });
-    $id_("bmCalSMinus").onclick = function(){ bmPS.ramadanCal.preset = "custom"; bmPS.ramadanCal.sehriAdj = Math.max(-15, bmPS.ramadanCal.sehriAdj - 1); bmSaveRamadanCal_(); bmRenderRamadanTab_(content); };
-    $id_("bmCalSPlus").onclick = function(){ bmPS.ramadanCal.preset = "custom"; bmPS.ramadanCal.sehriAdj = Math.min(15, bmPS.ramadanCal.sehriAdj + 1); bmSaveRamadanCal_(); bmRenderRamadanTab_(content); };
-    $id_("bmCalIMinus").onclick = function(){ bmPS.ramadanCal.preset = "custom"; bmPS.ramadanCal.iftarAdj = Math.max(-15, bmPS.ramadanCal.iftarAdj - 1); bmSaveRamadanCal_(); bmRenderRamadanTab_(content); };
-    $id_("bmCalIPlus").onclick = function(){ bmPS.ramadanCal.preset = "custom"; bmPS.ramadanCal.iftarAdj = Math.min(15, bmPS.ramadanCal.iftarAdj + 1); bmSaveRamadanCal_(); bmRenderRamadanTab_(content); };
+    /* ক্যালিব্রেশন ড্রয়ার ও হ্যান্ডলার */
+    $id_("bmRmCalToggleBtn").onclick = function(){
+      bmPS.calOpen = !bmPS.calOpen;
+      bmRenderRamadanTab_(content);
+    };
+    if (bmPS.calOpen) {
+      content.querySelectorAll("[data-calp]").forEach(function(b){
+        b.onclick = function(){
+          var p = this.getAttribute("data-calp");
+          bmPS.ramadanCal.preset = p;
+          if (p === "ifb") { bmPS.ramadanCal.sehriAdj = -6; bmPS.ramadanCal.iftarAdj = 1; }
+          else if (p === "aladhan") { bmPS.ramadanCal.sehriAdj = 0; bmPS.ramadanCal.iftarAdj = 0; }
+          else { bmPS.ramadanCal.sehriAdj = -10; bmPS.ramadanCal.iftarAdj = 2; }
+          bmSaveRamadanCal_(); bmRenderRamadanTab_(content);
+        };
+      });
+      $id_("bmCalSMinus").onclick = function(){ bmPS.ramadanCal.preset = "custom"; bmPS.ramadanCal.sehriAdj = Math.max(-15, bmPS.ramadanCal.sehriAdj - 1); bmSaveRamadanCal_(); bmRenderRamadanTab_(content); };
+      $id_("bmCalSPlus").onclick = function(){ bmPS.ramadanCal.preset = "custom"; bmPS.ramadanCal.sehriAdj = Math.min(15, bmPS.ramadanCal.sehriAdj + 1); bmSaveRamadanCal_(); bmRenderRamadanTab_(content); };
+      $id_("bmCalIMinus").onclick = function(){ bmPS.ramadanCal.preset = "custom"; bmPS.ramadanCal.iftarAdj = Math.max(-15, bmPS.ramadanCal.iftarAdj - 1); bmSaveRamadanCal_(); bmRenderRamadanTab_(content); };
+      $id_("bmCalIPlus").onclick = function(){ bmPS.ramadanCal.preset = "custom"; bmPS.ramadanCal.iftarAdj = Math.min(15, bmPS.ramadanCal.iftarAdj + 1); bmSaveRamadanCal_(); bmRenderRamadanTab_(content); };
+    }
 
-    /* ৩০ দিনের রমজান টেবিল */
+    /* ৩০ দিনের রমজান টেবিল ড্রয়ার */
     function drawRmTable() {
       var area = $id_("bmRmTableArea");
       if (!area) return;
       if (!bmPS.rmShowTable) { area.innerHTML = ""; return; }
       var rows = bmFindUpcomingRamadan_(bmPS.lat, bmPS.lon, bmPS.school, bmPS.method);
       if (!rows.length) { area.innerHTML = '<div class="bm-p-error">রমজানের তারিখ হিসাব করা যায়নি।</div>'; return; }
-      area.innerHTML = '<div class="bm-p-table-wrap" style="margin-top:8px"><table class="bm-p-table"><thead><tr>' +
+      area.innerHTML = '<div class="bm-p-table-wrap"><table class="bm-p-table"><thead><tr>' +
         '<th>রোজা</th><th>তারিখ</th><th>সেহরির শেষ</th><th>ফজর</th><th>ইফতার</th>' +
         '</tr></thead><tbody>' +
         rows.map(function(r){
@@ -12423,8 +12666,7 @@ function _tProfitApproval() {
     }
     $id_("bmRmTableToggleBtn").onclick = function(){
       bmPS.rmShowTable = !bmPS.rmShowTable;
-      this.textContent = bmPS.rmShowTable ? "▲ লুকান" : "▼ পুরো ৩০ দিনের সূচি দেখুন";
-      drawRmTable();
+      bmRenderRamadanTab_(content);
     };
     if (bmPS.rmShowTable) drawRmTable();
   }
@@ -12440,7 +12682,7 @@ function _tProfitApproval() {
     content.innerHTML = [
       '<div class="bm-p-qt-grid">',
         '<div class="bm-p-panel">',
-          '<h4><span>🧭 কিবলা দিকনির্দেশক</span><button type="button" class="bm-p-mini-btn" id="bmQiblaSensBtn">📡 লাইভ কম্পাস</button></h4>',
+          '<h4><span><i class="fas fa-compass"></i> কিবলা দিকনির্দেশক</span><button type="button" class="bm-p-mini-btn" id="bmQiblaSensBtn"><i class="fas fa-location-arrow"></i> লাইভ</button></h4>',
           '<div class="bm-qibla-wrap">',
             '<div class="bm-qibla-dial">',
               '<svg viewBox="0 0 200 200" aria-hidden="true">',
@@ -12460,15 +12702,15 @@ function _tProfitApproval() {
                 '<circle cx="100" cy="100" r="6" fill="#e2e8f0"/>',
               '</svg>',
             '</div>',
-            '<div class="bm-qibla-deg" id="bmQiblaDeg">' + bn_(qDegRound) + '°</div>',
+            '<div class="bm-qibla-deg bm-num-ui" id="bmQiblaDeg">' + bn_(qDegRound) + '°</div>',
             '<div class="bm-qibla-sub" id="bmQiblaInfo">',
-              bmPS.label + ' থেকে কাবা শরীফের দূরত্ব ~' + bn_(bmPS.qiblaDist) + ' কিমি।<br>উত্তর দিক থেকে ঘড়ির কাঁটার দিকে ' + bn_(qDegRound) + '° (প্রায় পশ্চিম)।',
+              bmPS.label + ' থেকে কাবা শরীফের দূরত্ব ~' + bn_(bmPS.qiblaDist) + ' কিমি।<br>উত্তর দিক থেকে ঘড়ির কাঁটার দিকে ' + bn_(qDegRound) + '°।',
             '</div>',
           '</div>',
         '</div>',
 
         '<div class="bm-p-panel">',
-          '<h4><span>📿 ডিজিটাল তাসবিহ</span><button type="button" class="bm-p-mini-btn" id="bmTasbihResetBtn">↺ রিসেট</button></h4>',
+          '<h4><span><i class="fas fa-circle-notch"></i> ডিজিটাল তাসবিহ</span><button type="button" class="bm-p-mini-btn" id="bmTasbihResetBtn"><i class="fas fa-redo"></i> রিসেট</button></h4>',
           '<div class="bm-tasbih-wrap">',
             '<div class="bm-tasbih-row">',
               '<select class="bm-p-sel" id="bmTasbihDhikrSel">' + dhikrOpts + '</select>',
@@ -12482,13 +12724,13 @@ function _tProfitApproval() {
             '<div style="font-size:16px;color:#34d399;font-weight:700" id="bmTasbihAr">' + dItem.ar + '</div>',
             '<button type="button" class="bm-tasbih-tap" id="bmTasbihTapBtn">',
               '<div>',
-                '<div class="bm-tasbih-cnt" id="bmTasbihCnt">' + bn_(bmPS.tasbih.count) + '</div>',
-                '<div class="bm-tasbih-tgt" id="bmTasbihTgt">' + (bmPS.tasbih.target > 0 ? "/ " + bn_(bmPS.tasbih.target) : "অসীম") + '</div>',
+                '<div class="bm-tasbih-cnt bm-num-ui" id="bmTasbihCnt">' + bn_(bmPS.tasbih.count) + '</div>',
+                '<div class="bm-tasbih-tgt bm-num-ui" id="bmTasbihTgt">' + (bmPS.tasbih.target > 0 ? "/ " + bn_(bmPS.tasbih.target) : "অসীম") + '</div>',
               '</div>',
             '</button>',
             '<div class="bm-tasbih-foot">',
-              '<span id="bmTasbihTotal">মোট জিকির: ' + bn_(bmPS.tasbih.total) + ' বার</span>',
-              '<button type="button" class="bm-p-mini-btn" id="bmTasbihVibBtn">' + (bmPS.tasbih.vib ? "📳 কম্পন: চালু" : "📳 কম্পন: বন্ধ") + '</button>',
+              '<span id="bmTasbihTotal">মোট: ' + bn_(bmPS.tasbih.total) + ' বার</span>',
+              '<button type="button" class="bm-p-mini-btn" id="bmTasbihVibBtn"><i class="fas fa-mobile-alt"></i> ' + (bmPS.tasbih.vib ? "কম্পন চালু" : "কম্পন বন্ধ") + '</button>',
             '</div>',
           '</div>',
         '</div>',
@@ -12513,7 +12755,7 @@ function _tProfitApproval() {
     $id_("bmTasbihVibBtn").onclick = function() {
       bmPS.tasbih.vib = !bmPS.tasbih.vib;
       bmSaveTasbih_();
-      this.textContent = bmPS.tasbih.vib ? "📳 কম্পন: চালু" : "📳 কম্পন: বন্ধ";
+      this.innerHTML = '<i class="fas fa-mobile-alt"></i> ' + (bmPS.tasbih.vib ? "কম্পন চালু" : "কম্পন বন্ধ");
     };
     $id_("bmTasbihResetBtn").onclick = function() {
       bmPS.tasbih.count = 0;
@@ -12532,7 +12774,7 @@ function _tProfitApproval() {
       }
       bmSaveTasbih_();
       $id_("bmTasbihCnt").textContent = bn_(bmPS.tasbih.count);
-      $id_("bmTasbihTotal").textContent = "মোট জিকির: " + bn_(bmPS.tasbih.total) + " বার";
+      $id_("bmTasbihTotal").textContent = "মোট: " + bn_(bmPS.tasbih.total) + " বার";
     };
   }
 
@@ -12549,7 +12791,7 @@ function _tProfitApproval() {
     var diff = Math.abs(((bmPS.qiblaDeg - heading + 540) % 360) - 180);
     var degEl = $id_("bmQiblaDeg");
     if (degEl) {
-      degEl.textContent = diff <= 6 ? "✅ কিবলামুখী!" : bn_(Math.round(bmPS.qiblaDeg)) + "° (ফোন: " + bn_(Math.round(heading)) + "°)";
+      degEl.textContent = diff <= 6 ? "কিবলামুখী!" : bn_(Math.round(bmPS.qiblaDeg)) + "° (ফোন: " + bn_(Math.round(heading)) + "°)";
       degEl.style.color = diff <= 6 ? "#34d399" : "#38bdf8";
     }
   }
@@ -12559,7 +12801,7 @@ function _tProfitApproval() {
       bmPS.compassActive = true;
       window.addEventListener("deviceorientationabsolute", bmCompassHandler_, true);
       window.addEventListener("deviceorientation", bmCompassHandler_, true);
-      var b = $id_("bmQiblaSensBtn"); if (b) b.textContent = "🟢 কম্পাস চালু";
+      var b = $id_("bmQiblaSensBtn"); if (b) b.innerHTML = '<i class="fas fa-check"></i> চালু';
     }
     if (window.DeviceOrientationEvent && typeof DeviceOrientationEvent.requestPermission === "function") {
       DeviceOrientationEvent.requestPermission().then(function(st){
@@ -12589,9 +12831,9 @@ function _tProfitApproval() {
       '<div class="bm-p-month-controls">',
         '<span style="font-size:13px;font-weight:700;color:#94a3b8;">পুরো মাসের নামাজের সূচি</span>',
         '<div class="bm-p-month-nav">',
-          '<button type="button" class="bm-p-nav-btn" id="bmPMonthPrev">◀</button>',
+          '<button type="button" class="bm-p-nav-btn" id="bmPMonthPrev" aria-label="পূর্বের মাস"><i class="fas fa-chevron-left"></i></button>',
           '<span class="bm-p-month-label" id="bmPMonthLabel"></span>',
-          '<button type="button" class="bm-p-nav-btn" id="bmPMonthNext">▶</button>',
+          '<button type="button" class="bm-p-nav-btn" id="bmPMonthNext" aria-label="পরের মাস"><i class="fas fa-chevron-right"></i></button>',
         '</div>',
       '</div>',
       '<div id="bmPMonthArea"></div>'
@@ -12665,6 +12907,30 @@ function _tProfitApproval() {
     var d = bmPS.data;
     var nowMs = now.getTime();
     var isRamadan = String(d.hijriMonth) === "9";
+    var ssStr = d.sunset || d.maghrib;
+    var srT = timeToDate_(d.sunrise, false);
+    var fjT = timeToDate_(d.fajr, false);
+    var dhT = timeToDate_(d.dhuhr, false);
+    var asT = timeToDate_(d.asr, false);
+    var mgT = timeToDate_(d.maghrib, false);
+    var isT = timeToDate_(d.isha, false);
+    var ssT = timeToDate_(ssStr, false);
+
+    var curKey = null;
+    if (fjT && srT && nowMs >= fjT.getTime() && nowMs < srT.getTime()) curKey = "fajr";
+    else if (dhT && asT && nowMs >= dhT.getTime() && nowMs < asT.getTime()) curKey = "dhuhr";
+    else if (asT && ssT && nowMs >= asT.getTime() && nowMs < ssT.getTime()) curKey = "asr";
+    else if (mgT && isT && nowMs >= mgT.getTime() && nowMs < isT.getTime()) curKey = "maghrib";
+    else if ((isT && nowMs >= isT.getTime()) || (fjT && nowMs < fjT.getTime())) curKey = "isha";
+
+    var WAQT_END_MAP = {
+      fajr: addMinsHHMM_(d.sunrise, -1),
+      dhuhr: addMinsHHMM_(d.asr, -1),
+      asr: addMinsHHMM_(ssStr, -1),
+      maghrib: addMinsHHMM_(d.isha, -1),
+      isha: addMinsHHMM_(d.fajr, -1)
+    };
+
     var nextKey = null, nextTime = null, prevTime = null, foundNext = false;
 
     PRAYER_KEYS.forEach(function(k){
@@ -12678,8 +12944,11 @@ function _tProfitApproval() {
         if (card) card.classList.remove("past");
         if (!foundNext) { foundNext = true; nextKey = k; nextTime = t; }
       } else {
-        cdEl.textContent = "সম্পন্ন";
-        if (card) { card.classList.add("past"); card.classList.remove("next"); }
+        cdEl.textContent = (curKey === k) ? "● চলমান" : "সম্পন্ন";
+        if (card) {
+          card.classList.toggle("past", curKey !== k);
+          card.classList.remove("next");
+        }
         prevTime = t;
       }
     });
@@ -12694,11 +12963,20 @@ function _tProfitApproval() {
     }
 
     document.querySelectorAll("#bmPContent .bm-p-card").forEach(function(card){
-      card.classList.toggle("next", card.getAttribute("data-prayer") === nextKey);
+      var pk = card.getAttribute("data-prayer");
+      card.classList.toggle("next", pk === nextKey);
+      card.classList.toggle("current", pk === curKey);
     });
 
-    var nameEl = $id_("bmPNextName"), cdEl2 = $id_("bmPNextCd"), progEl = $id_("bmPProgress");
+    var nameEl = $id_("bmPNextName"), cdEl2 = $id_("bmPNextCd"), progEl = $id_("bmPProgress"), curEl = $id_("bmPCurrentWaqt");
     if (nameEl && nextKey) nameEl.textContent = BN_NAMES[nextKey] + " — " + fmt12_(bmPS.data[nextKey]);
+    if (curEl) {
+      if (curKey) {
+        curEl.textContent = "চলমান: " + BN_NAMES[curKey] + " (শুরু " + fmt12_(d[curKey]) + " • শেষ " + fmt12_(WAQT_END_MAP[curKey]) + ")";
+      } else {
+        curEl.textContent = "ফজর শেষ: " + fmt12_(WAQT_END_MAP.fajr) + " • যোহর শুরু: " + fmt12_(d.dhuhr) + " (চাশত)";
+      }
+    }
     if (cdEl2 && nextTime) {
       var secsLeft = Math.max(0, Math.floor((nextTime.getTime() - nowMs) / 1000));
       cdEl2.textContent = fmtCD_(secsLeft);
@@ -12710,20 +12988,25 @@ function _tProfitApproval() {
 
     /* নিষিদ্ধ / মাকরূহ সময় সনাক্তকরণ (সূর্যোদয়ের +১৫মি, ঠিক দ্বিপ্রহর -১০মি, সূর্যাস্তের -১৫মি) */
     var mkEl = $id_("bmPMakruhBar");
+    var mkIdx = -1;
+    var mkMsg = "";
+    if (srT && nowMs >= srT.getTime() && nowMs <= srT.getTime() + 15 * 60000) {
+      mkIdx = 0;
+      mkMsg = "⚠️ সূর্যোদয়ের নিষিদ্ধ সময় চলছে (ইশরাক শুরু: " + fmt12_(d.ishraq) + ")";
+    } else if (dhT && nowMs >= dhT.getTime() - 10 * 60000 && nowMs < dhT.getTime()) {
+      mkIdx = 1;
+      mkMsg = "⚠️ ঠিক দ্বিপ্রহর (জাওয়াল) — যোহর পর্যন্ত নফল নামাজ মাকরূহ (" + fmt12_(d.dhuhr) + ")";
+    } else if (ssT && nowMs >= ssT.getTime() - 15 * 60000 && nowMs < ssT.getTime()) {
+      mkIdx = 2;
+      mkMsg = "⚠️ সূর্যাস্তের নিষিদ্ধ সময় চলছে (মাগরিব শুরু: " + fmt12_(d.maghrib) + ")";
+    }
     if (mkEl) {
-      var srT = timeToDate_(d.sunrise, false);
-      var dhT = timeToDate_(d.dhuhr, false);
-      var ssT = timeToDate_(d.sunset || d.maghrib, false);
-      var mkMsg = "";
-      if (srT && nowMs >= srT.getTime() && nowMs <= srT.getTime() + 15 * 60000) {
-        mkMsg = "⚠️ সূর্যোদয়ের নিষিদ্ধ সময় চলছে (ইশরাক শুরু: " + fmt12_(d.ishraq) + ")";
-      } else if (dhT && nowMs >= dhT.getTime() - 10 * 60000 && nowMs < dhT.getTime()) {
-        mkMsg = "⚠️ ঠিক দ্বিপ্রহর (জাওয়াল) — যোহর পর্যন্ত নফল নামাজ মাকরূহ (" + fmt12_(d.dhuhr) + ")";
-      } else if (ssT && nowMs >= ssT.getTime() - 15 * 60000 && nowMs < ssT.getTime()) {
-        mkMsg = "⚠️ সূর্যাস্তের নিষিদ্ধ সময় চলছে (মাগরিব শুরু: " + fmt12_(d.maghrib) + ")";
-      }
       mkEl.classList.toggle("show", !!mkMsg);
       mkEl.textContent = mkMsg;
+    }
+    for (var fi = 0; fi < 3; fi++) {
+      var fEl = $id_("bmForbid_" + fi);
+      if (fEl) fEl.classList.toggle("active", fi === mkIdx);
     }
 
     var iBar = $id_("bmPIftarBar"), iLab = $id_("bmPIftarLabel"), iCd = $id_("bmPIftarCd");
@@ -12747,13 +13030,11 @@ function _tProfitApproval() {
     /* রমজান ট্যাব ও ফুলস্ক্রিন ইফতার/কুরআন কাউন্টডাউন সিঙ্ক */
     var rc = bmGetRamadanCountdown_(d, now, bmPS.rmMode);
     if (rc) {
-      var rmMain = $id_("bmRmCdMain"), rmSub = $id_("bmRmCdSub");
-      if (rmMain) rmMain.textContent = rc.longText;
-      if (rmSub) rmSub.textContent = rc.subText;
-      var fsLbl = $id_("bmFsCdLbl"), fsBig = $id_("bmFsCdBig"), fsTimes = $id_("bmFsTimes");
-      if (fsLbl) fsLbl.textContent = "🌙 " + rc.verb;
-      if (fsBig) fsBig.textContent = bmFormatRemainLong_(rc.secs);
-      if (fsTimes) fsTimes.textContent = rc.subText;
+      var rmLbl = $id_("bmRmCdLbl"), rmMain = $id_("bmRmCdMain");
+      if (rmLbl) rmLbl.textContent = rc.verb;
+      if (rmMain) rmMain.textContent = rc.hhmmss;
+      var fsBig = $id_("bmFsCdBig");
+      if (fsBig) fsBig.textContent = rc.hhmmss;
     }
   }
 
@@ -16971,8 +17252,175 @@ function _tProfitApproval() {
     isStandalone = true;
   });
 
-  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", registerInstallMenu);
-  else registerInstallMenu();
+  var DEFAULT_APK_URL = "https://github.com/crimebsl23-dot/bms/releases/latest/download/BandhumahalSamiti.apk";
+  var APK_PROMO_KEY = "BM_APK_PROMO_LAST_V1";
+  var APK_PROMO_INTERVAL_MS = 30 * 24 * 60 * 60 * 1000;
+  var isAndroidDevice = /android/i.test(navigator.userAgent);
+
+  function isUsingAppOrApk() {
+    if (window.BmAndroid) return true;
+    if (window.Android || window.ReactNativeWebView || window.flutter_inappwebview || window.Capacitor || window.cordova) return true;
+    var ua = navigator.userAgent || "";
+    if (/;\s*wv\)/i.test(ua) || /\bWebView\b/i.test(ua)) return true;
+    var ref = document.referrer || "";
+    if (/^android-app:\/\//i.test(ref)) return true;
+    if (window.navigator.standalone === true) return true;
+    if (window.matchMedia && window.matchMedia("(display-mode: standalone)").matches) return true;
+    if (/[?&](app|apk)=1\b/i.test(location.search || "")) return true;
+    return false;
+  }
+
+  function getLastApkPromoMs() {
+    var v = 0;
+    try { v = Number(localStorage.getItem(APK_PROMO_KEY) || "0"); } catch (e) {}
+    if (!v || !isFinite(v)) {
+      try {
+        var m = document.cookie.match(/(?:^|;\s*)bm_apk_promo_last_v1=(\d+)/);
+        if (m) v = Number(m[1] || "0");
+      } catch (e) {}
+    }
+    return isFinite(v) ? v : 0;
+  }
+
+  function markApkPromoShown() {
+    var nowStr = String(Date.now());
+    try { localStorage.setItem(APK_PROMO_KEY, nowStr); } catch (e) {}
+    try { document.cookie = "bm_apk_promo_last_v1=" + nowStr + "; max-age=2592000; path=/; SameSite=Lax"; } catch (e) {}
+  }
+
+  function registerApkMenu() {
+    if (typeof window.bmRegisterMoreItem !== "function") return;
+    if (isUsingAppOrApk() && !window.BmAndroid) return;
+    if (!isAndroidDevice && !window.BmAndroid) return;
+    window.bmRegisterMoreItem({
+      id: "bms_apk_update",
+      icon: "fa-sync-alt",
+      label: window.BmAndroid ? "অ্যাপ আপডেট যাচাই" : "অ্যান্ড্রয়েড অ্যাপ (APK)",
+      sub: window.BmAndroid ? "অফলাইন ও নেটিভ অ্যালার্ম সংস্করণ" : "অফলাইন ও আযান অ্যালার্মসহ মোবাইল অ্যাপ",
+      bg: "linear-gradient(135deg,#059669,#047857)",
+      visible: function () { return (!!window.BmAndroid) || (!isUsingAppOrApk() && isAndroidDevice); },
+      action: function () {
+        if (window.BmAndroid && typeof window.BmAndroid.checkForUpdate === "function") {
+          try { window.BmAndroid.checkForUpdate(); return; } catch (e) {}
+        }
+        fetch("./apk-version.json?t=" + Date.now(), { cache: "no-cache" })
+          .then(function (r) { return r.ok ? r.json() : {}; })
+          .catch(function () { return {}; })
+          .then(function (info) {
+            var u = (info && info.apkUrl) || DEFAULT_APK_URL;
+            location.href = u;
+          });
+      }
+    });
+  }
+
+  function showMonthlyApkPromo() {
+    if (isUsingAppOrApk()) return;
+    var last = getLastApkPromoMs();
+    if (last && (Date.now() - last) < APK_PROMO_INTERVAL_MS) return;
+
+    fetch("./apk-version.json?t=" + Date.now(), { cache: "no-cache" })
+      .then(function (r) { return r.ok ? r.json() : {}; })
+      .catch(function () { return {}; })
+      .then(function (info) {
+        if (isUsingAppOrApk()) return;
+        if (document.getElementById("bmApkMonthlyModal")) return;
+        var lastNow = getLastApkPromoMs();
+        if (lastNow && (Date.now() - lastNow) < APK_PROMO_INTERVAL_MS) return;
+        markApkPromoShown();
+
+        var apkUrl = (info && info.apkUrl) || DEFAULT_APK_URL;
+        var ver = (info && info.versionName) ? " (v" + info.versionName + ")" : "";
+        var isLight = document.documentElement.getAttribute("data-theme") === "light";
+        var wrap = document.createElement("div");
+        wrap.id = "bmApkMonthlyModal";
+        wrap.style.cssText = "position:fixed;inset:0;z-index:99990;background:rgba(2,6,23,.72);backdrop-filter:blur(4px);display:flex;align-items:center;justify-content:center;padding:16px;font-family:'Hind Siliguri',sans-serif;";
+        wrap.innerHTML =
+          '<div style="width:min(100%,370px);background:' + (isLight ? "#ffffff" : "#0b172a") + ';color:' + (isLight ? "#0f172a" : "#f1f5f9") + ';border:1px solid ' + (isLight ? "#cbd5e1" : "#1e3a5f") + ';border-radius:18px;padding:18px;box-shadow:0 20px 50px rgba(0,0,0,.55);position:relative;text-align:center;">' +
+            '<button type="button" id="bmApkPromoClose" aria-label="বন্ধ করুন" style="position:absolute;top:10px;right:10px;width:32px;height:32px;border-radius:9px;border:1px solid ' + (isLight ? "#cbd5e1" : "rgba(148,163,184,.22)") + ';background:' + (isLight ? "#f1f5f9" : "rgba(255,255,255,.06)") + ';color:' + (isLight ? "#334155" : "#cbd5e1") + ';cursor:pointer;display:grid;place-items:center;"><i class="fas fa-times"></i></button>' +
+            '<div style="width:52px;height:52px;border-radius:14px;margin:0 auto 10px;background:linear-gradient(135deg,#059669,#0d9488);color:#fff;display:grid;place-items:center;font-size:24px;"><i class="fab fa-android"></i></div>' +
+            '<div style="font-size:17px;font-weight:800;line-height:1.3;">বন্ধুমহল সমিতি অ্যাপ' + ver + '</div>' +
+            '<p style="font-size:13px;line-height:1.5;color:' + (isLight ? "#475569" : "#94a3b8") + ';margin:8px 0 16px;">দ্রুত প্রবেশ, অফলাইন নামাজ-রমজান সূচি এবং সাহারী ও ৫ ওয়াক্তের আযান অ্যালার্ম পেতে মোবাইল অ্যাপ (APK) ডাউনলোড করুন।</p>' +
+            '<div style="display:flex;flex-direction:column;gap:8px;">' +
+              '<a id="bmApkPromoDl" href="' + String(apkUrl).replace(/"/g, "&quot;") + '" target="_blank" rel="noopener" download style="display:flex;align-items:center;justify-content:center;gap:8px;background:linear-gradient(135deg,#10b981,#059669);color:#fff;text-decoration:none;font-size:14px;font-weight:800;padding:11px 14px;border-radius:11px;"><i class="fas fa-download"></i> অ্যাপ ডাউনলোড করুন (APK)</a>' +
+              '<button type="button" id="bmApkPromoLater" style="background:' + (isLight ? "#f1f5f9" : "rgba(255,255,255,.06)") + ';color:' + (isLight ? "#334155" : "#cbd5e1") + ';border:1px solid ' + (isLight ? "#cbd5e1" : "rgba(148,163,184,.2)") + ';border-radius:10px;padding:9px 14px;font-size:13px;font-weight:700;cursor:pointer;font-family:inherit;">পরে দেখবো</button>' +
+            '</div>' +
+          '</div>';
+        document.body.appendChild(wrap);
+        function closeIt() { if (wrap.parentNode) wrap.parentNode.removeChild(wrap); }
+        wrap.addEventListener("click", function (e) { if (e.target === wrap) closeIt(); });
+        document.getElementById("bmApkPromoClose").onclick = closeIt;
+        document.getElementById("bmApkPromoLater").onclick = closeIt;
+        document.getElementById("bmApkPromoDl").onclick = function () { setTimeout(closeIt, 350); };
+      });
+  }
+
+  function isLegacyV1Apk() {
+    if (window.BmAndroid) return false;
+    var ua = navigator.userAgent || "";
+    var ref = document.referrer || "";
+    return /;\s*wv\)/i.test(ua) || /\bWebView\b/i.test(ua) || /^android-app:\/\//i.test(ref);
+  }
+
+  function showForceV1Screen(info) {
+    if (document.getElementById("bmApkForceUpdateScreen")) return;
+    var apkUrl = (info && info.apkUrl) || DEFAULT_APK_URL;
+    var ver = (info && info.versionName) ? " (v" + info.versionName + ")" : "";
+    var wrap = document.createElement("div");
+    wrap.id = "bmApkForceUpdateScreen";
+    wrap.style.cssText = "position:fixed;inset:0;z-index:999999;background:radial-gradient(circle at top,#0f2942 0%,#020617 75%);color:#f8fafc;display:flex;align-items:center;justify-content:center;padding:20px;font-family:'Hind Siliguri',sans-serif;overflow:auto;";
+    wrap.innerHTML =
+      '<div style="width:min(100%,380px);background:#0b172a;border:1px solid #f59e0b;border-radius:20px;padding:22px 18px;text-align:center;box-shadow:0 24px 60px rgba(0,0,0,.75);">' +
+        '<div style="width:58px;height:58px;border-radius:16px;margin:0 auto 12px;background:linear-gradient(135deg,#f59e0b,#d97706);color:#0f172a;display:grid;place-items:center;font-size:26px;"><i class="fas fa-arrow-circle-up"></i></div>' +
+        '<div style="font-size:19px;font-weight:800;color:#fde68a;line-height:1.3;">অ্যাপ আপডেট করা বাধ্যতামূলক' + ver + '</div>' +
+        '<p style="font-size:13px;line-height:1.55;color:#cbd5e1;margin:10px 0 16px;">পুরোনো ভার্সন (v1) বন্ধ করা হয়েছে। অফলাইন সুবিধা, নামাজ ও সাহারীর অ্যালার্ম চালু রাখতে নতুন অ্যাপটি ডাউনলোড ও ইনস্টল করুন।</p>' +
+        '<a href="' + String(apkUrl).replace(/"/g, "&quot;") + '" target="_blank" rel="noopener" download style="display:flex;align-items:center;justify-content:center;gap:8px;background:linear-gradient(135deg,#10b981,#059669);color:#fff;text-decoration:none;font-size:15px;font-weight:800;padding:13px 16px;border-radius:12px;"><i class="fas fa-download"></i> নতুন অ্যাপ ডাউনলোড করুন</a>' +
+        '<p style="font-size:11px;line-height:1.45;color:#94a3b8;margin:12px 0 0;">ইনস্টল করতে সমস্যা হলে আগে ফোনের পুরোনো অ্যাপটি আনইনস্টল করে ডাউনলোড করা নতুন ফাইলটি ইনস্টল করুন।</p>' +
+      '</div>';
+    document.body.appendChild(wrap);
+  }
+
+  function checkForceV1ApkUpdate() {
+    if (!isLegacyV1Apk()) return;
+    fetch("./apk-version.json?t=" + Date.now(), { cache: "no-cache" })
+      .then(function (r) { return r.ok ? r.json() : null; })
+      .then(function (info) {
+        if (!info || !info.forceV1 || !info.apkUrl) return;
+        if (info.apkUrl.indexOf("github.com/crimebsl23-dot/bms/releases/") === -1) {
+          showForceV1Screen(info);
+          return;
+        }
+        try {
+          if (localStorage.getItem("BM_APK_REL_READY_V2") === "1") { showForceV1Screen(info); return; }
+        } catch (e) {}
+        fetch("https://api.github.com/repos/crimebsl23-dot/bms/releases/latest", { cache: "no-cache" })
+          .then(function (res) {
+            if (res.status === 404) return null;
+            if (!res.ok) { showForceV1Screen(info); return null; }
+            return res.json();
+          })
+          .then(function (rel) {
+            if (!rel || !Array.isArray(rel.assets)) return;
+            var hasApk = rel.assets.some(function (a) { return a && /BandhumahalSamiti\.apk$/i.test(a.name || ""); });
+            if (hasApk) {
+              try { localStorage.setItem("BM_APK_REL_READY_V2", "1"); } catch (e) {}
+              showForceV1Screen(info);
+            }
+          })
+          .catch(function () {});
+      })
+      .catch(function () {});
+  }
+
+  function bootPwaAndApk() {
+    registerInstallMenu();
+    registerApkMenu();
+    checkForceV1ApkUpdate();
+    setTimeout(showMonthlyApkPromo, 900);
+  }
+
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", bootPwaAndApk);
+  else bootPwaAndApk();
 })();
 </script>
   <style id="bm-mobile-autofit-fix">
@@ -17936,12 +18384,13 @@ function _tProfitApproval() {
       border-color: #cbd5e1 !important;
     }
     html[data-theme="light"] #bmPrayerModal .bm-p-tabs {
-      background: #ffffff !important;
+      background: #f1f5f9 !important;
+      border-color: #cbd5e1 !important;
     }
     html[data-theme="light"] #bmPrayerModal .bm-p-tab {
-      background: #f1f5f9 !important;
+      background: transparent !important;
       color: #475569 !important;
-      border-color: #cbd5e1 !important;
+      border-color: transparent !important;
     }
     html[data-theme="light"] #bmPrayerModal .bm-p-tab.on {
       background: #065f46 !important;
@@ -17997,6 +18446,8 @@ function _tProfitApproval() {
     html[data-theme="light"] #bmPrayerModal .bm-p-locsub,
     html[data-theme="light"] #bmPrayerModal .bm-p-name,
     html[data-theme="light"] #bmPrayerModal .bm-p-card-cd,
+    html[data-theme="light"] #bmPrayerModal .bm-p-range,
+    html[data-theme="light"] #bmPrayerModal .bm-p-lbl-s,
     html[data-theme="light"] #bmPrayerModal .bm-p-extra-item label,
     html[data-theme="light"] #bmPrayerModal .bm-p-ctrl label,
     html[data-theme="light"] #bmPrayerModal .bm-p-cache-status,
@@ -18012,6 +18463,17 @@ function _tProfitApproval() {
     html[data-theme="light"] #bmPrayerModal .bm-p-azan-header {
       border-bottom-color: #e2e8f0 !important;
     }
+    html[data-theme="light"] #bmPrayerModal .bm-p-card.current {
+      background: linear-gradient(165deg,#ecfdf5,#d1fae5) !important;
+      border-color: #059669 !important;
+      box-shadow: 0 4px 14px rgba(5,150,105,.14) !important;
+    }
+    html[data-theme="light"] #bmPrayerModal .bm-p-card.current .bm-p-name,
+    html[data-theme="light"] #bmPrayerModal .bm-p-card.current .bm-p-range,
+    html[data-theme="light"] #bmPrayerModal .bm-p-card.current .bm-p-lbl-s,
+    html[data-theme="light"] #bmPrayerModal .bm-p-card.current .bm-p-card-cd {
+      color: #065f46 !important;
+    }
     html[data-theme="light"] #bmPrayerModal .bm-p-card.next {
       background: linear-gradient(165deg,#ecfeff,#e0f2fe) !important;
       border-color: #0284c7 !important;
@@ -18019,6 +18481,8 @@ function _tProfitApproval() {
     }
     html[data-theme="light"] #bmPrayerModal .bm-p-card.next .bm-p-arabic,
     html[data-theme="light"] #bmPrayerModal .bm-p-card.next .bm-p-name,
+    html[data-theme="light"] #bmPrayerModal .bm-p-card.next .bm-p-range,
+    html[data-theme="light"] #bmPrayerModal .bm-p-card.next .bm-p-lbl-s,
     html[data-theme="light"] #bmPrayerModal .bm-p-card.next .bm-p-card-cd {
       color: #0369a1 !important;
     }
@@ -18030,6 +18494,34 @@ function _tProfitApproval() {
       background: #fef3c7 !important;
       border-color: #d97706 !important;
       color: #92400e !important;
+    }
+    html[data-theme="light"] #bmPrayerModal .bm-p-forbid-box {
+      background: #fffbeb !important;
+      border-color: #fcd34d !important;
+    }
+    html[data-theme="light"] #bmPrayerModal .bm-p-forbid-head {
+      color: #92400e !important;
+    }
+    html[data-theme="light"] #bmPrayerModal .bm-p-forbid-sub {
+      color: #b45309 !important;
+    }
+    html[data-theme="light"] #bmPrayerModal .bm-p-forbid-item {
+      background: #ffffff !important;
+      border-color: #fde68a !important;
+    }
+    html[data-theme="light"] #bmPrayerModal .bm-p-forbid-item.active {
+      background: #fef3c7 !important;
+      border-color: #d97706 !important;
+      box-shadow: 0 3px 10px rgba(217,119,6,.18) !important;
+    }
+    html[data-theme="light"] #bmPrayerModal .bm-p-forbid-lbl {
+      color: #92400e !important;
+    }
+    html[data-theme="light"] #bmPrayerModal .bm-p-forbid-time {
+      color: #78350f !important;
+    }
+    html[data-theme="light"] #bmPrayerModal .bm-p-forbid-note {
+      color: #b45309 !important;
     }
     html[data-theme="light"] #bmPrayerModal .bm-p-nav-btn {
       background: #f1f5f9 !important;
@@ -18057,11 +18549,21 @@ function _tProfitApproval() {
       color: #92400e !important;
     }
     html[data-theme="light"] #bmPrayerModal .bm-q-card,
-    html[data-theme="light"] #bmPrayerModal .bm-rm-box {
+    html[data-theme="light"] #bmPrayerModal .bm-rm-box,
+    html[data-theme="light"] #bmPrayerModal .bm-rm-drawer {
       background: #f8fafc !important;
       color: #0f172a !important;
       border-color: #cbd5e1 !important;
     }
+    html[data-theme="light"] #bmPrayerModal .bm-rm-drawer-btn {
+      color: #0f172a !important;
+    }
+    html[data-theme="light"] #bmPrayerModal .bm-rm-drawer-body,
+    html[data-theme="light"] #bmPrayerModal .bm-rm-info-line {
+      border-top-color: #e2e8f0 !important;
+    }
+    html[data-theme="light"] #bmPrayerModal .bm-rm-info-line { color: #475569 !important; }
+    html[data-theme="light"] #bmPrayerModal .bm-rm-info-line b { color: #047857 !important; }
     html[data-theme="light"] #bmPrayerModal .bm-q-stage {
       background: #ffffff !important;
       border-color: #cbd5e1 !important;
