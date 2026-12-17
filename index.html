@@ -10418,6 +10418,149 @@ function _tProfitApproval() {
     display:flex; flex-direction:column;
     padding:12px 16px; box-sizing:border-box; overflow:hidden;
   }
+  #bmIftarQuranScreen .bm-fs-top,
+  #bmIftarQuranScreen .bm-fs-center,
+  #bmIftarQuranScreen .bm-fs-dock { position:relative; z-index:2; }
+  #bmIftarQuranScreen .bm-fs-bg-anim {
+    position:absolute; inset:0; z-index:0; pointer-events:none; overflow:hidden;
+    opacity:.30; transition:opacity .65s ease;
+  }
+  #bmIftarQuranScreen.is-playing .bm-fs-bg-anim { opacity:.95; }
+  #bmIftarQuranScreen.anim-off .bm-fs-bg-anim { display:none; }
+  #bmIftarQuranScreen .bm-fs-aura-l,
+  #bmIftarQuranScreen .bm-fs-aura-r,
+  #bmIftarQuranScreen .bm-fs-halo {
+    position:absolute; border-radius:50%; pointer-events:none;
+    will-change:transform,opacity;
+    animation:bmFsAuraPulse var(--fs-dur,16s) ease-in-out infinite;
+    animation-play-state:paused;
+  }
+  #bmIftarQuranScreen .bm-fs-aura-l {
+    width:clamp(220px,38vw,480px); height:clamp(220px,38vw,480px);
+    left:-10%; top:18%;
+    background:radial-gradient(circle, var(--fs-c1,rgba(16,185,129,.22)) 0%, transparent 70%);
+  }
+  #bmIftarQuranScreen .bm-fs-aura-r {
+    width:clamp(220px,38vw,480px); height:clamp(220px,38vw,480px);
+    right:-10%; bottom:14%; animation-delay:-5s;
+    background:radial-gradient(circle, var(--fs-c2,rgba(251,191,36,.18)) 0%, transparent 70%);
+  }
+  #bmIftarQuranScreen .bm-fs-halo {
+    width:clamp(280px,54vw,640px); height:clamp(280px,54vw,640px);
+    left:50%; top:50%; transform:translate(-50%,-50%);
+    background:radial-gradient(circle, var(--fs-glow,rgba(56,189,248,.11)) 0%, transparent 68%);
+    animation:bmFsHaloPulse var(--fs-dur,18s) ease-in-out infinite;
+    animation-play-state:paused;
+  }
+  #bmIftarQuranScreen .bm-fs-orn-l,
+  #bmIftarQuranScreen .bm-fs-orn-r {
+    position:absolute; top:50%; width:clamp(115px,18vw,240px); height:clamp(180px,36vh,360px);
+    display:flex; align-items:center; justify-content:center;
+    opacity:.72; will-change:transform,opacity;
+  }
+  #bmIftarQuranScreen .bm-fs-orn-l { left:clamp(-18px,1.5vw,26px); transform:translateY(-50%); }
+  #bmIftarQuranScreen .bm-fs-orn-r { right:clamp(-18px,1.5vw,26px); transform:translateY(-50%); }
+  #bmIftarQuranScreen .bm-fs-orn-l svg,
+  #bmIftarQuranScreen .bm-fs-orn-r svg { width:100%; height:100%; overflow:visible; }
+  #bmIftarQuranScreen .bm-fs-spin {
+    transform-box:fill-box; transform-origin:center;
+    animation:bmFsSpin var(--fs-rot-dur,28s) linear infinite var(--fs-rot-dir,normal);
+    animation-play-state:paused;
+  }
+  #bmIftarQuranScreen .bm-fs-spin-rev {
+    transform-box:fill-box; transform-origin:center;
+    animation:bmFsSpin var(--fs-rot-dur2,36s) linear infinite reverse;
+    animation-play-state:paused;
+  }
+  #bmIftarQuranScreen .bm-fs-sway {
+    transform-box:fill-box; transform-origin:50% 0%;
+    animation:bmFsSway 5.6s ease-in-out infinite;
+    animation-play-state:paused;
+  }
+  #bmIftarQuranScreen .bm-fs-float {
+    transform-box:fill-box; transform-origin:center;
+    animation:bmFsFloat 7s ease-in-out infinite;
+    animation-play-state:paused;
+  }
+  #bmIftarQuranScreen .bm-fs-ripple {
+    transform-box:fill-box; transform-origin:center;
+    animation:bmFsRipple 6.4s ease-out infinite;
+    animation-play-state:paused;
+  }
+  #bmIftarQuranScreen .bm-fs-ripple-2 {
+    transform-box:fill-box; transform-origin:center;
+    animation:bmFsRipple 6.4s ease-out 3.2s infinite;
+    animation-play-state:paused;
+  }
+  #bmIftarQuranScreen .bm-fs-beam {
+    transform-box:fill-box; transform-origin:50% 0%;
+    animation:bmFsBeam 6.5s ease-in-out infinite;
+    animation-play-state:paused;
+  }
+  #bmIftarQuranScreen .bm-fs-motes { position:absolute; inset:0; }
+  #bmIftarQuranScreen .bm-fs-mote {
+    position:absolute; color:var(--fs-star,#fde68a); opacity:0;
+    will-change:transform,opacity;
+    animation:bmFsMote var(--m-dur,9s) ease-in-out var(--m-del,0s) infinite;
+    animation-play-state:paused;
+  }
+  #bmIftarQuranScreen.is-playing .bm-fs-aura-l,
+  #bmIftarQuranScreen.is-playing .bm-fs-aura-r,
+  #bmIftarQuranScreen.is-playing .bm-fs-halo,
+  #bmIftarQuranScreen.is-playing .bm-fs-spin,
+  #bmIftarQuranScreen.is-playing .bm-fs-spin-rev,
+  #bmIftarQuranScreen.is-playing .bm-fs-sway,
+  #bmIftarQuranScreen.is-playing .bm-fs-float,
+  #bmIftarQuranScreen.is-playing .bm-fs-ripple,
+  #bmIftarQuranScreen.is-playing .bm-fs-ripple-2,
+  #bmIftarQuranScreen.is-playing .bm-fs-beam,
+  #bmIftarQuranScreen.is-playing .bm-fs-mote {
+    animation-play-state:running;
+  }
+  @keyframes bmFsAuraPulse {
+    0%,100%{ transform:scale(1) translateY(0); opacity:.65; }
+    50%{ transform:scale(1.16) translateY(-10px); opacity:1; }
+  }
+  @keyframes bmFsHaloPulse {
+    0%,100%{ transform:translate(-50%,-50%) scale(.96); opacity:.55; }
+    50%{ transform:translate(-50%,-50%) scale(1.12); opacity:1; }
+  }
+  @keyframes bmFsSpin { to{ transform:rotate(360deg); } }
+  @keyframes bmFsSway {
+    0%,100%{ transform:rotate(-4.5deg); }
+    50%{ transform:rotate(4.5deg); }
+  }
+  @keyframes bmFsFloat {
+    0%,100%{ transform:translateY(0); }
+    50%{ transform:translateY(-12px); }
+  }
+  @keyframes bmFsRipple {
+    0%{ transform:scale(.62); opacity:.85; }
+    100%{ transform:scale(1.38); opacity:0; }
+  }
+  @keyframes bmFsBeam {
+    0%,100%{ opacity:.22; transform:scaleY(.95); }
+    50%{ opacity:.72; transform:scaleY(1.06); }
+  }
+  @keyframes bmFsMote {
+    0%{ transform:translateY(14px) scale(.7) rotate(0deg); opacity:0; }
+    25%{ opacity:.85; }
+    75%{ opacity:.75; }
+    100%{ transform:translateY(-28px) scale(1.15) rotate(90deg); opacity:0; }
+  }
+  @media (prefers-reduced-motion:reduce) {
+    #bmIftarQuranScreen .bm-fs-aura-l,
+    #bmIftarQuranScreen .bm-fs-aura-r,
+    #bmIftarQuranScreen .bm-fs-halo,
+    #bmIftarQuranScreen .bm-fs-spin,
+    #bmIftarQuranScreen .bm-fs-spin-rev,
+    #bmIftarQuranScreen .bm-fs-sway,
+    #bmIftarQuranScreen .bm-fs-float,
+    #bmIftarQuranScreen .bm-fs-ripple,
+    #bmIftarQuranScreen .bm-fs-ripple-2,
+    #bmIftarQuranScreen .bm-fs-beam,
+    #bmIftarQuranScreen .bm-fs-mote { animation:none !important; }
+  }
   #bmIftarQuranScreen .bm-fs-top {
     flex-shrink:0; display:flex; flex-direction:column; gap:8px;
     border-bottom:1px solid rgba(148,163,184,.16); padding-bottom:10px;
@@ -10568,6 +10711,10 @@ function _tProfitApproval() {
     #bmPrayerModal .bm-p-next-cd { font-size:24px; }
     #bmPrayerModal .bm-p-clock { display:none; }
     #bmIftarQuranScreen { padding:10px 10px; }
+    #bmIftarQuranScreen .bm-fs-orn-l,
+    #bmIftarQuranScreen .bm-fs-orn-r { width:84px; height:150px; opacity:.52; }
+    #bmIftarQuranScreen .bm-fs-orn-l { left:-20px; }
+    #bmIftarQuranScreen .bm-fs-orn-r { right:-20px; }
     #bmIftarQuranScreen .bm-fs-bar { justify-content:space-between; gap:5px; }
     #bmIftarQuranScreen .bm-fs-mode-btn { padding:4px 7px; font-size:11px; }
     #bmIftarQuranScreen .bm-fs-btn { min-height:34px; padding:5px 8px; font-size:11.5px; }
@@ -12069,7 +12216,7 @@ function _tProfitApproval() {
 
   var bmQS = {
     surah:1, ayah:1, mode:"ar_bn", reciter:"ar.alafasy",
-    autoNext:true, repeatAyah:false, fontScale:1,
+    autoNext:true, repeatAyah:false, fontScale:1, animEnabled:true,
     playing:false, phase:"", playGen:0, cache:{},
     bnTmr:null, fsOpen:false
   };
@@ -12083,6 +12230,7 @@ function _tProfitApproval() {
         if (p.reciter) bmQS.reciter = p.reciter;
         if (typeof p.autoNext === "boolean") bmQS.autoNext = p.autoNext;
         if (typeof p.fontScale === "number") bmQS.fontScale = Math.max(0.8, Math.min(1.4, p.fontScale));
+        if (typeof p.animEnabled === "boolean") bmQS.animEnabled = p.animEnabled;
       }
     } catch(e) {}
   })();
@@ -12091,7 +12239,8 @@ function _tProfitApproval() {
     try {
       localStorage.setItem(LS_QURAN_PREF, JSON.stringify({
         surah: bmQS.surah, ayah: bmQS.ayah, mode: bmQS.mode,
-        reciter: bmQS.reciter, autoNext: bmQS.autoNext, fontScale: bmQS.fontScale
+        reciter: bmQS.reciter, autoNext: bmQS.autoNext,
+        fontScale: bmQS.fontScale, animEnabled: bmQS.animEnabled
       }));
     } catch(e) {}
   }
@@ -12234,6 +12383,16 @@ function _tProfitApproval() {
     if ($id_("bmFsModeSel")) $id_("bmFsModeSel").value = bmQS.mode;
     if ($id_("bmQReciterSel")) $id_("bmQReciterSel").value = bmQS.reciter;
     if ($id_("bmFsReciterSel")) $id_("bmFsReciterSel").value = bmQS.reciter;
+
+    var fs = $id_("bmIftarQuranScreen");
+    if (fs) {
+      fs.classList.toggle("is-playing", !!bmQS.playing);
+      fs.classList.toggle("anim-off", !bmQS.animEnabled);
+      if (fs.getAttribute("data-anim-surah") !== String(bmQS.surah)) {
+        bmApplyFsBgAnim_(fs, bmQS.surah);
+      }
+    }
+    if ($id_("bmFsAnimBtn")) $id_("bmFsAnimBtn").classList.toggle("on", !!bmQS.animEnabled);
   }
   function bmAdvanceAyah_(step) {
     var total = (QURAN_SURAHS[bmQS.surah - 1] || ["", 7])[1];
@@ -12329,6 +12488,148 @@ function _tProfitApproval() {
     bmSaveQuranPref_();
     bmUpdateQuranViews_();
   }
+  var FS_ISLAMIC_PALETTES = [
+    { c1:"rgba(16,185,129,.25)",  c2:"rgba(251,191,36,.22)",  glow:"rgba(16,185,129,.14)",  s1:"#34d399", s2:"#fbbf24" },
+    { c1:"rgba(56,189,248,.24)",  c2:"rgba(251,191,36,.20)",  glow:"rgba(56,189,248,.13)",  s1:"#38bdf8", s2:"#fde68a" },
+    { c1:"rgba(20,184,166,.25)",  c2:"rgba(245,158,11,.21)",  glow:"rgba(45,212,191,.13)",  s1:"#2dd4bf", s2:"#fcd34d" },
+    { c1:"rgba(129,140,248,.24)", c2:"rgba(251,191,36,.20)",  glow:"rgba(165,180,252,.13)", s1:"#a5b4fc", s2:"#fbbf24" },
+    { c1:"rgba(244,114,182,.20)", c2:"rgba(251,191,36,.22)",  glow:"rgba(251,191,36,.13)",  s1:"#f9a8d4", s2:"#fbbf24" },
+    { c1:"rgba(6,182,212,.24)",   c2:"rgba(52,211,153,.20)",  glow:"rgba(34,211,238,.13)",  s1:"#22d3ee", s2:"#6ee7b7" },
+    { c1:"rgba(217,119,6,.24)",   c2:"rgba(253,224,71,.18)",  glow:"rgba(245,158,11,.13)",  s1:"#fbbf24", s2:"#fef08a" },
+    { c1:"rgba(167,139,250,.22)", c2:"rgba(56,189,248,.20)",  glow:"rgba(167,139,250,.13)", s1:"#c4b5fd", s2:"#7dd3fc" },
+    { c1:"rgba(132,204,22,.20)",  c2:"rgba(251,191,36,.22)",  glow:"rgba(163,230,53,.12)",  s1:"#bef264", s2:"#fcd34d" },
+    { c1:"rgba(14,165,233,.24)",  c2:"rgba(45,212,191,.20)",  glow:"rgba(14,165,233,.13)",  s1:"#7dd3fc", s2:"#5eead4" },
+    { c1:"rgba(5,150,105,.26)",   c2:"rgba(252,211,77,.20)",  glow:"rgba(52,211,153,.14)",  s1:"#6ee7b7", s2:"#fde68a" },
+    { c1:"rgba(59,130,246,.24)",  c2:"rgba(251,191,36,.21)",  glow:"rgba(96,165,250,.13)",  s1:"#93c5fd", s2:"#fbbf24" }
+  ];
+  var FS_THEME_MAP = { 1:0, 2:5, 18:7, 24:6, 36:1, 55:3, 56:6, 67:2, 78:6, 87:1, 97:4, 108:0, 112:3, 113:2, 114:7 };
+  var FS_THEME_NAMES = ["mihrab","crescent","lantern","mandala","qadr","lattice","noor","dome"];
+
+  function bmFsRubElHizb_(cx, cy, r, stroke, cls) {
+    var d = r * 0.7071;
+    return '<g class="' + (cls || "") + '">' +
+      '<rect x="' + (cx - d) + '" y="' + (cy - d) + '" width="' + (d * 2) + '" height="' + (d * 2) + '" fill="none" stroke="' + stroke + '" stroke-width="1.35"/>' +
+      '<rect x="' + (cx - d) + '" y="' + (cy - d) + '" width="' + (d * 2) + '" height="' + (d * 2) + '" transform="rotate(45 ' + cx + ' ' + cy + ')" fill="none" stroke="' + stroke + '" stroke-width="1.35"/>' +
+      '<circle cx="' + cx + '" cy="' + cy + '" r="' + (r * 0.35) + '" fill="none" stroke="' + stroke + '" stroke-width="1.1"/>' +
+    '</g>';
+  }
+
+  function bmFsBuildSceneSvg_(theme, s1, s2, side, surah) {
+    var mir = side === "r" ? ' transform="translate(180 0) scale(-1 1)"' : "";
+    var rotSeed = ((surah * 17) % 45);
+    if (theme === "mihrab") {
+      return '<svg viewBox="0 0 180 280" fill="none"><g' + mir + '>' +
+        '<path d="M26 260 V115 Q26 42 90 18 Q154 42 154 115 V260" stroke="' + s1 + '" stroke-width="1.6" stroke-opacity=".55"/>' +
+        '<path d="M40 250 V120 Q40 58 90 36 Q140 58 140 120 V250" stroke="' + s2 + '" stroke-width="1.1" stroke-opacity=".42" stroke-dasharray="4 4"/>' +
+        bmFsRubElHizb_(90, 96, 30, s2, "bm-fs-spin") +
+        '<circle cx="90" cy="185" r="18" stroke="' + s1 + '" stroke-width="1.1" stroke-opacity=".45" class="bm-fs-float"/>' +
+      '</g></svg>';
+    }
+    if (theme === "crescent") {
+      return '<svg viewBox="0 0 180 280" fill="none"><g' + mir + '>' +
+        '<circle cx="92" cy="126" r="56" stroke="' + s1 + '" stroke-width="1.1" stroke-dasharray="3 5" stroke-opacity=".42" class="bm-fs-spin"/>' +
+        '<path d="M104 78 A44 44 0 1 0 104 172 A34 34 0 1 1 104 78 Z" fill="' + s2 + '" fill-opacity=".22" stroke="' + s2 + '" stroke-width="1.6" stroke-opacity=".75" class="bm-fs-float"/>' +
+        bmFsRubElHizb_(114, 125, 14, s1, "bm-fs-spin-rev") +
+        '<circle cx="52" cy="64" r="3" fill="' + s2 + '" fill-opacity=".75" class="bm-fs-float"/>' +
+        '<circle cx="136" cy="204" r="2.6" fill="' + s1 + '" fill-opacity=".75" class="bm-fs-float"/>' +
+      '</g></svg>';
+    }
+    if (theme === "lantern") {
+      return '<svg viewBox="0 0 180 280" fill="none"><g' + mir + ' class="bm-fs-sway">' +
+        '<line x1="90" y1="0" x2="90" y2="56" stroke="' + s2 + '" stroke-width="1.5" stroke-opacity=".6"/>' +
+        '<path d="M68 78 Q90 52 112 78 L122 104 L112 172 L90 198 L68 172 L58 104 Z" fill="' + s1 + '" fill-opacity=".14" stroke="' + s2 + '" stroke-width="1.6" stroke-opacity=".78"/>' +
+        '<path d="M74 108 H106 M72 140 H108 M90 78 V198" stroke="' + s1 + '" stroke-width="1.1" stroke-opacity=".55"/>' +
+        '<circle cx="90" cy="128" r="14" fill="' + s2 + '" fill-opacity=".35" class="bm-fs-float"/>' +
+        '<circle cx="90" cy="128" r="34" stroke="' + s2 + '" stroke-width="1" stroke-opacity=".3" class="bm-fs-ripple"/>' +
+      '</g></svg>';
+    }
+    if (theme === "mandala") {
+      return '<svg viewBox="0 0 180 280" fill="none"><g transform="rotate(' + rotSeed + ' 90 140)">' +
+        '<circle cx="90" cy="140" r="64" stroke="' + s1 + '" stroke-width="1.1" stroke-opacity=".42" stroke-dasharray="6 4"/>' +
+        bmFsRubElHizb_(90, 140, 56, s2, "bm-fs-spin") +
+        bmFsRubElHizb_(90, 140, 38, s1, "bm-fs-spin-rev") +
+        '<circle cx="90" cy="140" r="8" fill="' + s2 + '" fill-opacity=".45"/>' +
+      '</g></svg>';
+    }
+    if (theme === "qadr") {
+      return '<svg viewBox="0 0 180 280" fill="none"><g' + mir + '>' +
+        '<polygon points="35,0 65,0 135,270 85,270" fill="' + s2 + '" fill-opacity=".14" class="bm-fs-beam"/>' +
+        '<polygon points="90,0 118,0 165,240 128,240" fill="' + s1 + '" fill-opacity=".12" class="bm-fs-beam"/>' +
+        bmFsRubElHizb_(84, 72, 20, s2, "bm-fs-spin") +
+        '<path d="M58 188 A24 24 0 1 0 58 232 A18 18 0 1 1 58 188 Z" fill="' + s1 + '" fill-opacity=".3" class="bm-fs-float"/>' +
+      '</g></svg>';
+    }
+    if (theme === "lattice") {
+      var cells = "";
+      [70, 140, 210].forEach(function(cy, i){
+        cells += bmFsRubElHizb_(i % 2 === 0 ? 74 : 106, cy, 24, i % 2 === 0 ? s1 : s2, i % 2 === 0 ? "bm-fs-spin" : "bm-fs-spin-rev");
+      });
+      return '<svg viewBox="0 0 180 280" fill="none"><g' + mir + '>' +
+        '<line x1="28" y1="20" x2="28" y2="260" stroke="' + s1 + '" stroke-width="1.1" stroke-opacity=".35" stroke-dasharray="4 6"/>' +
+        cells +
+      '</g></svg>';
+    }
+    if (theme === "noor") {
+      return '<svg viewBox="0 0 180 280" fill="none"><g' + mir + '>' +
+        '<circle cx="90" cy="140" r="24" stroke="' + s2 + '" stroke-width="1.5" stroke-opacity=".7" class="bm-fs-ripple"/>' +
+        '<circle cx="90" cy="140" r="24" stroke="' + s1 + '" stroke-width="1.4" stroke-opacity=".6" class="bm-fs-ripple-2"/>' +
+        '<circle cx="90" cy="140" r="10" fill="' + s2 + '" fill-opacity=".38" class="bm-fs-float"/>' +
+        bmFsRubElHizb_(90, 140, 40, s1, "bm-fs-spin") +
+      '</g></svg>';
+    }
+    /* dome */
+    return '<svg viewBox="0 0 180 280" fill="none"><g' + mir + ' class="bm-fs-float">' +
+      '<path d="M90 42 V58 M85 48 A8 8 0 1 0 95 48" stroke="' + s2 + '" stroke-width="1.5"/>' +
+      '<path d="M40 165 Q40 94 90 66 Q140 94 140 165 Z" fill="' + s1 + '" fill-opacity=".14" stroke="' + s1 + '" stroke-width="1.5" stroke-opacity=".68"/>' +
+      '<rect x="46" y="165" width="88" height="70" stroke="' + s2 + '" stroke-width="1.3" stroke-opacity=".48"/>' +
+      '<path d="M74 235 V195 Q90 176 106 195 V235" stroke="' + s2 + '" stroke-width="1.3" stroke-opacity=".65"/>' +
+    '</g></svg>';
+  }
+
+  function bmApplyFsBgAnim_(fs, surah) {
+    if (!fs) return;
+    var s = Math.max(1, Math.min(114, parseInt(surah, 10) || 1));
+    var pal = FS_ISLAMIC_PALETTES[(s - 1) % FS_ISLAMIC_PALETTES.length];
+    var tIdx = FS_THEME_MAP[s] !== undefined ? FS_THEME_MAP[s] : ((s * 5 + 3) % FS_THEME_NAMES.length);
+    var theme = FS_THEME_NAMES[tIdx];
+    var dur = 13 + (s % 7);
+    var rotDur = 24 + (s % 11) * 2;
+    var rotDir = s % 2 === 0 ? "reverse" : "normal";
+
+    fs.setAttribute("data-anim-surah", String(s));
+    var layer = $id_("bmFsBgAnim");
+    if (!layer) return;
+    layer.setAttribute("data-theme-name", theme);
+    layer.style.setProperty("--fs-c1", pal.c1);
+    layer.style.setProperty("--fs-c2", pal.c2);
+    layer.style.setProperty("--fs-glow", pal.glow);
+    layer.style.setProperty("--fs-star", pal.s2);
+    layer.style.setProperty("--fs-dur", dur + "s");
+    layer.style.setProperty("--fs-rot-dur", rotDur + "s");
+    layer.style.setProperty("--fs-rot-dur2", (rotDur + 9) + "s");
+    layer.style.setProperty("--fs-rot-dir", rotDir);
+
+    var motesHtml = "";
+    var glyph = (s % 3 === 0) ? "✦" : ((s % 3 === 1) ? "۞" : "✧");
+    for (var i = 0; i < 8; i++) {
+      var isLeft = i % 2 === 0;
+      var xPct = 4 + ((s * 7 + i * 5) % 12);
+      var yPct = 14 + ((s * 11 + i * 19) % 70);
+      var mDur = 7 + ((s + i) % 5);
+      var mDel = -((i * 1.4) % mDur).toFixed(1);
+      var fSz = 12 + ((s + i) % 8);
+      motesHtml += '<span class="bm-fs-mote" style="' + (isLeft ? "left:" : "right:") + xPct + '%;top:' + yPct + '%;font-size:' + fSz + 'px;--m-dur:' + mDur + 's;--m-del:' + mDel + 's">' + glyph + '</span>';
+    }
+
+    layer.innerHTML =
+      '<div class="bm-fs-aura-l"></div>' +
+      '<div class="bm-fs-aura-r"></div>' +
+      '<div class="bm-fs-halo"></div>' +
+      '<div class="bm-fs-orn-l">' + bmFsBuildSceneSvg_(theme, pal.s1, pal.s2, "l", s) + '</div>' +
+      '<div class="bm-fs-orn-r">' + bmFsBuildSceneSvg_(theme, pal.s1, pal.s2, "r", s) + '</div>' +
+      '<div class="bm-fs-motes">' + motesHtml + '</div>';
+  }
+
   function bmOpenFullscreenQuran_() {
     bmCloseFullscreenQuran_();
     bmQS.fsOpen = true;
@@ -12340,7 +12641,9 @@ function _tProfitApproval() {
     }).join("");
     var fs = document.createElement("div");
     fs.id = "bmIftarQuranScreen";
+    fs.className = (bmQS.playing ? "is-playing " : "") + (!bmQS.animEnabled ? "anim-off" : "");
     fs.innerHTML = [
+      '<div class="bm-fs-bg-anim" id="bmFsBgAnim" aria-hidden="true"></div>',
       '<div class="bm-fs-top">',
         '<div class="bm-fs-bar">',
           '<div class="bm-fs-mode-btns">',
@@ -12351,6 +12654,7 @@ function _tProfitApproval() {
           '<div class="bm-fs-top-btns">',
             '<button type="button" class="bm-fs-btn icon bm-num-ui" id="bmFsFontMinus" aria-label="ফন্ট ছোট">A-</button>',
             '<button type="button" class="bm-fs-btn icon bm-num-ui" id="bmFsFontPlus" aria-label="ফন্ট বড়">A+</button>',
+            '<button type="button" class="bm-fs-btn icon' + (bmQS.animEnabled ? " on" : "") + '" id="bmFsAnimBtn" aria-label="ব্যাকগ্রাউন্ড এনিমেশন"><i class="fas fa-star-and-crescent"></i></button>',
             '<button type="button" class="bm-fs-btn icon" id="bmFsWakeBtn" aria-label="স্ক্রিন চালু রাখুন"><i class="fas fa-sun"></i></button>',
             '<button type="button" class="bm-fs-btn" id="bmFsCloseBtn" aria-label="সাধারণ স্ক্রিন"><i class="fas fa-compress"></i> সাধারণ</button>',
           '</div>',
@@ -12393,6 +12697,7 @@ function _tProfitApproval() {
       '</div>'
     ].join("");
     document.body.appendChild(fs);
+    bmApplyFsBgAnim_(fs, bmQS.surah);
     bmFetchSurah_(bmQS.surah).then(bmUpdateQuranViews_).catch(bmUpdateQuranViews_);
     bmTick_();
 
@@ -12409,6 +12714,7 @@ function _tProfitApproval() {
     $id_("bmFsCloseBtn").onclick = bmCloseFullscreenQuran_;
     $id_("bmFsFontMinus").onclick = function(){ bmQS.fontScale = Math.max(0.8, +(bmQS.fontScale - 0.1).toFixed(1)); bmSaveQuranPref_(); bmUpdateQuranViews_(); };
     $id_("bmFsFontPlus").onclick = function(){ bmQS.fontScale = Math.min(1.4, +(bmQS.fontScale + 0.1).toFixed(1)); bmSaveQuranPref_(); bmUpdateQuranViews_(); };
+    $id_("bmFsAnimBtn").onclick = function(){ bmQS.animEnabled = !bmQS.animEnabled; bmSaveQuranPref_(); bmUpdateQuranViews_(); };
     $id_("bmFsWakeBtn").onclick = function(){ bmPS.wakeLock ? bmReleaseWakeLock_() : bmRequestWakeLock_(); };
     $id_("bmFsSurahSel").onchange = function(){
       bmQS.surah = parseInt(this.value, 10) || 1; bmQS.ayah = 1; bmSaveQuranPref_();
@@ -18671,6 +18977,11 @@ function _tProfitApproval() {
       background: radial-gradient(circle at top,#eff6ff 0%,#f8fafc 72%) !important;
       color: #0f172a !important;
     }
+    html[data-theme="light"] #bmIftarQuranScreen .bm-fs-bg-anim { opacity: .22 !important; }
+    html[data-theme="light"] #bmIftarQuranScreen.is-playing .bm-fs-bg-anim { opacity: .52 !important; }
+    html[data-theme="light"] #bmIftarQuranScreen .bm-fs-orn-l,
+    html[data-theme="light"] #bmIftarQuranScreen .bm-fs-orn-r { filter: brightness(.72) saturate(1.25); }
+    html[data-theme="light"] #bmIftarQuranScreen .bm-fs-mote { color: #b45309 !important; }
     html[data-theme="light"] #bmIftarQuranScreen .bm-fs-top,
     html[data-theme="light"] #bmIftarQuranScreen .bm-fs-dock {
       border-color: #cbd5e1 !important;
