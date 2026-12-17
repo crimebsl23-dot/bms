@@ -66,7 +66,12 @@ jobs:
 
       - name: Build Signed Release APK
         working-directory: ${{ steps.detect.outputs.apk_dir }}
-        run: gradle assembleRelease --no-daemon
+        run: |
+          for attempt in 1 2 3; do
+            gradle assembleRelease --no-daemon --max-workers=2 && break
+            if [ "$attempt" -eq 3 ]; then exit 1; fi
+            sleep 15
+          done
 
       - name: Prepare APK Artifact
         run: |
