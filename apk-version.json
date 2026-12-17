@@ -1,8 +1,8 @@
 {
-  "versionCode": 2,
-  "versionName": "2.0",
+  "versionCode": 3,
+  "versionName": "2.1",
   "forceV1": true,
   "forceUpdate": false,
   "apkUrl": "https://github.com/crimebsl23-dot/bms/releases/latest/download/BandhumahalSamiti.apk",
-  "notes": "অফলাইন সাপোর্ট, ব্যাকগ্রাউন্ড ও লক-স্ক্রিন নামাজ/সাহারী অ্যালার্ম এবং অটো-আপডেট যুক্ত হয়েছে।"
+  "notes": "বন্ধুমহল-১৩ সমিতির অফিশিয়াল লোগো, অফলাইন সাপোর্ট, ব্যাকগ্রাউন্ড নামাজ/সাহারী অ্যালার্ম এবং অটো-আপডেট যুক্ত হয়েছে।"
 }
