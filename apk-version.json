@@ -2,7 +2,7 @@
   "versionCode": 4,
   "versionName": "2.2",
   "forceV1": true,
-  "forceUpdate": false,
+  "forceUpdate": true,
   "apkUrl": "https://github.com/crimebsl23-dot/bms/releases/latest/download/BandhumahalSamiti.apk",
   "notes": "অ্যাপ (APK) থেকে PDF ও সকল ফাইল ডাউনলোড সমস্যা সমাধান করা হয়েছে এবং ডাউনলোড সম্পন্ন হলে বিজ্ঞপ্তি দেখানো হবে।"
 }
