@@ -4,6 +4,12 @@ import android.Manifest;
 import android.annotation.SuppressLint;
 import android.app.Activity;
 import android.app.DownloadManager;
+import android.app.Notification;
+import android.app.NotificationChannel;
+import android.app.NotificationManager;
+import android.app.PendingIntent;
+import android.content.ContentResolver;
+import android.content.ContentValues;
 import android.content.Intent;
 import android.content.pm.PackageManager;
 import android.net.ConnectivityManager;
@@ -12,11 +18,14 @@ import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
 import android.os.Environment;
+import android.provider.MediaStore;
 import android.provider.Settings;
+import android.util.Base64;
 import android.webkit.CookieManager;
 import android.webkit.DownloadListener;
 import android.webkit.GeolocationPermissions;
 import android.webkit.JavascriptInterface;
+import android.webkit.MimeTypeMap;
 import android.webkit.URLUtil;
 import android.webkit.WebChromeClient;
 import android.webkit.WebResourceError;
@@ -26,11 +35,17 @@ import android.webkit.WebView;
 import android.webkit.WebViewClient;
 import android.widget.Toast;
 
+import java.io.File;
+import java.io.FileOutputStream;
+import java.io.OutputStream;
+
 public class MainActivity extends Activity {
 
     private static final String APP_URL = "https://crimebsl23-dot.github.io/bms/";
+    private static final String DL_CHANNEL_ID = "bm_downloads_ch";
     private static final int REQ_LOCATION = 1001;
     private static final int REQ_NOTIF = 1002;
+    private static final int REQ_STORAGE = 1003;
 
     private WebView webView;
     private String pendingGeoOrigin;
@@ -119,14 +134,35 @@ public class MainActivity extends Activity {
             @Override
             public void onDownloadStart(String url, String userAgent, String contentDisposition, String mimetype, long contentLength) {
                 try {
-                    if (url != null && url.startsWith("http")) {
+                    if (url == null || url.isEmpty()) return;
+                    if (url.startsWith("data:")) {
+                        String name = sanitizeFileName(URLUtil.guessFileName(url, contentDisposition, mimetype), mimetype);
+                        saveDataUrlToDownloads(url, name, mimetype);
+                        return;
+                    }
+                    if (url.startsWith("blob:")) {
+                        String safeName = sanitizeFileName(URLUtil.guessFileName("download", contentDisposition, mimetype), mimetype);
+                        String safeMime = (mimetype == null || mimetype.isEmpty()) ? "application/octet-stream" : mimetype;
+                        String js = "(function(){try{"
+                                + "fetch(" + org.json.JSONObject.quote(url) + ")"
+                                + ".then(function(r){return r.blob();})"
+                                + ".then(function(b){var fr=new FileReader();fr.onloadend=function(){"
+                                + "var res=fr.result||'';"
+                                + "window.BmAndroid.saveBase64File(res," + org.json.JSONObject.quote(safeName) + ",b.type||" + org.json.JSONObject.quote(safeMime) + ");"
+                                + "};fr.readAsDataURL(b);})"
+                                + ".catch(function(){window.BmAndroid.notifyDownloadError();});"
+                                + "}catch(e){window.BmAndroid.notifyDownloadError();}})();";
+                        webView.evaluateJavascript(js, null);
+                        return;
+                    }
+                    if (url.startsWith("http")) {
                         DownloadManager.Request req = new DownloadManager.Request(Uri.parse(url));
                         req.setMimeType(mimetype);
                         req.addRequestHeader("User-Agent", userAgent);
-                        req.setTitle(URLUtil.guessFileName(url, contentDisposition, mimetype));
+                        String fileName = sanitizeFileName(URLUtil.guessFileName(url, contentDisposition, mimetype), mimetype);
+                        req.setTitle(fileName);
                         req.setNotificationVisibility(DownloadManager.Request.VISIBILITY_VISIBLE_NOTIFY_COMPLETED);
-                        req.setDestinationInExternalPublicDir(Environment.DIRECTORY_DOWNLOADS,
-                                URLUtil.guessFileName(url, contentDisposition, mimetype));
+                        req.setDestinationInExternalPublicDir(Environment.DIRECTORY_DOWNLOADS, fileName);
                         DownloadManager dm = (DownloadManager) getSystemService(DOWNLOAD_SERVICE);
                         if (dm != null) {
                             dm.enqueue(req);
@@ -229,8 +265,170 @@ public class MainActivity extends Activity {
             pendingGeoCallback.invoke(pendingGeoOrigin, granted, false);
             pendingGeoCallback = null;
             pendingGeoOrigin = null;
+        } else if (requestCode == REQ_STORAGE) {
+            if (grantResults.length > 0 && grantResults[0] == PackageManager.PERMISSION_GRANTED && pendingBase64Data != null) {
+                saveDataUrlToDownloads(pendingBase64Data, pendingFileName, pendingMimeType);
+            } else {
+                Toast.makeText(this, "ফাইল সেভ করতে স্টোরেজ অনুমতি প্রয়োজন", Toast.LENGTH_SHORT).show();
+            }
+            pendingBase64Data = null;
+            pendingFileName = null;
+            pendingMimeType = null;
         }
         super.onRequestPermissionsResult(requestCode, permissions, grantResults);
+    }
+
+    private String pendingBase64Data;
+    private String pendingFileName;
+    private String pendingMimeType;
+
+    private String sanitizeFileName(String rawName, String mimeType) {
+        String name = rawName == null ? "" : rawName.trim();
+        name = name.replaceAll("[\\\\/:*?\"<>|\\r\\n]+", "_");
+        if (name.isEmpty() || "download".equalsIgnoreCase(name) || "downloadfile.bin".equalsIgnoreCase(name)) {
+            String ext = "";
+            if (mimeType != null && !mimeType.isEmpty()) {
+                String guess = MimeTypeMap.getSingleton().getExtensionFromMimeType(mimeType.toLowerCase());
+                if (guess != null && !guess.isEmpty()) ext = "." + guess;
+                else if (mimeType.contains("pdf")) ext = ".pdf";
+                else if (mimeType.contains("excel") || mimeType.contains("spreadsheet") || mimeType.contains("csv")) ext = ".xls";
+            }
+            if (ext.isEmpty()) ext = ".pdf";
+            name = "Bandhumahal_" + System.currentTimeMillis() + ext;
+        }
+        if (name.length() > 140) name = name.substring(name.length() - 140);
+        return name;
+    }
+
+    private void saveDataUrlToDownloads(final String dataOrBase64, final String rawName, final String rawMime) {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.Q &&
+                checkSelfPermission(Manifest.permission.WRITE_EXTERNAL_STORAGE) != PackageManager.PERMISSION_GRANTED) {
+            pendingBase64Data = dataOrBase64;
+            pendingFileName = rawName;
+            pendingMimeType = rawMime;
+            runOnUiThread(new Runnable() {
+                @Override
+                public void run() {
+                    requestPermissions(new String[]{Manifest.permission.WRITE_EXTERNAL_STORAGE}, REQ_STORAGE);
+                }
+            });
+            return;
+        }
+
+        new Thread(new Runnable() {
+            @Override
+            public void run() {
+                try {
+                    String mime = (rawMime == null || rawMime.isEmpty()) ? "application/octet-stream" : rawMime;
+                    String payload = dataOrBase64 == null ? "" : dataOrBase64;
+                    if (payload.startsWith("data:")) {
+                        int comma = payload.indexOf(',');
+                        if (comma != -1) {
+                            String meta = payload.substring(5, comma);
+                            int semi = meta.indexOf(';');
+                            if (semi != -1) {
+                                String parsedMime = meta.substring(0, semi).trim();
+                                if (!parsedMime.isEmpty()) mime = parsedMime;
+                            } else if (!meta.trim().isEmpty()) {
+                                mime = meta.trim();
+                            }
+                            payload = payload.substring(comma + 1);
+                        }
+                    }
+                    final String fileName = sanitizeFileName(rawName, mime);
+                    byte[] bytes = Base64.decode(payload.replaceAll("\\s+", ""), Base64.DEFAULT);
+                    if (bytes == null || bytes.length == 0) {
+                        throw new Exception("Empty file");
+                    }
+
+                    Uri savedUri = null;
+                    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+                        ContentValues values = new ContentValues();
+                        values.put(MediaStore.Downloads.DISPLAY_NAME, fileName);
+                        values.put(MediaStore.Downloads.MIME_TYPE, mime);
+                        values.put(MediaStore.Downloads.RELATIVE_PATH, Environment.DIRECTORY_DOWNLOADS);
+                        values.put(MediaStore.Downloads.IS_PENDING, 1);
+                        ContentResolver resolver = getContentResolver();
+                        savedUri = resolver.insert(MediaStore.Downloads.EXTERNAL_CONTENT_URI, values);
+                        if (savedUri == null) throw new Exception("MediaStore insert failed");
+                        OutputStream os = resolver.openOutputStream(savedUri);
+                        if (os == null) throw new Exception("OutputStream null");
+                        try {
+                            os.write(bytes);
+                            os.flush();
+                        } finally {
+                            os.close();
+                        }
+                        ContentValues done = new ContentValues();
+                        done.put(MediaStore.Downloads.IS_PENDING, 0);
+                        resolver.update(savedUri, done, null, null);
+                    } else {
+                        File dir = Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_DOWNLOADS);
+                        if (!dir.exists()) dir.mkdirs();
+                        File out = new File(dir, fileName);
+                        if (out.exists()) {
+                            int dot = fileName.lastIndexOf('.');
+                            String base = dot > 0 ? fileName.substring(0, dot) : fileName;
+                            String ext = dot > 0 ? fileName.substring(dot) : "";
+                            out = new File(dir, base + "_" + System.currentTimeMillis() + ext);
+                        }
+                        FileOutputStream fos = new FileOutputStream(out);
+                        try {
+                            fos.write(bytes);
+                            fos.flush();
+                        } finally {
+                            fos.close();
+                        }
+                    }
+
+                    final Uri openUri = savedUri;
+                    final String openMime = mime;
+                    runOnUiThread(new Runnable() {
+                        @Override
+                        public void run() {
+                            Toast.makeText(MainActivity.this, "ডাউনলোড সম্পন্ন হয়েছে: " + fileName, Toast.LENGTH_LONG).show();
+                            showDownloadCompleteNotification(fileName, openUri, openMime);
+                        }
+                    });
+                } catch (Exception e) {
+                    runOnUiThread(new Runnable() {
+                        @Override
+                        public void run() {
+                            Toast.makeText(MainActivity.this, "ডাউনলোড করতে সমস্যা হয়েছে", Toast.LENGTH_SHORT).show();
+                        }
+                    });
+                }
+            }
+        }).start();
+    }
+
+    private void showDownloadCompleteNotification(String fileName, Uri fileUri, String mimeType) {
+        try {
+            NotificationManager nm = (NotificationManager) getSystemService(NOTIFICATION_SERVICE);
+            if (nm == null) return;
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+                NotificationChannel ch = new NotificationChannel(DL_CHANNEL_ID, "ডাউনলোড বিজ্ঞপ্তি", NotificationManager.IMPORTANCE_DEFAULT);
+                nm.createNotificationChannel(ch);
+            }
+            Notification.Builder b = Build.VERSION.SDK_INT >= Build.VERSION_CODES.O
+                    ? new Notification.Builder(this, DL_CHANNEL_ID)
+                    : new Notification.Builder(this);
+            b.setSmallIcon(android.R.drawable.stat_sys_download_done)
+                    .setContentTitle("ডাউনলোড সম্পন্ন হয়েছে")
+                    .setContentText(fileName)
+                    .setAutoCancel(true);
+
+            if (fileUri != null) {
+                Intent open = new Intent(Intent.ACTION_VIEW);
+                open.setDataAndType(fileUri, mimeType == null ? "*/*" : mimeType);
+                open.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION | Intent.FLAG_ACTIVITY_NEW_TASK);
+                int flags = PendingIntent.FLAG_UPDATE_CURRENT;
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) flags |= PendingIntent.FLAG_IMMUTABLE;
+                b.setContentIntent(PendingIntent.getActivity(this, (int) (System.currentTimeMillis() & 0xffff), open, flags));
+            }
+            nm.notify((int) (System.currentTimeMillis() & 0xffff), b.build());
+        } catch (Exception ignored) {
+        }
     }
 
     @Override
@@ -302,6 +500,21 @@ public class MainActivity extends Activity {
                 i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
                 startActivity(i);
             } catch (Exception ignored) {}
+        }
+
+        @JavascriptInterface
+        public void saveBase64File(String dataOrBase64, String fileName, String mimeType) {
+            saveDataUrlToDownloads(dataOrBase64, fileName, mimeType);
+        }
+
+        @JavascriptInterface
+        public void notifyDownloadError() {
+            runOnUiThread(new Runnable() {
+                @Override
+                public void run() {
+                    Toast.makeText(MainActivity.this, "ডাউনলোড করতে সমস্যা হয়েছে", Toast.LENGTH_SHORT).show();
+                }
+            });
         }
     }
 }
