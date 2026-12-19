@@ -1334,7 +1334,8 @@ window.onload = async function() {
             const sd = JSON.parse(sessionData);
             if (sd && sd.isLoggedIn && sd.userId && sd.userName) {
                 _applyLoginState(sd);
-                fetchDashboardData();
+                const hadCache = _paintCachedPrivateDashboard(sd.userId);
+                fetchDashboardData(true, hadCache);
                 return;
             }
         } catch(e) {
@@ -1349,9 +1350,12 @@ window.onload = async function() {
         try {
             const pd = JSON.parse(atob(persistRaw));
             if (pd && pd.u && pd.p) {
+                // ক্যাশ থেকে ইনস্ট্যান্ট ডাটা দেখাও এবং checkLogin-এর সাথে সমান্তরালে (parallel) ফ্রেশ ডাটা আনো
+                const hadCache = _paintCachedPrivateDashboard(pd.u);
+                fetchDashboardData(true, hadCache);
                 google.script.run
                     .withSuccessHandler(res => {
-                        if (res.success) {
+                        if (res && res.success) {
                             const sessionPayload = {
                                 isLoggedIn : true,
                                 userId     : res.id,
@@ -1362,30 +1366,50 @@ window.onload = async function() {
                             };
                             sessionStorage.setItem(SS_KEY, JSON.stringify(sessionPayload));
                             _applyLoginState(sessionPayload);
+                            if (_dbCache.data) {
+                                _savePrivateDashCache(res.id, _dbCache.data);
+                                updateDashboardUI(_dbCache.data);
+                            } else {
+                                _paintCachedPrivateDashboard(res.id);
+                            }
                             google.script.run.logActivity(res.id, res.name, "LOGIN", "অটো লগইন (Remember Me)");
-                            fetchDashboardData();
-                        } else if (res.otpRequired) {
-                            // নতুন: সুপার এডমিনের ৩০ দিনের OTP আবার লাগবে -- অটো লগইন এখানে থেমে যাবে,
-                            // ইউজারকে ম্যানুয়ালি লগইন মোডাল থেকে OTP দিয়ে লগইন করতে হবে।
-                            fetchDashboardData();
+                            if (!_dbCache.inflight && (Date.now() - _dbCache.ts) >= 60000) {
+                                fetchDashboardData(true, true);
+                            }
+                        } else if (res && res.otpRequired) {
+                            // সুপার এডমিনের OTP যাচাই বাকি — আর্থিক ক্যাশ মুছে লক করে দাও
+                            isAdminLoggedIn = false;
+                            _clearPrivateDashCache();
+                            _lockFinancialCards();
+                            if (!_dbCache.data && !_dbCache.inflight) fetchDashboardData(false, true);
                         } else {
-                            // পাসওয়ার্ড বদলে গেছে — persistent data মুছো
+                            // পাসওয়ার্ড বদলে গেছে — persistent data ও ক্যাশ মুছো
+                            isAdminLoggedIn = false;
                             localStorage.removeItem(LS_PERSIST);
                             localStorage.removeItem(RM_KEY);
-                            fetchDashboardData();
+                            _clearPrivateDashCache();
+                            _lockFinancialCards();
+                            if (!_dbCache.data && !_dbCache.inflight) fetchDashboardData(false, true);
                         }
                     })
-                    .withFailureHandler(() => fetchDashboardData())
+                    .withFailureHandler(() => {
+                        // সার্ভার সংযোগ ব্যর্থ হলে যদি ফ্রেশ ক্যাশ না থাকে তবে লক রাখো
+                        if (!hadCache) _lockFinancialCards();
+                    })
                     .checkLogin(pd.u, pd.p, getOrCreateDeviceId(), await getDeviceLabel(), true); // true = অটো লগইন, মেইল পাঠাবে না
                 return;
             }
         } catch(e) {
             localStorage.removeItem(LS_PERSIST);
+            _clearPrivateDashCache();
         }
     }
 
-    // ── ধাপ ৩: কিছু না পেলে শুধু ড্যাশবোর্ড লোড করো ───────────────
-    fetchDashboardData();
+    // ── ধাপ ৩: লগইন নেই (গেস্ট) — কখনোই আর্থিক ক্যাশ দেখানো হবে না ──
+    _clearPrivateDashCache();
+    _lockFinancialCards();
+    const hadMembers = _applyPublicMembersCache();
+    fetchDashboardData(false, hadMembers);
 };
 
 // ══════════════════════════════════════════════════════════════
@@ -1522,6 +1546,7 @@ function loadSuperAdminSecurityControls() {
         if (res && res.sessionExpired) {
             sessionStorage.removeItem(SS_KEY);
             localStorage.removeItem(LS_PERSIST);
+            _clearPrivateDashCache();
             toast("⚠️ আপনার সেশন বাতিল হয়েছে বা মেয়াদ শেষ — আবার লগইন করুন।");
             setTimeout(() => location.reload(), 900);
             return;
@@ -1555,6 +1580,7 @@ async function revokeSuperAdminOtherDevicesUI() {
             if (res && res.sessionExpired) {
                 sessionStorage.removeItem(SS_KEY);
                 localStorage.removeItem(LS_PERSIST);
+                _clearPrivateDashCache();
                 toast("⚠️ সেশনের মেয়াদ শেষ, আবার লগইন করুন।");
                 setTimeout(() => location.reload(), 900);
                 return;
@@ -1629,24 +1655,139 @@ function toggleSecuritySettingUI(key) {
         .saveSecurityControlSettings(currentAdminId, currentSessionToken, next);
 }
 
-// Dashboard 5-minute client-side cache
-const _dbCache = { data: null, ts: 0 };
-function fetchDashboardData(force) {
+// ══════════════════════════════════════════════════════════════
+// নিরাপদ লোকাল ক্যাশ (Stale-While-Revalidate)
+// • লগইন থাকা ইউজারের সর্বশেষ ডাটা ইনস্ট্যান্ট দেখায় + ব্যাকগ্রাউন্ডে চুপিচুপি আপডেট করে
+// • লগআউট / সেশন বাতিল / OTP বাকি / গেস্ট ভিজিটর — কখনোই আর্থিক ডাটা দেখায় না
+// ══════════════════════════════════════════════════════════════
+const LS_DASH_CACHE = "bm2013_dash_cache_v1";
+const LS_PUB_MEMBERS_CACHE = "bm2013_pub_members_v1";
+const DASH_CACHE_MAX_AGE_MS = 30 * 24 * 60 * 60 * 1000;
+const DASH_FIELDS = [
+    "members", "kisti", "previousDueCollection", "fineCollection",
+    "jomiIn", "rinIn", "rinGiven", "otherExpense",
+    "landProfit", "totalSavings", "memberInvestTotal", "currentInvest", "investProfit",
+    "societyProfitBalance"
+];
+const _dbCache = { data: null, ts: 0, inflight: false, pendingSilent: false };
+
+function _normCacheUid(uid) {
+    return String(uid || "").trim().toLowerCase();
+}
+function _savePublicMembersCache(membersVal) {
+    if (membersVal == null || membersVal === "" || String(membersVal).includes("লোড")) return;
+    try {
+        localStorage.setItem(LS_PUB_MEMBERS_CACHE, JSON.stringify({ members: String(membersVal), ts: Date.now() }));
+    } catch (e) {}
+}
+function _applyPublicMembersCache() {
+    try {
+        const raw = localStorage.getItem(LS_PUB_MEMBERS_CACHE);
+        if (!raw) return false;
+        const c = JSON.parse(raw);
+        const el = document.getElementById("members");
+        if (c && c.members && el) {
+            if (el.innerText.trim() !== String(c.members).trim()) el.innerText = String(c.members);
+            el.classList.remove("loading-pulse", "pm-skel");
+            return true;
+        }
+    } catch (e) {}
+    return false;
+}
+function _savePrivateDashCache(userId, data) {
+    if (!isAdminLoggedIn || !userId || !data || data.error) return;
+    try {
+        localStorage.setItem(LS_DASH_CACHE, JSON.stringify({
+            userId: _normCacheUid(userId),
+            ts: Date.now(),
+            data: data
+        }));
+    } catch (e) {}
+}
+function _readPrivateDashCache(expectedUserId) {
+    const uid = _normCacheUid(expectedUserId);
+    if (!uid) return null;
+    try {
+        const raw = localStorage.getItem(LS_DASH_CACHE);
+        if (!raw) return null;
+        const c = JSON.parse(raw);
+        if (!c || !c.data || c.data.error) return null;
+        if (_normCacheUid(c.userId) !== uid) return null;
+        if (!c.ts || (Date.now() - c.ts) > DASH_CACHE_MAX_AGE_MS) {
+            localStorage.removeItem(LS_DASH_CACHE);
+            return null;
+        }
+        return c.data;
+    } catch (e) {
+        return null;
+    }
+}
+function _clearPrivateDashCache() {
+    try { localStorage.removeItem(LS_DASH_CACHE); } catch (e) {}
+}
+function _lockFinancialCards() {
+    DASH_FIELDS.forEach(field => {
+        if (field === "members") return;
+        const el = document.getElementById(field);
+        if (el) {
+            el.innerHTML = '<span style="font-size: 14px; font-weight: normal; color: #64748b; opacity: 0.8;">সুরক্ষিত</span>';
+            el.classList.remove("loading-pulse", "pm-skel");
+        }
+    });
+}
+function _paintCachedPrivateDashboard(userId) {
+    const cached = _readPrivateDashCache(userId);
+    if (!cached) {
+        _applyPublicMembersCache();
+        return false;
+    }
+    _dbCache.data = cached;
+    // _dbCache.ts = 0 রাখি যাতে ব্যাকগ্রাউন্ডে ফ্রেশ ডাটা আনার কাজ বন্ধ না হয়
+    updateDashboardUI(cached, true);
+    return true;
+}
+
+function fetchDashboardData(force, silent) {
     const now = Date.now();
-    if (!force && _dbCache.data && (now - _dbCache.ts) < 300000) {
+    if (!force && _dbCache.data && _dbCache.ts > 0 && (now - _dbCache.ts) < 300000) {
         updateDashboardUI(_dbCache.data);
         return;
     }
+    if (_dbCache.inflight) return;
+    _dbCache.inflight = true;
+    _dbCache.pendingSilent = !!silent;
     google.script.run
         .withSuccessHandler(data => {
-            _dbCache.data = data;
-            _dbCache.ts = Date.now();
-            updateDashboardUI(data);
+            _dbCache.inflight = false;
+            const wasSilent = _dbCache.pendingSilent;
+            _dbCache.pendingSilent = false;
+            if (data && !data.error) {
+                _dbCache.data = data;
+                _dbCache.ts = Date.now();
+                _savePublicMembersCache(data.members);
+                if (isAdminLoggedIn && currentAdminId) {
+                    _savePrivateDashCache(currentAdminId, data);
+                }
+            }
+            let _allowPreview = false;
+            if (wasSilent && !isAdminLoggedIn) {
+                try {
+                    const _pr = localStorage.getItem(LS_PERSIST);
+                    if (_pr) {
+                        const _pd = JSON.parse(atob(_pr));
+                        if (_pd && _pd.u && _readPrivateDashCache(_pd.u) !== null) _allowPreview = true;
+                    }
+                } catch (e) {}
+            }
+            updateDashboardUI(data, _allowPreview);
         })
         .withFailureHandler(err => {
+            _dbCache.inflight = false;
+            const wasSilent = _dbCache.pendingSilent;
+            _dbCache.pendingSilent = false;
             const el = document.getElementById("members");
             if (el && el.innerText === "লোড হচ্ছে...") el.innerText = "লোড হয়নি ⚠";
-            toast("ড্যাশবোর্ড ডেটা লোড করতে সমস্যা হয়েছে।");
+            if (!wasSilent) toast("ড্যাশবোর্ড ডেটা লোড করতে সমস্যা হয়েছে।");
         })
         .getDashboardData();
 }
@@ -1662,15 +1803,19 @@ function _setLogoutButton(userId, userName) {
             // sessionStorage মুছো
             sessionStorage.removeItem(SS_KEY);
 
-            // Persistent login-ও মুছো
+            // Persistent login ও প্রাইভেট ড্যাশবোর্ড ক্যাশ-ও মুছো
             localStorage.removeItem(LS_PERSIST);
             localStorage.removeItem(RM_KEY);
+            _clearPrivateDashCache();
+            _dbCache.data = null;
+            _dbCache.ts = 0;
 
             isAdminLoggedIn = false;
             currentAdminId  = null;
             userPermissions = [];
             currentSessionToken = null;
             _syncSecurityPanelsUI();
+            _lockFinancialCards();
 
             document.getElementById("adminPanel").style.display = "none";
             document.getElementById("admin-content-area").innerHTML = "";
@@ -1678,7 +1823,7 @@ function _setLogoutButton(userId, userName) {
                 '<i class="fas fa-user-shield"></i> এডমিন লগইন';
             document.getElementById("loginBtn").onclick = showLoginModal;
 
-            fetchDashboardData(true);
+            fetchDashboardData(true, true);
         }
     };
 }
@@ -1687,37 +1832,33 @@ function _setLogoutButton(userId, userName) {
  * ড্যাশবোর্ড UI আপডেট করার ফাংশন (ক্লিন ও প্রফেশনাল ভার্সন)
  * লগইন না থাকলে তথ্য লুকিয়ে রেখে শুধু "সুরক্ষিত" দেখাবে
  */
-function updateDashboardUI(data) {
-    if (data.error) { 
-        console.error("Data Error:", data.message);
-        // এরর হলেও members element আপডেট করো যাতে আর "লোড হচ্ছে..." না থাকে
+function updateDashboardUI(data, allowCachedPreview) {
+    if (!data || data.error) {
+        if (data && data.error) console.error("Data Error:", data.message);
         const membersEl = document.getElementById("members");
-        if (membersEl) membersEl.innerText = "লোড হয়নি ⚠";
-        return; 
+        if (membersEl && membersEl.innerText.includes("লোড")) membersEl.innerText = "লোড হয়নি ⚠";
+        return;
     }
 
-    const fields = [
-        "members", "kisti", "previousDueCollection", "fineCollection", 
-        "jomiIn", "rinIn", "rinGiven", "otherExpense", 
-        "landProfit", "totalSavings", "memberInvestTotal", "currentInvest", "investProfit", 
-        "societyProfitBalance"
-    ];
-
-    fields.forEach(field => {
+    const showFinancial = !!isAdminLoggedIn || !!allowCachedPreview;
+    DASH_FIELDS.forEach(field => {
         const element = document.getElementById(field);
-        if (element) {
-            if (field === "members") {
-                element.innerText = (data[field] != null && data[field] !== "") ? data[field] : "তথ্য নেই";
-            } else {
-                if (isAdminLoggedIn) {
-                    element.innerText = data[field] || "৳ ০";
-                    element.style.fontSize = "1.8rem";
-                } else {
-                    element.innerHTML = '<span style="font-size: 14px; font-weight: normal; color: #64748b; opacity: 0.8;">সুরক্ষিত</span>';
+        if (!element) return;
+        if (field === "members") {
+            const nextM = (data[field] != null && data[field] !== "") ? String(data[field]) : "তথ্য নেই";
+            if (element.innerText.trim() !== nextM.trim()) element.innerText = nextM;
+        } else {
+            if (showFinancial) {
+                const nextV = String(data[field] || "৳ ০");
+                if (element.innerText.trim() !== nextV.trim()) {
+                    element.innerText = nextV;
                 }
+                element.style.fontSize = "1.8rem";
+            } else {
+                element.innerHTML = '<span style="font-size: 14px; font-weight: normal; color: #64748b; opacity: 0.8;">সুরক্ষিত</span>';
             }
-            element.classList.remove('loading-pulse'); 
         }
+        element.classList.remove("loading-pulse", "pm-skel");
     });
 
     console.log("Dashboard Stats Updated Successfully.");
@@ -2334,7 +2475,14 @@ function _finishAdminLogin(res, u, p, rememberCb, msg) {
     // UI ও state এক জায়গায় আপডেট
     closeModal();
     _applyLoginState({ userId: res.id, userName: res.name, access: res.access, token: res.token });
-    fetchDashboardData();
+    if (_dbCache.data && _dbCache.ts > 0) {
+        _savePrivateDashCache(res.id, _dbCache.data);
+        updateDashboardUI(_dbCache.data);
+        if ((Date.now() - _dbCache.ts) >= 60000) fetchDashboardData(true, true);
+    } else {
+        const hadCache = _paintCachedPrivateDashboard(res.id);
+        fetchDashboardData(true, hadCache);
+    }
     google.script.run.logActivity(res.id, res.name, "LOGIN", "লগইন সফল | পারমিশন: " + (res.access || []).join(", "));
     document.getElementById("adminPanel").scrollIntoView({ behavior: 'smooth' });
 }
@@ -3258,6 +3406,7 @@ function changePasswordUI() {
                     closePwModal();
                     sessionStorage.removeItem(SS_KEY);
                     localStorage.removeItem(LS_PERSIST);
+                    _clearPrivateDashCache();
                     toast("⚠️ সেশনের মেয়াদ শেষ, আবার লগইন করুন।");
                     setTimeout(() => location.reload(), 900);
                     return;
@@ -9319,21 +9468,39 @@ function _tProfitApproval() {
   });
 
   /* ════ GAS ডেটা লোড ════════════════════════════════════ */
+  var NT_CACHE_KEY = 'bm2013_news_cache_v1';
   function ntLoadAll() {
-    /* আগে ডেমো দেখাও যাতে ফাঁকা না থাকে */
-    ntBuildTrack(NT_DEMO);
+    var cachedJson = '';
+    try {
+      var raw = localStorage.getItem(NT_CACHE_KEY);
+      if (raw) {
+        var parsed = JSON.parse(raw);
+        if (Array.isArray(parsed) && parsed.length) {
+          ntNewsItems = parsed;
+          cachedJson = raw;
+          ntBuildTrack(parsed);
+        }
+      }
+    } catch (e) {}
+    if (!cachedJson) ntBuildTrack(NT_DEMO);
 
     var hasGAS = typeof google !== 'undefined' && google.script && google.script.run;
-    if (!hasGAS) return; /* ডেমো মোডেই থাকবে */
+    if (!hasGAS) return;
 
     google.script.run
       .withSuccessHandler(function (items) {
-        ntNewsItems = items || [];
-        ntBuildTrack(ntNewsItems);
+        var fresh = items || [];
+        var freshJson = '';
+        try { freshJson = JSON.stringify(fresh); } catch (e) {}
+        if (freshJson) {
+          try { localStorage.setItem(NT_CACHE_KEY, freshJson); } catch (e) {}
+        }
+        ntNewsItems = fresh;
+        if (!cachedJson || freshJson !== cachedJson) {
+          ntBuildTrack(fresh);
+        }
       })
-      .withFailureHandler(function () {
-        /* GAS ফাংশন নেই — ডেমো চলবে */
-      })
+      .withFailureHandler(function () {})
       .ntGetNewsItems();
   }
 
