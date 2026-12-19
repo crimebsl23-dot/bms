@@ -1,4 +1,4 @@
-const CACHE_NAME = 'bms-2013-v2';
+const CACHE_NAME = 'bms-2013-v3';
 const SHELL_ASSETS = [
   './',
   './index.html',
@@ -6,7 +6,12 @@ const SHELL_ASSETS = [
   './apk-version.json',
   './pwa-192x192.png',
   './pwa-512x512.png',
-  './apple-touch-icon.png'
+  './apple-touch-icon.png',
+  './lazy/prayer_ui.js',
+  './lazy/messageCenter.js',
+  './lazy/birthday.js',
+  './lazy/downloadManager.js',
+  './lazy/adminRare.js'
 ];
 
 self.addEventListener('install', (event) => {
