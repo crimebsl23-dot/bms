@@ -471,6 +471,65 @@
     };
   })();
   </script>
+  <script id="bm-android-dl-bridge">
+  (function () {
+    /* Android APK-তে blob:/data: ফাইল ডাউনলোড ঠিকভাবে সেভ করার ব্রিজ */
+    function hasNativeDl() {
+      return !!(window.BmAndroid && typeof window.BmAndroid.saveBase64File === "function");
+    }
+    function guessMime(name, fallback) {
+      var n = String(name || "").toLowerCase();
+      if (/\.pdf$/.test(n)) return "application/pdf";
+      if (/\.xlsx$/.test(n)) return "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet";
+      if (/\.xls$/.test(n)) return "application/vnd.ms-excel";
+      if (/\.csv$/.test(n)) return "text/csv";
+      if (/\.png$/.test(n)) return "image/png";
+      if (/\.jpe?g$/.test(n)) return "image/jpeg";
+      return fallback || "application/octet-stream";
+    }
+    function sendToAndroid(href, fileName) {
+      var name = String(fileName || "").trim() || ("Bandhumahal_" + Date.now() + ".pdf");
+      if (href.indexOf("data:") === 0) {
+        try { window.BmAndroid.saveBase64File(href, name, guessMime(name, "")); return true; } catch (e) { return false; }
+      }
+      if (href.indexOf("blob:") === 0) {
+        fetch(href).then(function (r) { return r.blob(); }).then(function (b) {
+          var fr = new FileReader();
+          fr.onloadend = function () {
+            try { window.BmAndroid.saveBase64File(String(fr.result || ""), name, b.type || guessMime(name, "application/pdf")); }
+            catch (e) { if (window.BmAndroid.notifyDownloadError) window.BmAndroid.notifyDownloadError(); }
+          };
+          fr.readAsDataURL(b);
+        }).catch(function () {
+          if (window.BmAndroid.notifyDownloadError) window.BmAndroid.notifyDownloadError();
+        });
+        return true;
+      }
+      return false;
+    }
+    var origClick = HTMLAnchorElement.prototype.click;
+    HTMLAnchorElement.prototype.click = function () {
+      if (hasNativeDl()) {
+        var href = this.getAttribute("href") || this.href || "";
+        var dl = this.getAttribute("download") || this.download || "";
+        if (dl && (href.indexOf("blob:") === 0 || href.indexOf("data:") === 0)) {
+          if (sendToAndroid(href, dl)) return;
+        }
+      }
+      return origClick.apply(this, arguments);
+    };
+    document.addEventListener("click", function (e) {
+      if (!hasNativeDl()) return;
+      var a = e.target && e.target.closest ? e.target.closest("a[download]") : null;
+      if (!a) return;
+      var href = a.getAttribute("href") || a.href || "";
+      var dl = a.getAttribute("download") || a.download || "";
+      if (dl && (href.indexOf("blob:") === 0 || href.indexOf("data:") === 0)) {
+        if (sendToAndroid(href, dl)) { e.preventDefault(); e.stopPropagation(); }
+      }
+    }, true);
+  })();
+  </script>
 </head>
 <body>
   <nav class="top-nav">
