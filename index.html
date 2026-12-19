@@ -9008,6 +9008,7 @@ function _tProfitApproval() {
   line-height: 1;
   white-space: nowrap;
   will-change: transform;
+  will-change: transform;
 }
 
 /* প্রতিটি নিউজ আইটেম */
@@ -9294,8 +9295,8 @@ function _tProfitApproval() {
     if (tw > 10) {
       ntHalfW = Math.round(tw / 2);
       ntPos   = ntContEl ? ntContEl.offsetWidth : 300;
-      /* left দিয়ে শুরু — ডানদিক থেকে আসবে */
-      if (ntTrackEl) ntTrackEl.style.left = ntPos + 'px';
+      /* GPU transform দিয়ে শুরু — ডানদিক থেকে আসবে (layout thrash মুক্ত) */
+      if (ntTrackEl) ntTrackEl.style.transform = 'translate3d(' + ntPos + 'px,0,0)';
       if (!ntStarted) { ntStarted = true; ntAnimate(); }
     } else {
       setTimeout(function () { ntTryStart(attempt + 1); }, 100);
@@ -9306,12 +9307,16 @@ function _tProfitApproval() {
   function ntAnimate() {
     if (ntAnimId) cancelAnimationFrame(ntAnimId);
     (function loop() {
+      if (document.hidden) { ntAnimId = 0; return; }
       ntPos -= ntSpeed;
       if (ntHalfW > 0 && ntPos <= -ntHalfW) ntPos += ntHalfW;
-      if (ntTrackEl) ntTrackEl.style.left = ntPos + 'px';
+      if (ntTrackEl) ntTrackEl.style.transform = 'translate3d(' + ntPos.toFixed(1) + 'px,0,0)';
       ntAnimId = requestAnimationFrame(loop);
     })();
   }
+  document.addEventListener('visibilitychange', function () {
+    if (!document.hidden && ntStarted && !ntAnimId) ntAnimate();
+  });
 
   /* ════ GAS ডেটা লোড ════════════════════════════════════ */
   function ntLoadAll() {
@@ -11511,7 +11516,6 @@ function _tProfitApproval() {
       bmHideArmBar_();
     }
     ["pointerdown","keydown","touchstart"].forEach(function(ev){ document.addEventListener(ev, unlock, true); });
-    if (anyOn && !activated) bmShowArmBar_(false);
   }
 
   /* ══ ALADHAN API + LOCAL FALLBACK FETCHERS ══════════════════ */
@@ -15600,7 +15604,7 @@ function _tProfitApproval() {
     var panel = $("adminPanel");
     if (panel && window.MutationObserver) new MutationObserver(function () { check(); })
       .observe(panel, { attributes: true, attributeFilter: ["style", "class"] });
-    setInterval(check, 500);             /* লগইন (ম্যানুয়াল বা অটো/Remember Me) প্রায় সাথে সাথে ধরার জন্য — চেকটি খুব হালকা */
+    setInterval(check, 2000);            /* লগইন (ম্যানুয়াল বা অটো/Remember Me) ধরার নিরাপদ ব্যাকআপ — MutationObserver সাথে সাথে চালায় */
     setTimeout(check, 300);
   }
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", boot); else boot();
@@ -15650,12 +15654,12 @@ function _tProfitApproval() {
   #bmMcModal .mc-kisti label { font-size:12px; color:#a7f3d0; display:block; margin:6px 0 2px; }
   #bmMcModal .mc-warn { font-size:12px; color:#fbbf24; margin-top:6px; }
   #bmMcZoom { position:fixed; inset:0; z-index:4200; background:rgba(0,0,0,.92); display:flex; align-items:center; justify-content:center; cursor:zoom-out; } #bmMcZoom img { max-width:96vw; max-height:94vh; }
-  #bmMcFab { position:fixed; z-index:3900; width:56px; height:56px; border-radius:50%; border:2px solid rgba(255,255,255,.9); cursor:grab; display:none; flex-direction:column; align-items:center; justify-content:center; gap:1px;
-    background:linear-gradient(135deg,#ef4444,#b91c1c); color:#fff; box-shadow:0 8px 24px rgba(0,0,0,.55); touch-action:none; user-select:none; -webkit-user-select:none; padding:0; will-change:left,top,transform; transition:transform .18s ease, box-shadow .2s ease; }
+  #bmMcFab { position:fixed; left:0; top:0; z-index:3900; width:56px; height:56px; border-radius:50%; border:2px solid rgba(255,255,255,.9); cursor:grab; display:none; flex-direction:column; align-items:center; justify-content:center; gap:1px;
+    background:linear-gradient(135deg,#ef4444,#b91c1c); color:#fff; box-shadow:0 8px 24px rgba(0,0,0,.55); touch-action:none; user-select:none; -webkit-user-select:none; padding:0; will-change:transform; transition:scale .18s ease, box-shadow .2s ease; }
   #bmMcFab .fab-ic { font-size:20px; line-height:1; pointer-events:none; }
   #bmMcFab .fab-lbl { font-size:9px; font-weight:700; line-height:1; letter-spacing:.2px; opacity:.95; pointer-events:none; }
-  #bmMcFab.hit { transform:scale(1.13); box-shadow:0 10px 28px rgba(239,68,68,.7), 0 0 0 6px rgba(255,255,255,.35); }
-  #bmMcFab.drag { cursor:grabbing; transform:scale(1.08); transition:none; }
+  #bmMcFab.hit { scale:1.13; box-shadow:0 10px 28px rgba(239,68,68,.7), 0 0 0 6px rgba(255,255,255,.35); }
+  #bmMcFab.drag { cursor:grabbing; scale:1.08; transition:none; }
   #bmMcFab .fab-b { position:absolute; top:-5px; right:-5px; min-width:22px; height:22px; line-height:22px; padding:0 5px; border-radius:999px; background:#fff; color:#b91c1c; font:700 12px 'Noto Serif Bengali',sans-serif; border:2px solid #b91c1c; box-sizing:border-box; display:none; }
   #bmMcFab.has .fab-b { display:block; } #bmMcFab.has { animation:bmFabPulse 1.8s infinite; }
   @keyframes bmFabPulse { 0%,100% { box-shadow:0 8px 24px rgba(0,0,0,.55),0 0 0 0 rgba(255,255,255,.7); } 50% { box-shadow:0 8px 24px rgba(0,0,0,.55),0 0 0 12px rgba(255,255,255,0); } }
@@ -15759,8 +15763,7 @@ function _tProfitApproval() {
     var f = $("bmMcFab"); if (!f) return;
     var p = clampPos(x, y);
     fabMotion.x = p.x; fabMotion.y = p.y;
-    f.style.left = Math.round(p.x) + "px";
-    f.style.top = Math.round(p.y) + "px";
+    f.style.transform = "translate3d(" + Math.round(p.x) + "px," + Math.round(p.y) + "px,0)";
     return p;
   }
   function triggerWallBounce(f) {
@@ -15769,20 +15772,28 @@ function _tProfitApproval() {
     clearTimeout(fabMotion.hitTimer);
     fabMotion.hitTimer = setTimeout(function () { if (f) f.classList.remove("hit"); }, 180);
   }
+  var _fabOvTs = 0, _fabOvOpen = false;
   function shouldPauseFab() {
     if (!auth() || $("bmMcModal") || document.hidden || fabMotion.hover || fabMotion.dragging) return true;
-    try {
-      var overlays = document.querySelectorAll(".modal-overlay");
-      for (var i = 0; i < overlays.length; i++) {
-        if (window.getComputedStyle(overlays[i]).display !== "none") return true;
-      }
-    } catch (e) {}
-    return false;
+    var now = Date.now ? Date.now() : (+new Date());
+    if (now - _fabOvTs > 350) {
+      _fabOvTs = now;
+      _fabOvOpen = false;
+      try {
+        var overlays = document.querySelectorAll(".modal-overlay");
+        for (var i = 0; i < overlays.length; i++) {
+          var sd = overlays[i].style.display;
+          if (sd === "flex" || sd === "block" || sd === "grid") { _fabOvOpen = true; break; }
+        }
+      } catch (e) {}
+    }
+    return _fabOvOpen;
   }
   function fabTick(ts) {
     fabMotion.raf = 0;
     var f = $("bmMcFab");
     if (!f || f.style.display === "none") return;
+    if (document.hidden) return;
     if (shouldPauseFab()) {
       fabMotion.lastTs = ts;
       fabMotion.raf = requestAnimationFrame(fabTick);
@@ -15804,15 +15815,18 @@ function _tProfitApproval() {
 
     if (hit) triggerWallBounce(f);
     fabMotion.x = nx; fabMotion.y = ny;
-    f.style.left = Math.round(nx) + "px";
-    f.style.top = Math.round(ny) + "px";
+    f.style.transform = "translate3d(" + Math.round(nx) + "px," + Math.round(ny) + "px,0)";
     fabMotion.raf = requestAnimationFrame(fabTick);
   }
   function startFabMotion() {
-    if (fabMotion.raf) return;
+    if (fabMotion.raf || document.hidden) return;
     fabMotion.lastTs = 0;
     fabMotion.raf = requestAnimationFrame(fabTick);
   }
+  document.addEventListener("visibilitychange", function () {
+    var f = $("bmMcFab");
+    if (!document.hidden && f && f.style.display !== "none") startFabMotion();
+  });
   function makeFab() {
     if ($("bmMcFab")) return;
     var f = document.createElement("button");
@@ -16921,15 +16935,16 @@ function _tProfitApproval() {
   /* ── অরোরা পটভূমি ── */
   #pmAurora { position: fixed; inset: 0; z-index: -1; overflow: hidden; pointer-events: none;
     background: radial-gradient(1200px 700px at 50% -10%, #0e1c3d 0%, #070c1b 60%, #050813 100%); }
-  #pmAurora i { position: absolute; border-radius: 50%; filter: blur(70px); opacity: .55; will-change: transform; }
-  #pmAurora i:nth-child(1) { width: 55vmax; height: 55vmax; left: -15vmax; top: -18vmax; background: radial-gradient(circle, rgba(59,130,246,.55), transparent 65%); animation: pmFloatA 26s ease-in-out infinite alternate; }
-  #pmAurora i:nth-child(2) { width: 48vmax; height: 48vmax; right: -14vmax; top: 10vh; background: radial-gradient(circle, rgba(245,184,66,.28), transparent 65%); animation: pmFloatB 32s ease-in-out infinite alternate; }
-  #pmAurora i:nth-child(3) { width: 50vmax; height: 50vmax; left: 20vw; bottom: -26vmax; background: radial-gradient(circle, rgba(16,185,129,.30), transparent 65%); animation: pmFloatC 38s ease-in-out infinite alternate; }
-  @keyframes pmFloatA { to { transform: translate3d(14vmax, 10vmax, 0) scale(1.15); } }
-  @keyframes pmFloatB { to { transform: translate3d(-12vmax, 14vmax, 0) scale(1.1); } }
-  @keyframes pmFloatC { to { transform: translate3d(10vmax, -12vmax, 0) scale(1.2); } }
-  #pmAurora::after { content: ""; position: absolute; inset: 0; opacity: .5; mix-blend-mode: overlay;
-    background-image: radial-gradient(rgba(255,255,255,.07) 1px, transparent 1px); background-size: 3px 3px; }
+  #pmAurora i { position: absolute; border-radius: 50%; opacity: .58; will-change: transform; contain: strict; }
+  #pmAurora i:nth-child(1) { width: 62vmax; height: 62vmax; left: -18vmax; top: -22vmax; background: radial-gradient(circle, rgba(59,130,246,.36) 0%, rgba(59,130,246,.14) 38%, transparent 70%); animation: pmFloatA 26s ease-in-out infinite alternate; }
+  #pmAurora i:nth-child(2) { width: 54vmax; height: 54vmax; right: -16vmax; top: 8vh; background: radial-gradient(circle, rgba(245,184,66,.20) 0%, rgba(245,184,66,.07) 40%, transparent 70%); animation: pmFloatB 32s ease-in-out infinite alternate; }
+  #pmAurora i:nth-child(3) { width: 56vmax; height: 56vmax; left: 18vw; bottom: -28vmax; background: radial-gradient(circle, rgba(16,185,129,.22) 0%, rgba(16,185,129,.08) 40%, transparent 70%); animation: pmFloatC 38s ease-in-out infinite alternate; }
+  @keyframes pmFloatA { to { transform: translate3d(12vmax, 8vmax, 0) scale(1.12); } }
+  @keyframes pmFloatB { to { transform: translate3d(-10vmax, 12vmax, 0) scale(1.08); } }
+  @keyframes pmFloatC { to { transform: translate3d(8vmax, -10vmax, 0) scale(1.15); } }
+  #pmAurora::after { content: ""; position: absolute; inset: 0; pointer-events: none;
+    background-image: radial-gradient(rgba(255,255,255,.032) 1px, transparent 1px); background-size: 3px 3px; }
+  body.pm-hidden #pmAurora i, body.pm-hidden .pm-shine, body.pm-hidden .highlight-card::after { animation-play-state: paused !important; }
 
   /* ── উপরের স্ক্রল-প্রগ্রেস ── */
   #pmProgress { position: fixed; left: 0; top: 0; height: 3px; width: 100%; z-index: 3000; transform-origin: 0 50%; transform: scaleX(0);
@@ -16941,7 +16956,7 @@ function _tProfitApproval() {
   body.pm-mouse #pmCursor { opacity: 1; }
 
   /* ── নেভ বার ── */
-  .top-nav { background: rgba(9, 15, 32, .55) !important; backdrop-filter: blur(18px) saturate(140%); -webkit-backdrop-filter: blur(18px) saturate(140%);
+  .top-nav { background: rgba(9, 15, 32, .82) !important; backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
     border-bottom: 1px solid transparent !important; transition: box-shadow .4s var(--pm-ease), background .4s; position: sticky; }
   .top-nav::after { content: ""; position: absolute; left: 0; right: 0; bottom: -1px; height: 1px;
     background: linear-gradient(90deg, transparent, rgba(245,211,138,.55), rgba(96,165,250,.55), transparent); opacity: .7; }
@@ -16957,11 +16972,10 @@ function _tProfitApproval() {
   .hero-banner p { letter-spacing: .6px; }
 
   /* ── কাচের কার্ড ── */
-  .stat-card { background: linear-gradient(150deg, rgba(255,255,255,.075), rgba(255,255,255,.02) 60%) !important;
+  .stat-card { background: linear-gradient(150deg, rgba(30,45,78,.72), rgba(14,22,42,.82) 65%) !important;
     border-top: 1px solid var(--pm-line) !important; border-right: 1px solid var(--pm-line) !important; border-bottom: 1px solid var(--pm-line) !important; /* বাঁ পাশের রঙিন দাগ আগের মতোই থাকে */
     border-radius: 20px !important; position: relative; overflow: hidden;
-    backdrop-filter: blur(14px) saturate(130%); -webkit-backdrop-filter: blur(14px) saturate(130%);
-    box-shadow: 0 1px 0 rgba(255,255,255,.08) inset, 0 18px 40px -18px rgba(0,0,0,.65);
+    box-shadow: 0 1px 0 rgba(255,255,255,.08) inset, 0 16px 34px -16px rgba(0,0,0,.62);
     transition: transform .55s var(--pm-spring), box-shadow .45s var(--pm-ease), border-color .4s, background .4s; }
   .stat-card::before { content: ""; position: absolute; inset: 0; pointer-events: none; opacity: 0; transition: opacity .35s;
     background: radial-gradient(260px circle at var(--mx, 50%) var(--my, 0%), rgba(255,255,255,.16), transparent 62%); }
@@ -16976,9 +16990,9 @@ function _tProfitApproval() {
 
   /* ব্যালেন্স কার্ড: গ্রেডিয়েন্ট + আলোর রেখা */
   .highlight-card { background: linear-gradient(135deg, #1b3a8f, #2f6bd8 55%, #3b82f6) !important; border-color: rgba(255,255,255,.25) !important; }
-  .highlight-card::after { content: ""; position: absolute; top: 0; bottom: 0; width: 38%; left: -60%; pointer-events: none;
-    background: linear-gradient(100deg, transparent, rgba(255,255,255,.28), transparent); transform: skewX(-18deg); animation: pmSweep 6.5s ease-in-out infinite; }
-  @keyframes pmSweep { 0%, 55% { left: -60%; } 100% { left: 130%; } }
+  .highlight-card::after { content: ""; position: absolute; top: 0; bottom: 0; width: 38%; left: 0; pointer-events: none; will-change: transform;
+    background: linear-gradient(100deg, transparent, rgba(255,255,255,.26), transparent); transform: translate3d(-160%,0,0) skewX(-18deg); animation: pmSweep 6.5s ease-in-out infinite; }
+  @keyframes pmSweep { 0%, 55% { transform: translate3d(-160%,0,0) skewX(-18deg); } 100% { transform: translate3d(340%,0,0) skewX(-18deg); } }
   .highlight-card .value { font-size: 2.2rem !important; }
 
   /* ── অ্যাডমিন বাটন ── */
@@ -16993,10 +17007,10 @@ function _tProfitApproval() {
     background: linear-gradient(100deg, transparent, rgba(255,255,255,.35), transparent); transform: skewX(-20deg); transition: left .8s var(--pm-ease); }
   .btn-action:hover::after, .btn-login:hover::after, .btn-tv:hover::after { left: 130%; }
   .btn-login, .btn-tv { position: relative; overflow: hidden; transition: transform .45s var(--pm-spring), box-shadow .35s !important; }
-  .admin-section { background: rgba(10, 18, 38, .5) !important; backdrop-filter: blur(16px); border: 1px solid rgba(96,165,250,.25) !important; border-radius: 28px !important; }
+  .admin-section { background: rgba(10, 18, 38, .82) !important; backdrop-filter: blur(6px); border: 1px solid rgba(96,165,250,.25) !important; border-radius: 28px !important; }
 
   /* ── মডাল: স্প্রিং-পপ ── */
-  .modal-overlay { backdrop-filter: blur(14px) saturate(120%) !important; }
+  .modal-overlay { backdrop-filter: blur(6px) !important; }
   .modal-content { animation: pmPop .5s var(--pm-spring) forwards !important; transform: translateY(26px) scale(.94); opacity: 0;
     border: 1px solid rgba(255,255,255,.12) !important; background: linear-gradient(160deg, rgba(30,41,59,.97), rgba(15,23,42,.98)) !important;
     box-shadow: 0 40px 90px -20px rgba(0,0,0,.85), 0 1px 0 rgba(255,255,255,.1) inset !important; }
@@ -17025,7 +17039,7 @@ function _tProfitApproval() {
   .hero-banner p { font-size: clamp(.8rem, 2.2vw, 1rem); }
   #pmGreet { display: inline-flex; align-items: center; gap: 9px; margin: 0 auto 16px; padding: 7px 16px 7px 12px; border-radius: 999px; font-size: 13px; color: #cfe0ff;
     background: linear-gradient(135deg, rgba(255,255,255,.09), rgba(255,255,255,.03)); border: 1px solid rgba(255,255,255,.14);
-    backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); box-shadow: 0 8px 30px -12px rgba(0,0,0,.7); animation: pmFadeDown .9s var(--pm-ease) both; }
+    box-shadow: 0 8px 24px -12px rgba(0,0,0,.62); animation: pmFadeDown .9s var(--pm-ease) both; }
   #pmGreet b { color: var(--pm-gold); font-weight: 700; }
   #pmGreet i { width: 8px; height: 8px; border-radius: 50%; background: #34d399; box-shadow: 0 0 0 0 rgba(52,211,153,.7); animation: pmPing 2s infinite; }
   @keyframes pmPing { 70% { box-shadow: 0 0 0 9px rgba(52,211,153,0); } 100% { box-shadow: 0 0 0 0 rgba(52,211,153,0); } }
@@ -17035,9 +17049,8 @@ function _tProfitApproval() {
   .stat-card:hover { transform: perspective(1000px) translateY(-7px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)) scale(1.012) !important; }
   .stat-card.pm-tilting, .stat-card.pm-tilting.pm-reveal.pm-in.pm-done { transition: transform .12s linear, box-shadow .45s var(--pm-ease), border-color .4s, background .4s !important; }
 
-  /* ব্যালেন্স কার্ডে নীল আভা */
-  .highlight-card { animation: pmGlow 4.5s ease-in-out infinite; }
-  @keyframes pmGlow { 0%, 100% { box-shadow: 0 1px 0 rgba(255,255,255,.2) inset, 0 18px 50px -18px rgba(59,130,246,.55); } 50% { box-shadow: 0 1px 0 rgba(255,255,255,.3) inset, 0 24px 70px -14px rgba(96,165,250,.85); } }
+  /* ব্যালেন্স কার্ডে নীল আভা (স্থির — GPU সাশ্রয়ী) */
+  .highlight-card { box-shadow: 0 1px 0 rgba(255,255,255,.24) inset, 0 20px 52px -16px rgba(59,130,246,.65); }
 
   /* "লোড হচ্ছে" → স্কেলিটন ঝিলমিল */
   .value.pm-skel { color: transparent !important; text-shadow: none !important; border-radius: 10px; width: 62%; min-height: 1.9rem; position: relative; overflow: hidden;
@@ -17157,16 +17170,12 @@ function _tProfitApproval() {
     document.body.appendChild(top);
     window.addEventListener("scroll", function () { top.classList.toggle("on", (window.pageYOffset || 0) > 700); }, { passive: true });
 
-    /* পিসিতে কার্ডের ৩D ঝোঁক */
-    if (!lite && window.matchMedia && matchMedia("(pointer:fine)").matches) {
-      document.addEventListener("pointermove", function (e) {
-        if (e.pointerType !== "mouse") return;
-        var c = e.target.closest ? e.target.closest(".stat-card") : null;
-        if (!c) return;
-        var r = c.getBoundingClientRect(), px = (e.clientX - r.left) / r.width - .5, py = (e.clientY - r.top) / r.height - .5;
-        c.classList.add("pm-tilting");
-        c.style.setProperty("--ry", (px * 9).toFixed(2) + "deg"); c.style.setProperty("--rx", (-py * 9).toFixed(2) + "deg");
-      }, { passive: true });
+    /* ট্যাব লুকালে ব্যাকগ্রাউন্ড অ্যানিমেশন থামান */
+    document.addEventListener("visibilitychange", function () {
+      document.body.classList.toggle("pm-hidden", !!document.hidden);
+    });
+    var finePtr = !lite && window.matchMedia && matchMedia("(pointer:fine)").matches;
+    if (finePtr) {
       document.addEventListener("pointerout", function (e) {
         var c = e.target.closest ? e.target.closest(".stat-card") : null;
         if (c && !c.contains(e.relatedTarget)) { c.classList.remove("pm-tilting"); c.style.setProperty("--rx", "0deg"); c.style.setProperty("--ry", "0deg"); }
@@ -17191,15 +17200,29 @@ function _tProfitApproval() {
     }
     window.addEventListener("scroll", onScroll, { passive: true }); onScroll();
 
-    /* মাউসের আলো + কার্ডের স্পটলাইট */
-    var mx = 0, my = 0, raf = 0;
+    /* একক rAF-থ্রোটলড মাউস হ্যান্ডলার: আলো + কার্ডের স্পটলাইট + ৩D ঝোঁক */
+    var mx = 0, my = 0, raf = 0, lastCard = null, mouseOn = false;
     document.addEventListener("pointermove", function (e) {
       if (e.pointerType && e.pointerType !== "mouse") return;
-      document.body.classList.add("pm-mouse");
+      if (!mouseOn) { mouseOn = true; document.body.classList.add("pm-mouse"); }
       mx = e.clientX; my = e.clientY;
-      if (!raf) raf = requestAnimationFrame(function () { raf = 0; if (cur) cur.style.transform = "translate3d(" + mx + "px," + my + "px,0)"; });
-      var c = e.target.closest ? e.target.closest(".stat-card") : null;
-      if (c) { var r = c.getBoundingClientRect(); c.style.setProperty("--mx", (e.clientX - r.left) + "px"); c.style.setProperty("--my", (e.clientY - r.top) + "px"); }
+      lastCard = e.target.closest ? e.target.closest(".stat-card") : null;
+      if (!raf) raf = requestAnimationFrame(function () {
+        raf = 0;
+        if (cur) cur.style.transform = "translate3d(" + mx + "px," + my + "px,0)";
+        if (lastCard) {
+          var r = lastCard.getBoundingClientRect();
+          var lx = mx - r.left, ly = my - r.top;
+          lastCard.style.setProperty("--mx", lx + "px");
+          lastCard.style.setProperty("--my", ly + "px");
+          if (finePtr) {
+            var px = lx / r.width - .5, py = ly / r.height - .5;
+            lastCard.classList.add("pm-tilting");
+            lastCard.style.setProperty("--ry", (px * 8).toFixed(2) + "deg");
+            lastCard.style.setProperty("--rx", (-py * 8).toFixed(2) + "deg");
+          }
+        }
+      });
     }, { passive: true });
     document.addEventListener("touchstart", function (e) {          /* ফোনে ছোঁয়ার জায়গায় আলো */
       var c = e.target.closest ? e.target.closest(".stat-card") : null, t0 = e.touches && e.touches[0];
@@ -19195,6 +19218,14 @@ function _tProfitApproval() {
       var obs = null;
       var rafId = 0;
       var pending = [];
+      var pendingSingle = [];
+      var ANIM_SKIP_IDS = { 'nt-scroll-track':1, 'bmMcFab':1, 'pmProgress':1, 'pmCursor':1, 'pmAurora':1, 'bmFsBgAnim':1 };
+      function isAnimNode(el) {
+        if (!el || el.nodeType !== 1) return false;
+        if (ANIM_SKIP_IDS[el.id]) return true;
+        if (el.closest && el.closest('#nt-scroll-track,#pmAurora,#bmFsBgAnim')) return true;
+        return false;
+      }
 
       function readSaved() {
         try {
@@ -19375,15 +19406,21 @@ function _tProfitApproval() {
         rafId = 0;
         if (document.documentElement.getAttribute('data-theme') !== 'light') {
           pending.length = 0;
+          pendingSingle.length = 0;
           return;
         }
+        var singles = pendingSingle.splice(0, pendingSingle.length);
         var batch = pending.splice(0, pending.length);
+        for (var k = 0; k < singles.length; k++) {
+          if (batch.indexOf(singles[k]) === -1) classifyNode(singles[k]);
+        }
         for (var i = 0; i < batch.length; i++) scanTree(batch[i]);
       }
 
-      function enqueue(node) {
-        if (!node || node.nodeType !== 1 || SKIP_TAGS[node.tagName]) return;
-        if (pending.indexOf(node) === -1) pending.push(node);
+      function enqueue(node, singleOnly) {
+        if (!node || node.nodeType !== 1 || SKIP_TAGS[node.tagName] || isAnimNode(node)) return;
+        var list = singleOnly ? pendingSingle : pending;
+        if (list.indexOf(node) === -1) list.push(node);
         if (!rafId) {
           var raf = window.requestAnimationFrame || function (fn) { return setTimeout(fn, 16); };
           rafId = raf(flushQueue);
@@ -19397,10 +19434,10 @@ function _tProfitApproval() {
           for (var i = 0; i < muts.length; i++) {
             var m = muts[i];
             if (m.type === 'attributes') {
-              enqueue(m.target);
+              enqueue(m.target, true);
             } else if (m.addedNodes && m.addedNodes.length) {
               for (var j = 0; j < m.addedNodes.length; j++) {
-                if (m.addedNodes[j].nodeType === 1) enqueue(m.addedNodes[j]);
+                if (m.addedNodes[j].nodeType === 1) enqueue(m.addedNodes[j], false);
               }
             }
           }
