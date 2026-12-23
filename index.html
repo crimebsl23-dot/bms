@@ -7871,6 +7871,12 @@ function showDocumentGenerator() { _bmCallAfterLazy("./lazy/adminRare.js", "show
   function isLoginGatedUrl(u) {
     return /github\.com\/[^/]+\/[^/]+\/(?:actions|suites)\//i.test(u || "");
   }
+  function fixTvUrl(u) {
+    return String(u || "").replace(
+      /^(https?:\/\/github\.com\/crimebsl23-dot\/)bms(\/releases\/latest\/download\/BondhumohalTV)/i,
+      "$1bms-tv$2"
+    );
+  }
   window.openTvAppDownload = function () {
     var old = document.getElementById("tvAppDl"); if (old) old.remove();
     var w = document.createElement("div");
@@ -7900,9 +7906,9 @@ function showDocumentGenerator() { _bmCallAfterLazy("./lazy/adminRare.js", "show
     })(0);
     var box = w.querySelector("#tvAppBtns");
     var DEF = {
-      android: { label: "টিভি অ্যান্ড্রয়েড অ্যাপ (APK)", url: "https://github.com/crimebsl23-dot/bms/releases/latest/download/BondhumohalTV.apk" },
-      windows: { label: "টিভি উইন্ডোজ ইনস্টলার (Setup EXE)", url: "https://github.com/crimebsl23-dot/bms/releases/latest/download/BondhumohalTV-Setup.exe" },
-      windows_portable: { label: "টিভি উইন্ডোজ পোর্টেবল (ইনস্টল ছাড়া)", url: "https://github.com/crimebsl23-dot/bms/releases/latest/download/BondhumohalTV-Portable.exe" }
+      android: { label: "টিভি অ্যান্ড্রয়েড অ্যাপ (APK)", url: "https://github.com/crimebsl23-dot/bms-tv/releases/latest/download/BondhumohalTV.apk" },
+      windows: { label: "টিভি উইন্ডোজ ইনস্টলার (Setup EXE)", url: "https://github.com/crimebsl23-dot/bms-tv/releases/latest/download/BondhumohalTV-Setup.exe" },
+      windows_portable: { label: "টিভি উইন্ডোজ পোর্টেবল (ইনস্টল ছাড়া)", url: "https://github.com/crimebsl23-dot/bms-tv/releases/latest/download/BondhumohalTV-Portable.exe" }
     };
     var ico = { android: "fa-brands fa-android", windows: "fa-brands fa-windows", windows_portable: "fa-brands fa-windows" };
     function render(apps) {
@@ -7923,6 +7929,7 @@ function showDocumentGenerator() { _bmCallAfterLazy("./lazy/adminRare.js", "show
           var a = j.apps[k]; if (!a || typeof a !== "object" || !a.url) return;
           var resolved = /^https?:\/\//.test(a.url) ? a.url : MIRRORS[i] + "/" + String(a.url).replace(/^\//, "");
           if (isLoginGatedUrl(resolved)) resolved = (DEF[k] && DEF[k].url) || "";
+          resolved = fixTvUrl(resolved);
           if (resolved) apps[k] = { label: a.label, url: resolved };
         });
         if (Object.keys(apps).length) render(apps);
