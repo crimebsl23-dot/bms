@@ -3509,6 +3509,10 @@ function showForm(type) {
                 if (memId) delete memberPaidStateCache[memId];
                 else memberPaidStateCache = {};
             };
+            window.__getCollMemberPaidData = (memId) => {
+                const c = memId && memberPaidStateCache[memId];
+                return (c && c.fd) ? c.fd : null;
+            };
             window.__refreshCollMonthsForMember = (forceFresh) => {
                 const memId = getSelectedMemberId();
                 if (!memId) { renderCollMonthOptions(null); syncCollAmount(); syncCollFee(false); return; }
@@ -3517,6 +3521,7 @@ function showForm(type) {
                     renderCollMonthOptions(cached.fd);
                     syncCollAmount();
                     syncCollFee(false);
+                    if (window.__bmRefreshCollWarn) window.__bmRefreshCollWarn();
                     return;
                 }
                 if (typeof currentSessionToken === 'undefined' || !currentSessionToken) return;
@@ -3527,6 +3532,7 @@ function showForm(type) {
                     renderCollMonthOptions(fd);
                     syncCollAmount();
                     syncCollFee(false);
+                    if (window.__bmRefreshCollWarn) window.__bmRefreshCollWarn();
                 }).withFailureHandler(() => {}).msgKistiFormData(currentAdminId, currentSessionToken, memId);
             };
             if (feeEl) {
@@ -7807,13 +7813,7 @@ function showDocumentGenerator() { _bmCallAfterLazy("./lazy/adminRare.js", "show
 (function () {
   window.openPrayerTimes = function () { _bmCallAfterLazy("./lazy/prayer_ui.js", "openPrayerTimes", arguments, "নামাজ ও কুরআন লোড হচ্ছে..."); };
   window.openRamadanQuran = function () { _bmCallAfterLazy("./lazy/prayer_ui.js", "openRamadanQuran", arguments, "রমজান ও কুরআন লোড হচ্ছে..."); };
-  function schedulePrayerPrefetch() {
-    var run = function () { window._bmLazyLoad("./lazy/prayer_ui.js", null, "", true); };
-    if (window.requestIdleCallback) setTimeout(function () { requestIdleCallback(run, { timeout: 2500 }); }, 3000);
-    else setTimeout(run, 3800);
-  }
-  if (document.readyState === "complete") schedulePrayerPrefetch();
-  else window.addEventListener("load", schedulePrayerPrefetch, { once: true });
+  /* নামাজ ও কুরআন ফাইল (১৮১ KB) শুধুমাত্র ক্লিকে লোড হবে — প্রাথমিক পেজ লোড দ্রুত রাখার জন্য */
 })();
 </script>
   <!--
@@ -8075,14 +8075,7 @@ function showDocumentGenerator() { _bmCallAfterLazy("./lazy/adminRare.js", "show
     });
   }
   regBdStub();
-  var bdPrefetched = false;
-  var bdIv = setInterval(function () {
-    if (bdPrefetched) { clearInterval(bdIv); return; }
-    if (isAdmin()) {
-      bdPrefetched = true; clearInterval(bdIv);
-      setTimeout(function () { window._bmLazyLoad("./lazy/birthday.js", null, "", true); }, 3500);
-    }
-  }, 2500);
+  /* জন্মদিন ফাইল শুধুমাত্র ক্লিকে লোড হবে — ব্যাকগ্রাউন্ড পোলিং বন্ধ রাখা হলো */
 })();
 </script>
 <script>
@@ -8397,9 +8390,11 @@ function showDocumentGenerator() { _bmCallAfterLazy("./lazy/adminRare.js", "show
     if (mcPrefetched) { clearInterval(mcIv); return; }
     if (isLoggedIn()) {
       mcPrefetched = true; clearInterval(mcIv);
-      setTimeout(function () { window._bmLazyLoad("./lazy/messageCenter.js", null, "", true); }, 2500);
+      var runMc = function () { window._bmLazyLoad("./lazy/messageCenter.js", null, "", true); };
+      if (window.requestIdleCallback) setTimeout(function () { requestIdleCallback(runMc, { timeout: 4000 }); }, 10000);
+      else setTimeout(runMc, 10000);
     }
-  }, 2000);
+  }, 5000);
 })();
 </script>
   <!--
@@ -9012,24 +9007,73 @@ function showDocumentGenerator() { _bmCallAfterLazy("./lazy/adminRare.js", "show
   }
   loadRates();
 
+  var BN_MONTHS = ['জানুয়ারি','ফেব্রুয়ারি','মার্চ','এপ্রিল','মে','জুন','জুলাই','আগস্ট','সেপ্টেম্বর','অক্টোবর','নভেম্বর','ডিসেম্বর'];
+  function bnDigits(v) { return String(v).replace(/\d/g, function (d) { return '০১২৩৪৫৬৭৮৯'[d]; }); }
+  function renderWarn(b, id, r) {
+    var html = '';
+    if (r && r.blocked) {
+      html += '<div style="background:rgba(239,68,68,.15);border:1px solid #ef4444;color:#fecaca;padding:10px;border-radius:10px">⛔ ' + esc(r.message) + '</div>';
+    } else if (r && r.late) {
+      html += '<div style="background:rgba(239,68,68,.18);border:2px solid #ef4444;color:#fecaca;padding:10px;border-radius:10px">⏰ এই মাসের কিস্তি ১৫ তারিখের পর — <b style="color:#ff5252;font-size:18px;font-weight:800">৳' + esc(r.fee) + '</b> টাকা জরিমানা দিতে হবে।</div>';
+    }
+    html += '<button type="button" onclick="showMemberStatement(\'' + esc(id) + '\')" style="margin-top:8px;background:#0ea5e9;color:#fff;border:0;border-radius:8px;padding:7px 12px;cursor:pointer;font-family:inherit">📄 সদস্যের হিসাব বিবরণী</button>';
+    b.innerHTML = html; b.style.display = 'block';
+  }
+  function localWarnFromFd(fd, month, ds) {
+    if (!fd || !Array.isArray(fd.months) || !fd.months.length) return null;
+    var targetIdx = kIdx(month, ds);
+    if (targetIdx < 0) return { blocked: false, late: false, fee: 0, message: '' };
+    var dm = String(ds || fd.today || '').match(/^(\d{4})-(\d{2})-(\d{2})/);
+    var nowD = new Date();
+    var payY = dm ? +dm[1] : nowD.getFullYear();
+    var payM = dm ? (+dm[2] - 1) : nowD.getMonth();
+    var payD = dm ? +dm[3] : nowD.getDate();
+    var payIdx = payY * 12 + payM;
+    var lastDay = fd.lastDay || 15;
+    var lateFee = fd.lateFee || 100;
+    var isIdxLate = function (miIdx) {
+      var diff = payIdx - miIdx;
+      return diff > 0 || (diff === 0 && payD > lastDay);
+    };
+    var missing = fd.months.filter(function (o) { return o.idx < targetIdx && !o.paid; });
+    if (missing.length) {
+      var missLabel = missing.map(function (o) {
+        return BN_MONTHS[o.idx % 12] + '/' + bnDigits(String(Math.floor(o.idx / 12)).slice(2));
+      });
+      var hasLateMissing = missing.some(function (o) { return isIdxLate(o.idx); });
+      var lastMissingIdx = missing[missing.length - 1].idx;
+      var lastMissing = lastMissingIdx % 12;
+      var tm = targetIdx % 12, ty = Math.floor(targetIdx / 12);
+      var finePhrase = hasLateMissing ? ' (জরিমানাসহ)' : ' (জরিমানা ছাড়াই)';
+      var lastFinePhrase = isIdxLate(lastMissingIdx) ? 'জরিমানাসহ ' : '';
+      var msg = 'এই সদস্যের ' + missLabel.join(', ') + ' মাসের কিস্তি বকেয়া আছে। তা সত্ত্বেও '
+        + BN_MONTHS[lastMissing] + ' মাসের কিস্তি ' + lastFinePhrase + 'পরিশোধ না করে '
+        + BN_MONTHS[tm] + '/' + bnDigits(String(ty).slice(2)) + ' মাসের কিস্তি পরিশোধ যুক্তিযুক্ত নয়। '
+        + 'আগে বকেয়া মাসের কিস্তি' + finePhrase + ' পরিশোধ করতে হবে, নইলে সিস্টেম এন্ট্রি নেবে না।';
+      return { blocked: true, months: missLabel, message: msg, late: false, fee: 0 };
+    }
+    var late = isIdxLate(targetIdx);
+    return { blocked: false, months: [], message: '', late: late, fee: late ? lateFee : 0 };
+  }
   function refresh() {
     var b = box(); if (!b) return;
     var mEl = document.getElementById('collMonth');
-    var id = memberId(), month = mEl && mEl.value;
+    var id = memberId(), month = mEl && mEl.value, ds = dateVal();
     if (!id) { b.style.display = 'none'; return; }
+    var fd = window.__getCollMemberPaidData ? window.__getCollMemberPaidData(id) : null;
+    var localRes = localWarnFromFd(fd, month, ds);
+    if (localRes) {
+      ++seq;
+      renderWarn(b, id, localRes);
+      return;
+    }
     var my = ++seq;
     google.script.run.withSuccessHandler(function (r) {
       if (my !== seq || !r) return;
-      var html = '';
-      if (r.blocked) {
-        html += '<div style="background:rgba(239,68,68,.15);border:1px solid #ef4444;color:#fecaca;padding:10px;border-radius:10px">⛔ ' + esc(r.message) + '</div>';
-      } else if (r.late) {
-        html += '<div style="background:rgba(239,68,68,.18);border:2px solid #ef4444;color:#fecaca;padding:10px;border-radius:10px">⏰ এই মাসের কিস্তি ১৫ তারিখের পর — <b style="color:#ff5252;font-size:18px;font-weight:800">৳' + esc(r.fee) + '</b> টাকা জরিমানা দিতে হবে।</div>';
-      }
-      html += '<button type="button" onclick="showMemberStatement(\'' + esc(id) + '\')" style="margin-top:8px;background:#0ea5e9;color:#fff;border:0;border-radius:8px;padding:7px 12px;cursor:pointer;font-family:inherit">📄 সদস্যের হিসাব বিবরণী</button>';
-      b.innerHTML = html; b.style.display = 'block';
-    }).withFailureHandler(function () {}).getKistiPrevDueWarning(id, month, dateVal());
+      renderWarn(b, id, r);
+    }).withFailureHandler(function () {}).getKistiPrevDueWarning(id, month, ds);
   }
+  window.__bmRefreshCollWarn = refresh;
 
   // hidden input-এর change বুদবুদ ওঠে না, তাই capture ধাপে ধরা হচ্ছে
   document.addEventListener('change', function (e) {
