@@ -590,24 +590,48 @@ if (window._bmInjectCss) window._bmInjectCss("bm-css-mc", "\n  #bmMcModal { posi
     var sp = fd.specials || [], isSp = !!init.special;
     var items = buildKistiMonthItems(fd).slice();
     var wantVal = String(init.month || fd.month || "");
+    var td = String((fd && fd.today) || "");
+    var cy = /^\d{4}/.test(td) ? Number(td.slice(0, 4)) : Number((fd && fd.year) || new Date().getFullYear());
+    var cm = /^\d{4}-\d{2}/.test(td) ? (Number(td.slice(5, 7)) - 1) : Math.max(0, MONTHS_EN.indexOf(String((fd && fd.month) || "")));
+    var curIdx = (typeof fd.curIdx === "number") ? fd.curIdx : (cy * 12 + cm);
     if (wantVal && !items.some(function (o) { return o.value === wantVal; })) {
       var wp = parseKistiM(wantVal);
       if (wp) {
         var wy = wp.explicitYear || Number(fd.year || new Date().getFullYear());
         if (wy * 12 + wp.idx >= KISTI_START_YM_IDX) {
-          items.push({ value: wantVal, month: wp.enCap, year: wy, idx: wy * 12 + wp.idx, paid: false, advance: false });
+          items.push({ value: wantVal, month: wp.enCap, year: wy, idx: wy * 12 + wp.idx, paid: false, advance: (wy * 12 + wp.idx) > curIdx });
         }
       }
     }
-    var mOpts = items.map(function (o) {
+    var isTargetMatch = function (o) { return o.value === wantVal || (wantVal === o.month && o.year === Number(fd.year)); };
+    var paidPast = items.filter(function (o) { return o.paid && o.idx <= curIdx && (lockName || !isTargetMatch(o)); });
+    var unpaidPast = items.filter(function (o) { return !o.paid && o.idx < curIdx; });
+    var paidAdv = items.filter(function (o) { return o.paid && o.idx > curIdx && (lockName || !isTargetMatch(o)); });
+    var selectable = items.filter(function (o) { return !o.paid || (!lockName && isTargetMatch(o)); });
+    var mOpts = "";
+    if (paidPast.length) {
+      var fp = paidPast[0], lp = paidPast[paidPast.length - 1];
+      var fLbl = (MONTHS_BN[MONTHS_EN.indexOf(fp.month)] || fp.month) + " " + bn(String(fp.year).slice(2));
+      var lLbl = (MONTHS_BN[MONTHS_EN.indexOf(lp.month)] || lp.month) + " " + bn(String(lp.year).slice(2));
+      var rangeTxt = paidPast.length === 1 ? fLbl : (fLbl + "–" + lLbl + " • " + bn(paidPast.length) + " মাস");
+      var sumTxt = unpaidPast.length === 0
+        ? ("✔ বিগত সব মাস পরিশোধ (" + rangeTxt + ")")
+        : ("✔ পরিশোধিত: " + bn(paidPast.length) + " মাস (" + fLbl + "–" + lLbl + ")");
+      mOpts += '<option value="" disabled style="color:#6ee7b7;font-weight:bold">' + sumTxt + '</option>';
+    }
+    if (paidAdv.length) {
+      var advNames = paidAdv.map(function (o) { return (MONTHS_BN[MONTHS_EN.indexOf(o.month)] || o.month) + " " + bn(String(o.year).slice(2)); }).join(", ");
+      mOpts += '<option value="" disabled style="color:#6ee7b7">✔ অগ্রিম পরিশোধ: ' + advNames + '</option>';
+    }
+    var selInitItem = selectable.filter(isTargetMatch)[0] || unpaidPast[0] || selectable[0] || items[0];
+    var selInitMonth = selInitItem ? selInitItem.value : wantVal;
+    mOpts += selectable.map(function (o) {
       var mi = MONTHS_EN.indexOf(o.month);
-      var isPaid = !!(o.paid && lockName);
-      var isSel = !isPaid && (o.value === wantVal || (wantVal === o.month && o.year === Number(fd.year)));
+      var isSel = !!(selInitItem && o.value === selInitItem.value);
       var advTag = o.advance ? (" — অগ্রিম (৳" + bn(kAmtFor(fd, o.value, fd.today)) + ")") : "";
-      var labelTxt = (isPaid ? "✔ জমা আছে — " : "") + (MONTHS_BN[mi] || o.month) + " (" + o.month + ") " + bn(o.year) + (!isPaid ? advTag : "");
-      return '<option value="' + esc(o.value) + '"' + (isSel ? " selected" : "") + (isPaid ? " disabled" : "") + '>' + labelTxt + '</option>';
+      var labelTxt = (MONTHS_BN[mi] || o.month) + " (" + o.month + ") " + bn(o.year) + advTag;
+      return '<option value="' + esc(o.value) + '"' + (isSel ? " selected" : "") + '>' + labelTxt + '</option>';
     }).join("");
-    var selInitMonth = (items.filter(function (o) { return !(o.paid && lockName) && (o.value === wantVal || (wantVal === o.month && o.year === Number(fd.year))); })[0] || items.filter(function (o) { return !(o.paid && lockName); })[0] || {}).value || wantVal;
     var sOpts = sp.map(function (s) { return '<option value="' + esc(s.name) + '" data-t="' + s.target + '"' + (s.name === init.special ? " selected" : "") + '>⭐ ' + esc(s.name) + (s.target ? " (৳" + bn(s.target) + ")" : "") + '</option>'; }).join("");
     return '<label>কিস্তির ধরন</label><select id="kfType"><option value="month"' + (isSp ? "" : " selected") + '>মাসিক কিস্তি</option>' + (sp.length ? '<option value="special"' + (isSp ? " selected" : "") + '>⭐ বিশেষ কিস্তি</option>' : "") + '</select>' +
       '<div id="kfMonthBox" style="' + (isSp ? "display:none" : "") + '"><label>মাস</label><select id="kfMonth">' + mOpts + '</select></div>' +
@@ -644,7 +668,7 @@ if (window._bmInjectCss) window._bmInjectCss("bm-css-mc", "\n  #bmMcModal { posi
     return amt;
   }
   function wireKisti(fd, isMember, getTargetId) {
-    var feeAmt = (fd && fd.lateFee) || 100, lastDay = (fd && fd.lastDay) || 15, seq = 0;
+    var feeAmt = (fd && fd.lateFee) || 100, lastDay = (fd && fd.lastDay) || 15, seq = 0, autoFeeApplied = false;
     function syncSp() { if ($("kfAmt")) $("kfAmt").min = "1"; var o = $("kfSp").options[$("kfSp").selectedIndex]; if (o && Number(o.getAttribute("data-t")) > 0) $("kfAmt").value = o.getAttribute("data-t"); }
     function getDateStr() {
       var el = $("kfDate");
@@ -687,24 +711,33 @@ if (window._bmInjectCss) window._bmInjectCss("bm-css-mc", "\n  #bmMcModal { posi
       return diff > 0 || (diff === 0 && d > lastDay);
     }
     function lateSync() {
-      if ($("kfType").value === "special") { if (isMember) $("kfFee").value = 0; paintFeeStyle(); return; }
-      var late = isLate(), cur = Number($("kfFee").value) || 0;
-      if (isMember) {                                   // সদস্যের জরিমানা স্বয়ংক্রিয়: দেরি হলে ঠিক নির্ধারিত অঙ্ক, নইলে ০
+      var cur = Number($("kfFee").value) || 0;
+      if ($("kfType").value === "special") {
+        if (isMember || autoFeeApplied || cur === feeAmt) { $("kfFee").value = 0; autoFeeApplied = false; }
+        paintFeeStyle();
+        return;
+      }
+      var late = isLate();
+      if (isMember) {
         var want = late ? feeAmt : 0;
-        if (cur !== want) { $("kfFee").value = want; if (late) say("⏰ ১৫ তারিখ রাত ১২টার পর কিস্তি — " + bn(feeAmt) + " টাকা জরিমানা যোগ হয়েছে।"); }
+        if (cur !== want) { $("kfFee").value = want; autoFeeApplied = (want > 0); if (late) say("⏰ ১৫ তারিখ রাত ১২টার পর কিস্তি — " + bn(feeAmt) + " টাকা জরিমানা যোগ হয়েছে।"); }
       } else if (late && cur < feeAmt) {
         $("kfFee").value = feeAmt;
+        autoFeeApplied = true;
         say("⏰ ১৫ তারিখ রাত ১২টার পর কিস্তি — " + bn(feeAmt) + " টাকা জরিমানা যোগ হয়েছে।");
+      } else if (!late && autoFeeApplied) {
+        $("kfFee").value = 0;
+        autoFeeApplied = false;
       }
       paintFeeStyle();
     }
-    function amtSync() {                                // সদস্যের ফরমে মাস অনুযায়ী হার (যেমন জানুয়ারি/২৭ থেকে ২০০০)
+    function amtSync() {
       if ($("kfType").value === "special") { if ($("kfAmt")) $("kfAmt").min = "1"; return; }
       var reqAmt = kAmtFor(fd, $("kfMonth").value, getDateStr());
       if ($("kfAmt")) $("kfAmt").min = String(reqAmt);
       if (isMember) $("kfAmt").value = reqAmt;
     }
-    function prevCheck() {                              // আগের মাস বকেয়া থাকলে ফর্ম খুলেই জানানো
+    function prevCheck() {
       if (!isMember || !$("kfWarn")) return;
       var ok = $("kfOk");
       if ($("kfType").value === "special") { $("kfWarn").innerHTML = ""; if (ok) ok.disabled = false; return; }
@@ -721,7 +754,7 @@ if (window._bmInjectCss) window._bmInjectCss("bm-css-mc", "\n  #bmMcModal { posi
     if ($("kfSp")) $("kfSp").onchange = syncSp;
     $("kfMonth").onchange = onMD;
     $("kfDate").onchange = onMD;
-    if ($("kfFee")) { $("kfFee").oninput = paintFeeStyle; $("kfFee").onchange = paintFeeStyle; }
+    if ($("kfFee")) { $("kfFee").oninput = function () { autoFeeApplied = false; paintFeeStyle(); }; $("kfFee").onchange = paintFeeStyle; }
     if (isMember) onMD(); else { amtSync(); lateSync(); }
   }
   function kistiVals() {
