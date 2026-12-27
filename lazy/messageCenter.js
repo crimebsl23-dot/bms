@@ -253,15 +253,17 @@ if (window._bmInjectCss) window._bmInjectCss("bm-css-mc", "\n  #bmMcModal { posi
     if (!auth()) { say("আগে লগইন করুন।"); return; }
     if ($("bmMcModal")) return;
     var d = document.createElement("div"); d.id = "bmMcModal";
-    d.innerHTML = '<div class="mc-box"><div class="mc-head"><button class="mc-back" id="mcBack" style="display:none" aria-label="পিছনে">◀</button><b id="mcTitle">💬 বার্তা কেন্দ্র</b><button class="mc-x" id="mcClose" aria-label="বন্ধ">✕</button></div>' +
+    d.innerHTML = '<div class="mc-box"><div class="mc-head"><button class="mc-back" id="mcBack" style="display:none" aria-label="পিছনে">◀</button><b id="mcTitle">💬 বার্তা কেন্দ্র</b><button class="mc-x" id="mcRef" aria-label="রিফ্রেশ" title="রিফ্রেশ" style="margin-right:6px">↻</button><button class="mc-x" id="mcClose" aria-label="বন্ধ">✕</button></div>' +
       '<div class="mc-tabs" id="mcTabs"></div><div class="mc-body" id="mcBody"></div><div class="mc-foot" id="mcFoot" style="display:none"></div></div>';
     document.body.appendChild(d);
-    $("mcClose").onclick = close; $("mcBack").onclick = function () { st.view = "list"; st.tid = ""; st.pid = ""; render(); };
+    $("mcClose").onclick = close;
+    if ($("mcRef")) $("mcRef").onclick = function () { sync(); };
+    $("mcBack").onclick = function () { st.view = "list"; st.tid = ""; st.pid = ""; render(); };
     d.addEventListener("click", function (e) { if (e.target === d) close(); });
     st.view = "list"; syncFab();
     if (st.data) render(); else $("mcBody").innerHTML = '<div class="mc-empty">⏳ লোড হচ্ছে…</div>';   /* আগের তথ্য থাকলে তাৎক্ষণিক দেখায় */
     sync();
-    clearInterval(st.timer); st.timer = setInterval(ping, 6000);
+    clearInterval(st.timer); st.timer = setInterval(ping, 60000);
   }
 
   /* ── রেন্ডার ── */
@@ -442,11 +444,68 @@ if (window._bmInjectCss) window._bmInjectCss("bm-css-mc", "\n  #bmMcModal { posi
     var canReply = !(r.payment && !d.me.isSuper && r.status === "done" && false);
     composer(t);
   }
-  /* ছবি স্বয়ংক্রিয়ভাবে লোড হয় ও মেমরিতে জমা থাকে — প্রতিবার ক্লিক লাগে না */
+  /* ছবি স্বয়ংক্রিয়ভাবে লোড হয় ও মেমরি + IndexedDB-তে জমা থাকে — রিলোডের পরও পুনরায় Drive কল লাগে না */
+  var IMG_DB_NAME = "bm_mc_img_cache_v1", IMG_STORE = "imgs", IMG_MAX = 80, imgDbP = null;
+  function imgDb() {
+    if (imgDbP) return imgDbP;
+    imgDbP = new Promise(function (resolve) {
+      try {
+        if (!window.indexedDB) { resolve(null); return; }
+        var req = indexedDB.open(IMG_DB_NAME, 1);
+        req.onupgradeneeded = function () {
+          try { req.result.createObjectStore(IMG_STORE, { keyPath: "id" }); } catch (e) {}
+        };
+        req.onsuccess = function () { resolve(req.result); };
+        req.onerror = function () { resolve(null); };
+      } catch (e) { resolve(null); }
+    });
+    return imgDbP;
+  }
+  function imgCacheGet(id, cb) {
+    imgDb().then(function (db) {
+      if (!db) { cb(null); return; }
+      try {
+        var req = db.transaction(IMG_STORE, "readonly").objectStore(IMG_STORE).get(String(id));
+        req.onsuccess = function () { cb(req.result && req.result.dataUrl ? req.result.dataUrl : null); };
+        req.onerror = function () { cb(null); };
+      } catch (e) { cb(null); }
+    });
+  }
+  function imgCachePut(id, dataUrl) {
+    if (!id || !dataUrl) return;
+    imgDb().then(function (db) {
+      if (!db) return;
+      try {
+        var tx = db.transaction(IMG_STORE, "readwrite"), store = tx.objectStore(IMG_STORE);
+        store.put({ id: String(id), dataUrl: dataUrl, ts: Date.now() });
+        var allReq = store.getAll();
+        allReq.onsuccess = function () {
+          var rows = allReq.result || [];
+          if (rows.length <= IMG_MAX) return;
+          rows.sort(function (a, b) { return (a.ts || 0) - (b.ts || 0); });
+          for (var i = 0; i < rows.length - IMG_MAX; i++) {
+            try { store.delete(rows[i].id); } catch (e) {}
+          }
+        };
+      } catch (e) {}
+    });
+  }
   st.iq = []; st.ia = 0;
   function loadImages(ms) {
-    ms.forEach(function (m) { if (m.hasImage && !st.imgs[m.id] && !st["ld_" + m.id]) { st["ld_" + m.id] = 1; st.iq.push(m.id); } });
-    pumpImg();
+    ms.forEach(function (m) {
+      if (!m.hasImage || st.imgs[m.id] || st["ld_" + m.id]) return;
+      st["ld_" + m.id] = 1;
+      imgCacheGet(m.id, function (cached) {
+        if (cached) {
+          st["ld_" + m.id] = 0;
+          st.imgs[m.id] = cached;
+          paintImg(m.id);
+        } else {
+          st.iq.push(m.id);
+          pumpImg();
+        }
+      });
+    });
   }
   function pumpImg() {
     while (st.ia < 2 && st.iq.length) {
@@ -454,7 +513,7 @@ if (window._bmInjectCss) window._bmInjectCss("bm-css-mc", "\n  #bmMcModal { posi
         st.ia++;
         run("msgGetImage", [id], function (r) {
           st.ia--; st["ld_" + id] = 0;
-          if (r && r.success) { st.imgs[id] = r.dataUrl; paintImg(id); } else paintImg(id, "ছবি লোড হয়নি");
+          if (r && r.success) { st.imgs[id] = r.dataUrl; imgCachePut(id, r.dataUrl); paintImg(id); } else paintImg(id, "ছবি লোড হয়নি");
           pumpImg();
         }, function () { st.ia--; st["ld_" + id] = 0; paintImg(id, "ছবি লোড হয়নি"); pumpImg(); });
       })(st.iq.shift());
@@ -741,9 +800,14 @@ if (window._bmInjectCss) window._bmInjectCss("bm-css-mc", "\n  #bmMcModal { posi
       if (!isMember || !$("kfWarn")) return;
       var ok = $("kfOk");
       if ($("kfType").value === "special") { $("kfWarn").innerHTML = ""; if (ok) ok.disabled = false; return; }
+      var ds = getDateStr(), targetIdx = kIdx($("kfMonth").value, ds);
+      if (fd && Array.isArray(fd.months) && fd.months.length && targetIdx >= 0) {
+        var missing = fd.months.filter(function (o) { return o.idx < targetIdx && !o.paid; });
+        if (!missing.length) { $("kfWarn").innerHTML = ""; if (ok) ok.disabled = false; return; }
+      }
       var my = ++seq;
       var tid = typeof getTargetId === "function" ? getTargetId() : ((fd && fd.targetId) || "");
-      run("msgKistiPrevCheck", [$("kfMonth").value, getDateStr(), tid], function (r) {
+      run("msgKistiPrevCheck", [$("kfMonth").value, ds, tid], function (r) {
         if (my !== seq || !$("kfWarn")) return;
         if (r && r.blocked) { $("kfWarn").innerHTML = '<div class="mc-warn" style="background:rgba(239,68,68,.15);border:1px solid #ef4444;color:#fecaca;padding:9px;border-radius:9px;font-size:13px">⛔ ' + esc(r.message) + '</div>'; if (ok) ok.disabled = true; }
         else { $("kfWarn").innerHTML = ""; if (ok) ok.disabled = false; }
@@ -1221,7 +1285,7 @@ if (window._bmInjectCss) window._bmInjectCss("bm-css-mc", "\n  #bmMcModal { posi
     if (!window.bmRegisterMoreItem) { setTimeout(boot, 300); return; }
     register(); syncFab();
     setTimeout(ping, 1500);
-    setInterval(function () { if (!document.hidden && !$("bmMcModal")) ping(); }, 60000);
+    setInterval(function () { if (!document.hidden && !$("bmMcModal")) ping(); }, 180000);
     setInterval(function () { syncFab(); if (!auth() && $("bmMcModal")) close(); if (!auth()) { st.data = null; st.imgs = {}; } }, 4000);
   }
   boot();
