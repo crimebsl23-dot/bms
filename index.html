@@ -3328,35 +3328,122 @@ function showForm(type) {
             document.getElementById("collDate").value = getBangladeshDate();
             const collMonthEl = document.getElementById("collMonth");
             let userChangedMonth = false;
+            let activeSpecialList = [];
+            let memberPaidStateCache = {};
+            const isSuperAdmin = typeof currentAdminId !== 'undefined' && String(currentAdminId) === "Uhf";
+            const amtEl = document.getElementById("collAmount");
+            const feeEl = document.getElementById("collFee");
+            const dateEl = document.getElementById("collDate");
+            let autoFeeApplied = false;
+
+            const EN_M = ["January","February","March","April","May","June","July","August","September","October","November","December"];
+            const BN_M = ["জানুয়ারি","ফেব্রুয়ারি","মার্চ","এপ্রিল","মে","জুন","জুলাই","আগস্ট","সেপ্টেম্বর","অক্টোবর","নভেম্বর","ডিসেম্বর"];
+            const toBnNum = (v) => String(v).replace(/\d/g, d => "০১২৩৪৫৬৭৮৯"[d]);
+            const getSelectedMemberId = () => {
+                const el = document.getElementById("memberDropdown");
+                const v = el ? String(el.value || "").trim() : "";
+                const m = v.match(/\[ID:\s*(\d+)\]/);
+                return m ? m[1] : "";
+            };
+            const isSpecialOptSelected = () => {
+                if (!collMonthEl || collMonthEl.selectedIndex < 0) return false;
+                const opt = collMonthEl.options[collMonthEl.selectedIndex];
+                if (!opt) return false;
+                if (opt.getAttribute("data-special") === "1") return true;
+                const v = String(opt.value || "").trim();
+                return v !== "" && !/^(january|february|march|april|may|june|july|august|september|october|november|december)(?:[\s\/\-]+(20\d{2}))?$/i.test(v);
+            };
+            const renderCollMonthOptions = (fd) => {
+                if (!collMonthEl) return;
+                const prevVal = collMonthEl.value;
+                const bd = getBangladeshDate();
+                const cy = Number(bd.slice(0, 4)), cm = Number(bd.slice(5, 7)) - 1;
+                const curIdx = cy * 12 + cm;
+                const endIdx = Math.max(cy * 12 + 11, curIdx + 6);
+                let items = [];
+                if (fd && Array.isArray(fd.months) && fd.months.length) {
+                    items = fd.months;
+                } else {
+                    const startNoMem = curIdx;
+                    for (let t = startNoMem; t <= endIdx; t++) {
+                        const yy = Math.floor(t / 12), mi = t % 12, enCap = EN_M[mi];
+                        items.push({
+                            value: (yy === cy) ? enCap : (enCap + " " + yy),
+                            month: enCap,
+                            year: yy,
+                            idx: t,
+                            paid: false,
+                            advance: t > curIdx
+                        });
+                    }
+                }
+                let htmlOpts = "";
+                activeSpecialList.forEach(sk => {
+                    const tgt = Number(sk.target) || 0;
+                    const escName = String(sk.name).replace(/&/g, "&amp;").replace(/"/g, "&quot;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+                    htmlOpts += `<option value="${escName}" data-special="1" data-target="${tgt}" style="font-weight:bold;color:#fbbf24;">⭐ ${escName} (৳${tgt.toLocaleString('bn-BD')})</option>`;
+                });
+                const paidPast = items.filter(o => o.paid && o.idx <= curIdx);
+                const unpaidPast = items.filter(o => !o.paid && o.idx < curIdx);
+                const paidAdv = items.filter(o => o.paid && o.idx > curIdx);
+                const selectable = items.filter(o => !o.paid);
+                if (paidPast.length) {
+                    const fp = paidPast[0], lp = paidPast[paidPast.length - 1];
+                    const fLbl = BN_M[EN_M.indexOf(fp.month)] + " " + toBnNum(String(fp.year).slice(2));
+                    const lLbl = BN_M[EN_M.indexOf(lp.month)] + " " + toBnNum(String(lp.year).slice(2));
+                    const rangeTxt = paidPast.length === 1 ? fLbl : (fLbl + "–" + lLbl + " • " + toBnNum(paidPast.length) + " মাস");
+                    const sumTxt = unpaidPast.length === 0
+                        ? `✔ বিগত সব মাস পরিশোধ (${rangeTxt})`
+                        : `✔ পরিশোধিত: ${toBnNum(paidPast.length)} মাস (${fLbl}–${lLbl})`;
+                    htmlOpts += `<option value="" disabled style="color:#6ee7b7;font-weight:bold;">${sumTxt}</option>`;
+                } else if (!fd) {
+                    htmlOpts += `<option value="" disabled style="color:#94a3b8;">— বকেয়া দেখতে সদস্য নির্বাচন করুন —</option>`;
+                }
+                if (paidAdv.length) {
+                    const advNames = paidAdv.map(o => BN_M[EN_M.indexOf(o.month)] + " " + toBnNum(String(o.year).slice(2))).join(", ");
+                    htmlOpts += `<option value="" disabled style="color:#6ee7b7;">✔ অগ্রিম পরিশোধ: ${advNames}</option>`;
+                }
+                selectable.forEach(o => {
+                    const mi = EN_M.indexOf(o.month);
+                    const enCap = o.month, yy = o.year;
+                    const adv = (o.idx > curIdx) ? (" — অগ্রিম (" + (yy >= 2027 ? "৳২,০০০" : "৳১,০০০") + ")") : "";
+                    htmlOpts += `<option value="${o.value}">${BN_M[mi]} (${enCap}) ${toBnNum(yy)}${adv}</option>`;
+                });
+                collMonthEl.innerHTML = htmlOpts;
+                const hasPrev = prevVal && [...collMonthEl.options].some(o => !o.disabled && o.value === prevVal);
+                if (userChangedMonth && hasPrev) {
+                    collMonthEl.value = prevVal;
+                } else if (selectable.length) {
+                    const curName = getCurrentMonthName();
+                    const pick = unpaidPast[0] || selectable.find(o => o.value === curName) || selectable[0];
+                    collMonthEl.value = pick.value;
+                } else {
+                    const firstEnabled = [...collMonthEl.options].find(o => !o.disabled && o.value);
+                    if (firstEnabled) collMonthEl.value = firstEnabled.value;
+                }
+            };
+            const syncCollAmount = () => {
+                if (!amtEl || !collMonthEl) return;
+                const opt = collMonthEl.selectedIndex >= 0 ? collMonthEl.options[collMonthEl.selectedIndex] : null;
+                if (opt && opt.getAttribute("data-special") === "1") {
+                    amtEl.min = "1";
+                    const tgt = Number(opt.getAttribute("data-target")) || 0;
+                    if (tgt > 0) amtEl.value = String(tgt);
+                    return;
+                }
+                if (window.bmDefaultAmt && collMonthEl.value) {
+                    amtEl.value = window.bmDefaultAmt(collMonthEl.value);
+                }
+            };
+
             if (collMonthEl) {
                 collMonthEl.addEventListener("change", () => { userChangedMonth = true; });
-                (function () {
-                    const EN = ["January","February","March","April","May","June","July","August","September","October","November","December"];
-                    const BN = ["জানুয়ারি","ফেব্রুয়ারি","মার্চ","এপ্রিল","মে","জুন","জুলাই","আগস্ট","সেপ্টেম্বর","অক্টোবর","নভেম্বর","ডিসেম্বর"];
-                    const bd = getBangladeshDate();
-                    const cy = Number(bd.slice(0, 4)), cm = Number(bd.slice(5, 7)) - 1;
-                    const curIdx = cy * 12 + cm, startIdx = Math.max(2026 * 12 + 3, (cy - 1) * 12), endIdx = Math.max(cy * 12 + 11, curIdx + 6);
-                    const toBn = (v) => String(v).replace(/\d/g, d => "০১২৩৪৫৬৭৮৯"[d]);
-                    let htmlOpts = "";
-                    for (let t = startIdx; t <= endIdx; t++) {
-                        const yy = Math.floor(t / 12), mi = t % 12, enCap = EN[mi];
-                        const val = (yy === cy) ? enCap : (enCap + " " + yy);
-                        const adv = (t > curIdx) ? (" — অগ্রিম (" + (yy >= 2027 ? "৳২,০০০" : "৳১,০০০") + ")") : "";
-                        htmlOpts += `<option value="${val}">${BN[mi]} (${enCap}) ${toBn(yy)}${adv}</option>`;
-                    }
-                    collMonthEl.innerHTML = htmlOpts;
-                })();
-                collMonthEl.value = getCurrentMonthName();
+                renderCollMonthOptions(null);
             }
 
-            // HTML-এ value অ্যাট্রিবিউট যাই থাকুক, ফর্ম প্রথমবার খোলার সময়ও এখানে সরাসরি ডিফল্ট বসিয়ে নিশ্চিত করা হচ্ছে।
-            const amtEl = document.getElementById("collAmount");
-            if (amtEl) amtEl.value = (window.bmDefaultAmt ? window.bmDefaultAmt(getCurrentMonthName()) : "1000");
-            const feeEl = document.getElementById("collFee");
+            if (amtEl) amtEl.value = (collMonthEl && window.bmDefaultAmt ? window.bmDefaultAmt(collMonthEl.value || getCurrentMonthName()) : "1000");
             if (feeEl) feeEl.value = "0";
 
-            const isSuperAdmin = typeof currentAdminId !== 'undefined' && String(currentAdminId) === "Uhf";
-            const dateEl = document.getElementById("collDate");
             const paintCollFee = () => {
                 if (!feeEl) return;
                 const hasFee = (Number(feeEl.value) || 0) > 0;
@@ -3396,28 +3483,65 @@ function showForm(type) {
                 if (!feeEl || !collMonthEl) return;
                 const ds = (!isSuperAdmin || !dateEl || !dateEl.value) ? getBangladeshDate() : dateEl.value;
                 if (!isSuperAdmin && dateEl && dateEl.value !== ds) dateEl.value = ds;
-                const late = isCollLate(collMonthEl.value, ds);
+                const isSp = isSpecialOptSelected();
+                const late = !isSp && isCollLate(collMonthEl.value, ds);
                 const cur = Number(feeEl.value) || 0;
                 if (!isSuperAdmin) {
                     const want = late ? 100 : 0;
                     if (cur !== want) {
                         feeEl.value = String(want);
+                        autoFeeApplied = (want > 0);
                         if (late && notify) toast("⏰ ১৫ তারিখ রাত ১২টার পর কিস্তি — ১০০ টাকা জরিমানা যোগ হয়েছে।");
                     }
                 } else if (late && cur < 100) {
                     feeEl.value = "100";
+                    autoFeeApplied = true;
                     if (notify) toast("⏰ ১৫ তারিখ রাত ১২টার পর কিস্তি — ১০০ টাকা জরিমানা যোগ হয়েছে।");
+                } else if (!late && (autoFeeApplied || (isSp && cur === 100))) {
+                    feeEl.value = "0";
+                    autoFeeApplied = false;
                 }
                 paintCollFee();
             };
             window.__paintCollFee = paintCollFee;
             window.__syncCollFee = syncCollFee;
+            window.__invalidateCollPaidCache = (memId) => {
+                if (memId) delete memberPaidStateCache[memId];
+                else memberPaidStateCache = {};
+            };
+            window.__refreshCollMonthsForMember = (forceFresh) => {
+                const memId = getSelectedMemberId();
+                if (!memId) { renderCollMonthOptions(null); syncCollAmount(); syncCollFee(false); return; }
+                const cached = !forceFresh && memberPaidStateCache[memId];
+                if (cached && (Date.now() - cached.ts < 30000)) {
+                    renderCollMonthOptions(cached.fd);
+                    syncCollAmount();
+                    syncCollFee(false);
+                    return;
+                }
+                if (typeof currentSessionToken === 'undefined' || !currentSessionToken) return;
+                google.script.run.withSuccessHandler(fd => {
+                    if (!fd || !fd.success) return;
+                    memberPaidStateCache[memId] = { fd: fd, ts: Date.now() };
+                    if (getSelectedMemberId() !== memId) return;
+                    renderCollMonthOptions(fd);
+                    syncCollAmount();
+                    syncCollFee(false);
+                }).withFailureHandler(() => {}).msgKistiFormData(currentAdminId, currentSessionToken, memId);
+            };
             if (feeEl) {
-                feeEl.addEventListener("input", paintCollFee);
+                feeEl.addEventListener("input", () => { autoFeeApplied = false; paintCollFee(); });
                 feeEl.addEventListener("change", paintCollFee);
             }
             if (collMonthEl) {
-                collMonthEl.addEventListener("change", () => syncCollFee(true));
+                collMonthEl.addEventListener("change", () => { syncCollAmount(); syncCollFee(true); });
+            }
+            const memHiddenEl = document.getElementById("memberDropdown");
+            if (memHiddenEl) {
+                memHiddenEl.addEventListener("change", () => {
+                    userChangedMonth = false;
+                    if (window.__refreshCollMonthsForMember) window.__refreshCollMonthsForMember(false);
+                });
             }
             if (!isSuperAdmin) {
                 if (dateEl) {
@@ -3510,20 +3634,11 @@ function showForm(type) {
             }
 
             const applySpecialList = (activeList) => {
-                if (!activeList || !activeList.length) return;
-                const monthDropdown = document.getElementById("collMonth");
-                if (!monthDropdown) return;
-                const prevVal = monthDropdown.value;
-                [...activeList].reverse().forEach(sk => {
-                    if ([...monthDropdown.options].some(o => o.value === sk.name)) return;
-                    let opt = document.createElement("option");
-                    opt.value = sk.name;
-                    opt.text  = "⭐ " + sk.name + " (৳" + Number(sk.target).toLocaleString('bn-BD') + ")";
-                    opt.style.fontWeight = "bold";
-                    opt.style.color = "#fbbf24";
-                    monthDropdown.add(opt, monthDropdown.options[0]);
-                });
-                monthDropdown.value = (userChangedMonth && prevVal) ? prevVal : getCurrentMonthName();
+                activeSpecialList = Array.isArray(activeList) ? activeList : [];
+                const memId = getSelectedMemberId();
+                const cached = memId && memberPaidStateCache[memId];
+                renderCollMonthOptions(cached ? cached.fd : null);
+                syncCollAmount();
                 if (window.__syncCollFee) window.__syncCollFee(false);
             };
             const skCache = window.__skCache;
@@ -3720,11 +3835,16 @@ function processCollection() {
                     if (document.getElementById("collReceipt")) document.getElementById("collReceipt").value = nextNum;
                 }).getNextReceiptNumber();
             }
-            document.getElementById("collAmount").value = (window.bmDefaultAmt ? window.bmDefaultAmt(getCurrentMonthName()) : "1000");
-            document.getElementById("collFee").value = "0";
-            const collMonthResetEl = document.getElementById("collMonth");
-            if (collMonthResetEl) collMonthResetEl.value = getCurrentMonthName();
-            if (window.__syncCollFee) window.__syncCollFee(false);
+            const paidIdMatch = String(data.name || "").match(/\[ID:\s*(\d+)\]/);
+            if (window.__invalidateCollPaidCache) window.__invalidateCollPaidCache(paidIdMatch ? paidIdMatch[1] : "");
+            if (window.__refreshCollMonthsForMember) window.__refreshCollMonthsForMember(true);
+            else {
+                document.getElementById("collAmount").value = (window.bmDefaultAmt ? window.bmDefaultAmt(getCurrentMonthName()) : "1000");
+                document.getElementById("collFee").value = "0";
+                const collMonthResetEl = document.getElementById("collMonth");
+                if (collMonthResetEl) collMonthResetEl.value = getCurrentMonthName();
+                if (window.__syncCollFee) window.__syncCollFee(false);
+            }
         } else {
             toast("⚠️ " + ((res && res.message) || "সমস্যা হয়েছে।"));
         }
@@ -8864,9 +8984,16 @@ function showDocumentGenerator() { _bmCallAfterLazy("./lazy/adminRare.js", "show
   function applyAmount() {
     var a = document.getElementById('collAmount'), m = document.getElementById('collMonth');
     if (!a || !m) return;
+    var opt = m.options && m.selectedIndex >= 0 ? m.options[m.selectedIndex] : null;
+    if (opt && opt.getAttribute('data-special') === '1') {
+      a.min = '1';
+      var t = Number(opt.getAttribute('data-target')) || 0;
+      if (t > 0) a.value = String(t);
+      return;
+    }
     var v = amountFor(m.value, dateVal());
     a.min = v != null ? String(v) : '1';
-    if (v != null) a.value = String(v);               // বিশেষ কিস্তি বাছলে (v == null) হাত দিই না
+    if (v != null) a.value = String(v);
   }
   window.bmMinKistiAmt = function (month, ds) {
     return amountFor(month, ds || dateVal());
