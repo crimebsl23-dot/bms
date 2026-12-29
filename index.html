@@ -1559,6 +1559,7 @@ function _applyLoginState(sd) {
 
     _setLogoutButton(sd.userId, sd.userName);
     loadSuperAdminSecurityControls();
+    if (typeof bmSyncAdminSections === "function") bmSyncAdminSections();
 }
 
 let _secControlState = { deviceEmailVerify: true, inactiveUserLock: true, loaded: false, saving: false, expanded: false };
@@ -1623,22 +1624,19 @@ function _renderSuperAdminSecurityHtml(isInlineAdmin) {
 
 function _syncSecurityPanelsUI() {
     const isSuper = String(currentAdminId || "") === "Uhf";
-    const panel = document.getElementById("adminPanel");
-    if (panel) {
-        let host = document.getElementById("superAdminSecurityPanel");
+    const oldHost = document.getElementById("superAdminSecurityPanel");
+    if (oldHost) {
+        oldHost.style.display = "none";
+        oldHost.innerHTML = "";
+    }
+    const secHost = document.getElementById("securityControlHost");
+    if (secHost) {
         if (isSuper && isAdminLoggedIn) {
-            if (!host) {
-                host = document.createElement("div");
-                host.id = "superAdminSecurityPanel";
-                const grid = panel.querySelector(".action-buttons-grid");
-                if (grid && grid.parentNode) grid.parentNode.insertBefore(host, grid);
-                else panel.appendChild(host);
-            }
-            host.style.display = "block";
-            host.innerHTML = _renderSuperAdminSecurityHtml(true);
-        } else if (host) {
-            host.style.display = "none";
-            host.innerHTML = "";
+            secHost.style.display = "block";
+            secHost.innerHTML = _renderSuperAdminSecurityHtml(false);
+        } else {
+            secHost.style.display = "none";
+            secHost.innerHTML = "";
         }
     }
     const umHost = document.getElementById("umSecurityControlHost");
@@ -1651,6 +1649,30 @@ function _syncSecurityPanelsUI() {
             umHost.innerHTML = "";
         }
     }
+}
+
+function openSecurityControlPopup() {
+    if (!isAdminLoggedIn || String(currentAdminId || "") !== "Uhf") {
+        toast("⚠️ শুধুমাত্র সুপার এডমিন এটি ব্যবহার করতে পারবেন!");
+        return;
+    }
+    const area = document.getElementById("admin-content-area");
+    if (!area) return;
+    area.innerHTML = `
+        <div class="bm-sec-popup-card" style="background:rgba(15,23,42,0.96); border:1px solid #334155; border-radius:16px; padding:22px; max-width:640px; margin:auto;">
+            <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:14px; border-bottom:1px solid #334155; padding-bottom:12px;">
+                <h2 style="margin:0; font-size:18px; color:#60a5fa; display:flex; align-items:center; gap:8px;">
+                    <i class="fas fa-user-shield"></i> নিরাপত্তা নিয়ন্ত্রণ
+                </h2>
+                <button type="button" onclick="if(typeof closeAdminPopup==='function'){closeAdminPopup();}else{document.getElementById('admin-content-area').innerHTML='';}" style="background:#ef4444; color:#fff; border:none; border-radius:8px; padding:6px 12px; cursor:pointer; font-size:12px; font-weight:700;">
+                    <i class="fas fa-times"></i> বন্ধ
+                </button>
+            </div>
+            <div id="securityControlHost"></div>
+        </div>
+    `;
+    _syncSecurityPanelsUI();
+    loadSuperAdminSecurityControls();
 }
 
 function loadSuperAdminSecurityControls() {
@@ -1936,6 +1958,7 @@ function _setLogoutButton(userId, userName) {
 
             document.getElementById("adminPanel").style.display = "none";
             document.getElementById("admin-content-area").innerHTML = "";
+            if (typeof bmResetAdminSections === "function") bmResetAdminSections();
             document.getElementById("loginBtn").innerHTML =
                 '<i class="fas fa-user-shield"></i> এডমিন লগইন';
             document.getElementById("loginBtn").onclick = showLoginModal;
@@ -1944,6 +1967,574 @@ function _setLogoutButton(userId, userName) {
         }
     };
 }
+
+// ══════════════════════════════════════════════════════════════
+// ঢাকা রেলওয়ে ফোর্স ম্যানেজমেন্ট স্টাইল: বাম-পাশের কলাপসিবল সাইডবার (☰)
+// ══════════════════════════════════════════════════════════════
+(function () {
+    "use strict";
+
+    const BM_SECTIONS = [
+        {
+            id: "members",
+            title: "সদস্য ম্যানেজমেন্ট",
+            icon: "fas fa-users",
+            bg: "linear-gradient(135deg,#3b82f6,#1d4ed8)",
+            rules: [
+                { access: "NewMember" },
+                { access: "Pending" },
+                { access: "Canceled" },
+                { access: "MemberTransfer" },
+                { access: "SyncSign" }
+            ]
+        },
+        {
+            id: "admin",
+            title: "প্রশাসনিক কার্যক্রম",
+            icon: "fas fa-briefcase",
+            bg: "linear-gradient(135deg,#0f766e,#0d9488)",
+            rules: [
+                { access: "Committee" },
+                { access: "OfficialPad" },
+                { access: "Resolution" },
+                { access: "BankingAuth" },
+                { access: "DocGen" },
+                { access: "Broadcast" }
+            ]
+        },
+        {
+            id: "kisti",
+            title: "কিস্তি ম্যানেজমেন্ট",
+            icon: "fas fa-money-bill-transfer",
+            bg: "linear-gradient(135deg,#10b981,#047857)",
+            rules: [
+                { access: "Collection" },
+                { access: "Correction" },
+                { access: "DueList" },
+                { access: "SpecialDue" },
+                { access: "SpecialSetting" }
+            ]
+        },
+        {
+            id: "finance",
+            title: "আয় ব্যায় ম্যানেজমেন্ট",
+            icon: "fas fa-wallet",
+            bg: "linear-gradient(135deg,#f43f5e,#be123c)",
+            rules: [
+                { access: "Expense" },
+                { access: "Invest" },
+                { access: "MemberInvest" },
+                { access: "ProfitShare" }
+            ]
+        },
+        {
+            id: "loan",
+            title: "ঋণ ম্যানেজমেন্ট",
+            icon: "fas fa-hand-holding-dollar",
+            bg: "linear-gradient(135deg,#06b6d4,#0891b2)",
+            rules: [
+                { access: "LoanApp" },
+                { access: "LoanKisti" }
+            ]
+        },
+        {
+            id: "reports",
+            title: "রিপোর্ট জেনারেট",
+            icon: "fas fa-file-pdf",
+            bg: "linear-gradient(135deg,#1e3a8a,#4f46e5)",
+            rules: [
+                { access: "Report" },
+                { access: "MemberFormPrint" }
+            ]
+        },
+        {
+            id: "superadmin",
+            title: "সুপার এডমিন এক্সসেস",
+            icon: "fas fa-shield-halved",
+            bg: "linear-gradient(135deg,#7c3aed,#4f46e5)",
+            rules: [
+                { access: "ActivityLog" },
+                { id: "btn-nt-manage" },
+                { access: "UserManage" },
+                { access: "ALL" },
+                { special: "SecurityControl" }
+            ]
+        },
+        {
+            id: "password",
+            title: "পাসওয়ার্ড পরিবর্তন",
+            icon: "fas fa-key",
+            bg: "linear-gradient(135deg,#d97706,#b45309)",
+            directPassword: true,
+            rules: []
+        }
+    ];
+
+    const state = {
+        sections: [],
+        activeSec: "",
+        activeKey: "__home__",
+        openSecId: "",
+        userInteracted: false,
+        boundEvents: false,
+        gridObserver: null,
+        panelObserver: null,
+        navResizeObs: null,
+        rafSync: 0
+    };
+
+    function escHtml(s) {
+        return String(s == null ? "" : s)
+            .replace(/&/g, "&amp;")
+            .replace(/</g, "&lt;")
+            .replace(/>/g, "&gt;")
+            .replace(/"/g, "&quot;")
+            .replace(/'/g, "&#39;");
+    }
+
+    function toBnNum(n) {
+        return String(n).replace(/[0-9]/g, d => "০১২৩৪৫৬৭৮৯"[d]);
+    }
+
+    function isMobileView() {
+        return (window.innerWidth || document.documentElement.clientWidth || 1024) <= 900;
+    }
+
+    function syncNavTop() {
+        const nav = document.querySelector(".top-nav");
+        if (!nav) return;
+        const rect = nav.getBoundingClientRect ? nav.getBoundingClientRect() : null;
+        const baseH = nav.offsetHeight || (rect && rect.height) || 68;
+        const topVal = (rect && rect.top > 0 && rect.bottom > baseH) ? rect.bottom : baseH;
+        if (topVal > 30) {
+            document.documentElement.style.setProperty("--bm-top", Math.round(topVal) + "px");
+        }
+    }
+
+    function btnMeta(btn, idx) {
+        const iconEl = btn.querySelector("i");
+        const spanEl = btn.querySelector("span");
+        const label = (spanEl ? spanEl.textContent : btn.textContent || "").trim();
+        const key = btn.id || btn.getAttribute("data-access") || ("act_" + idx);
+        const bg = (btn.style && (btn.style.background || btn.style.backgroundImage)) || "linear-gradient(135deg,#334155,#1e293b)";
+        return {
+            key: key,
+            label: label || "অ্যাকশন",
+            icon: iconEl ? iconEl.className : "fas fa-circle",
+            bg: bg,
+            run: function () { btn.click(); }
+        };
+    }
+
+    function collectVisibleSections() {
+        const grid = document.querySelector("#adminPanel .action-buttons-grid");
+        if (!grid) return [];
+        const loggedIn = typeof isAdminLoggedIn !== "undefined" && !!isAdminLoggedIn;
+        if (!loggedIn) return [];
+
+        const perms = (typeof userPermissions !== "undefined" && Array.isArray(userPermissions)) ? userPermissions : [];
+        const isFullAll = perms.includes("ALL");
+        const isSuperUhf = typeof currentAdminId !== "undefined" && String(currentAdminId || "") === "Uhf";
+
+        function hasBtnPermission(btn) {
+            if (!btn || btn.style.display === "none") return false;
+            if (btn.id === "btn-nt-manage") return isFullAll;
+            const acc = btn.getAttribute("data-access");
+            if (!acc) return isFullAll;
+            return isFullAll || perms.includes(acc);
+        }
+
+        const rawBtns = Array.from(grid.querySelectorAll(".btn-action")).filter(hasBtnPermission);
+        const used = new Set();
+        const built = [];
+
+        BM_SECTIONS.forEach(def => {
+            const items = [];
+            if (def.directPassword) {
+                items.push({
+                    key: "ChangePassword",
+                    label: "পাসওয়ার্ড পরিবর্তন করুন",
+                    icon: "fas fa-key",
+                    bg: def.bg,
+                    run: function () { if (typeof changePasswordUI === "function") changePasswordUI(); }
+                });
+            } else {
+                def.rules.forEach(rule => {
+                    if (rule.special === "SecurityControl") {
+                        if (isSuperUhf) {
+                            items.push({
+                                key: "SecurityControl",
+                                label: "নিরাপত্তা নিয়ন্ত্রণ",
+                                icon: "fas fa-user-shield",
+                                bg: "linear-gradient(135deg,#0284c7,#1d4ed8)",
+                                run: function () { if (typeof openSecurityControlPopup === "function") openSecurityControlPopup(); }
+                            });
+                        }
+                        return;
+                    }
+                    rawBtns.forEach((btn, idx) => {
+                        if (used.has(btn)) return;
+                        const matchId = rule.id && btn.id === rule.id;
+                        const matchAcc = rule.access && btn.getAttribute("data-access") === rule.access;
+                        if (matchId || matchAcc) {
+                            used.add(btn);
+                            items.push(btnMeta(btn, idx));
+                        }
+                    });
+                });
+            }
+            built.push({
+                id: def.id,
+                title: def.title,
+                icon: def.icon,
+                bg: def.bg,
+                direct: !!def.directPassword,
+                items: items
+            });
+        });
+
+        // ভবিষ্যতে নতুন কোনো বাটন যোগ হলে (এবং ইউজারের সেই পারমিশন থাকলে) প্রশাসনিক কার্যক্রমে যোগ হবে
+        const extras = [];
+        rawBtns.forEach((btn, idx) => {
+            if (!used.has(btn)) extras.push(btnMeta(btn, idx));
+        });
+        if (extras.length) {
+            const adminSec = built.find(s => s.id === "admin");
+            if (adminSec) adminSec.items = adminSec.items.concat(extras);
+        }
+
+        return built.filter(s => s.items.length > 0);
+    }
+
+    function cleanupLegacyMenus() {
+        ["bmAdminMoreBtn", "bmSecPopover", "bmAdminSecBar"].forEach(id => {
+            const el = document.getElementById(id);
+            if (el && el.parentNode) el.parentNode.removeChild(el);
+        });
+    }
+
+    function setSideOpen(open) {
+        syncNavTop();
+        document.body.classList.toggle("bm-side-open", !!open);
+        const btn = document.getElementById("bmSideToggle");
+        if (btn) btn.setAttribute("aria-expanded", open ? "true" : "false");
+        const side = document.getElementById("bmSide");
+        if (side) side.setAttribute("aria-hidden", open ? "false" : "true");
+    }
+
+    function toggleSide(forceState) {
+        const next = typeof forceState === "boolean" ? forceState : !document.body.classList.contains("bm-side-open");
+        state.userInteracted = true;
+        setSideOpen(next);
+    }
+
+    function goDashboardHome() {
+        state.activeKey = "__home__";
+        state.activeSec = "";
+        updateActiveHighlights();
+
+        if (typeof closeAdminPopup === "function") {
+            closeAdminPopup();
+        } else {
+            const ca = document.getElementById("admin-content-area");
+            if (ca) ca.innerHTML = "";
+        }
+        if (isMobileView()) setSideOpen(false);
+        window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    function runItemAction(secId, item) {
+        state.activeSec = secId;
+        state.activeKey = item.key;
+        state.openSecId = secId;
+        updateActiveHighlights();
+        if (isMobileView()) setSideOpen(false);
+        if (typeof item.run === "function") item.run();
+    }
+
+    function updateActiveHighlights() {
+        const side = document.getElementById("bmSide");
+        if (!side) return;
+        side.querySelectorAll(".bm-it").forEach(el => {
+            const k = el.getAttribute("data-key");
+            el.classList.toggle("on", k === state.activeKey);
+        });
+    }
+
+    function ensureSidebarDom() {
+        cleanupLegacyMenus();
+
+        const nav = document.querySelector(".top-nav");
+        const brand = nav ? nav.querySelector(".brand-logo") : null;
+        if (nav && brand) {
+            let leftWrap = brand.closest(".bm-nav-left");
+            if (!leftWrap) {
+                leftWrap = document.createElement("div");
+                leftWrap.className = "bm-nav-left";
+                nav.insertBefore(leftWrap, brand);
+                leftWrap.appendChild(brand);
+            }
+
+            let burger = document.getElementById("bmSideToggle");
+            if (!burger) {
+                burger = document.createElement("button");
+                burger.type = "button";
+                burger.id = "bmSideToggle";
+                burger.className = "bm-burger bm-side-hidden";
+                burger.setAttribute("aria-label", "মেনু খুলুন/বন্ধ করুন");
+                burger.setAttribute("aria-expanded", "false");
+                burger.setAttribute("aria-controls", "bmSide");
+                burger.innerHTML = '<i class="fas fa-bars"></i>';
+                leftWrap.insertBefore(burger, brand);
+            }
+            if (!burger.dataset.bound) {
+                burger.dataset.bound = "1";
+                burger.addEventListener("click", function (e) {
+                    e.stopPropagation();
+                    toggleSide();
+                });
+            }
+        }
+
+        let side = document.getElementById("bmSide");
+        if (!side) {
+            side = document.createElement("aside");
+            side.id = "bmSide";
+            side.className = "bm-side bm-side-hidden";
+            side.setAttribute("aria-label", "অ্যাডমিন সাইডবার মেনু");
+            side.setAttribute("aria-hidden", "true");
+            document.body.appendChild(side);
+        }
+
+        let back = document.getElementById("bmSideBack");
+        if (!back) {
+            back = document.createElement("div");
+            back.id = "bmSideBack";
+            back.className = "bm-side-back";
+            document.body.appendChild(back);
+        }
+        if (!back.dataset.bound) {
+            back.dataset.bound = "1";
+            back.addEventListener("click", function () {
+                state.userInteracted = true;
+                setSideOpen(false);
+            });
+        }
+
+        bindGlobalListeners();
+        syncNavTop();
+        return { burger: document.getElementById("bmSideToggle"), side: side };
+    }
+
+    function renderSidebar() {
+        const side = document.getElementById("bmSide");
+        if (!side) return;
+
+        const nameEl = document.getElementById("displayAdminName");
+        const userName = (nameEl && nameEl.innerText.trim()) || "এডমিন";
+        const isSuper = (typeof currentAdminId !== "undefined" && String(currentAdminId || "") === "Uhf") ||
+                        (typeof userPermissions !== "undefined" && Array.isArray(userPermissions) && userPermissions.includes("ALL"));
+        const roleText = isSuper ? "সুপার এডমিন" : "অনুমোদিত সদস্য";
+
+        if (state.openSecId && !state.sections.some(s => s.id === state.openSecId)) {
+            state.openSecId = "";
+        }
+
+        const groupsHtml = state.sections.map(sec => {
+            if (sec.direct && sec.items[0]) {
+                const it = sec.items[0];
+                const isOn = state.activeKey === it.key ? " on" : "";
+                return '<button type="button" class="bm-it bm-direct' + isOn + '" data-sec="' + escHtml(sec.id) + '" data-key="' + escHtml(it.key) + '">' +
+                    '<span class="bm-g-ico" style="background:' + escHtml(sec.bg) + ';"><i class="' + escHtml(sec.icon) + '"></i></span>' +
+                    '<span class="bm-it-lbl">' + escHtml(it.label) + '</span>' +
+                '</button>';
+            }
+            const isOpen = state.openSecId === sec.id;
+            return '<div class="bm-g' + (isOpen ? " open" : "") + '" data-sec-id="' + escHtml(sec.id) + '">' +
+                '<button type="button" class="bm-gh" aria-expanded="' + (isOpen ? "true" : "false") + '">' +
+                    '<span class="bm-gh-l">' +
+                        '<span class="bm-g-ico" style="background:' + escHtml(sec.bg) + ';"><i class="' + escHtml(sec.icon) + '"></i></span>' +
+                        '<span class="bm-gh-txt">' + escHtml(sec.title) + '</span>' +
+                    '</span>' +
+                    '<span class="bm-gh-r">' +
+                        '<span class="bm-g-cnt">' + toBnNum(sec.items.length) + '</span>' +
+                        '<span class="ch">▾</span>' +
+                    '</span>' +
+                '</button>' +
+                '<div class="bm-sub">' +
+                    sec.items.map(it => {
+                        const isOn = state.activeKey === it.key ? " on" : "";
+                        return '<button type="button" class="bm-it' + isOn + '" data-sec="' + escHtml(sec.id) + '" data-key="' + escHtml(it.key) + '">' +
+                            '<span class="bm-it-ico" style="background:' + escHtml(it.bg) + ';"><i class="' + escHtml(it.icon) + '"></i></span>' +
+                            '<span class="bm-it-lbl">' + escHtml(it.label) + '</span>' +
+                        '</button>';
+                    }).join("") +
+                '</div>' +
+            '</div>';
+        }).join("");
+
+        const homeOn = state.activeKey === "__home__" ? " on" : "";
+        side.innerHTML =
+            '<div class="bm-side-user">' +
+                '<b>' + escHtml(userName) + '</b>' +
+                '<small>' + escHtml(roleText) + '</small>' +
+            '</div>' +
+            '<button type="button" class="bm-it bm-home' + homeOn + '" id="bmSideHome" data-key="__home__">' +
+                '<span class="bm-g-ico" style="background:linear-gradient(135deg,#f59e0b,#d97706);"><i class="fas fa-house"></i></span>' +
+                '<span class="bm-it-lbl">ড্যাশবোর্ড হোম</span>' +
+            '</button>' +
+            groupsHtml;
+
+        const homeBtn = document.getElementById("bmSideHome");
+        if (homeBtn) {
+            homeBtn.addEventListener("click", goDashboardHome);
+        }
+
+        side.querySelectorAll(".bm-gh").forEach(head => {
+            head.addEventListener("click", function () {
+                const grp = head.closest(".bm-g");
+                if (!grp) return;
+                const secId = grp.getAttribute("data-sec-id");
+                const willOpen = !grp.classList.contains("open");
+                side.querySelectorAll(".bm-g.open").forEach(other => {
+                    other.classList.remove("open");
+                    const oh = other.querySelector(".bm-gh");
+                    if (oh) oh.setAttribute("aria-expanded", "false");
+                });
+                if (willOpen) {
+                    grp.classList.add("open");
+                    head.setAttribute("aria-expanded", "true");
+                    state.openSecId = secId;
+                } else {
+                    state.openSecId = "";
+                }
+            });
+        });
+
+        side.querySelectorAll(".bm-it[data-sec]").forEach(btn => {
+            btn.addEventListener("click", function () {
+                const secId = btn.getAttribute("data-sec");
+                const key = btn.getAttribute("data-key");
+                const sec = state.sections.find(s => s.id === secId);
+                const item = sec && sec.items.find(it => it.key === key);
+                if (sec && item) runItemAction(sec.id, item);
+            });
+        });
+    }
+
+    function scheduleSync() {
+        if (state.rafSync) cancelAnimationFrame(state.rafSync);
+        state.rafSync = requestAnimationFrame(function () { bmSyncAdminSections(); });
+    }
+
+    function bindGlobalListeners() {
+        if (!state.boundEvents) {
+            state.boundEvents = true;
+            document.addEventListener("keydown", function (e) {
+                if (e.key !== "Escape") return;
+                if (isMobileView() && document.body.classList.contains("bm-side-open")) {
+                    const hasPop = document.querySelector("#admin-content-area.pm-pop, .modal-overlay[style*='display: flex'], .modal-overlay[style*='display:flex']");
+                    if (!hasPop) {
+                        state.userInteracted = true;
+                        setSideOpen(false);
+                    }
+                }
+            });
+            window.addEventListener("resize", syncNavTop);
+            const nav = document.querySelector(".top-nav");
+            if (nav && typeof ResizeObserver !== "undefined" && !state.navResizeObs) {
+                state.navResizeObs = new ResizeObserver(syncNavTop);
+                state.navResizeObs.observe(nav);
+            }
+        }
+
+        const panel = document.getElementById("adminPanel");
+        const grid = panel ? panel.querySelector(".action-buttons-grid") : null;
+        if (grid && !state.gridObserver && typeof MutationObserver !== "undefined") {
+            state.gridObserver = new MutationObserver(scheduleSync);
+            state.gridObserver.observe(grid, { childList: true, attributes: true, subtree: true, attributeFilter: ["style"] });
+        }
+        if (panel && !state.panelObserver && typeof MutationObserver !== "undefined") {
+            state.panelObserver = new MutationObserver(function () {
+                if (panel.style.display !== "none") scheduleSync();
+            });
+            state.panelObserver.observe(panel, { attributes: true, attributeFilter: ["style"] });
+        }
+    }
+
+    function setPanelBacked(active) {
+        const panel = document.getElementById("adminPanel");
+        if (!panel) return;
+        const grid = panel.querySelector(".action-buttons-grid");
+        const pwBtn = panel.querySelector('button[onclick="changePasswordUI()"]');
+        const pwWrap = pwBtn ? pwBtn.parentElement : null;
+
+        if (active) {
+            panel.classList.add("bm-panel-compact", "pm-in", "pm-done");
+            if (grid) grid.classList.add("bm-sec-backed");
+            if (pwWrap && !pwWrap.closest("#superAdminSecurityPanel")) {
+                pwWrap.classList.add("bm-legacy-pw-wrap", "bm-sec-backed");
+            }
+        } else {
+            panel.classList.remove("bm-panel-compact");
+            if (grid) grid.classList.remove("bm-sec-backed");
+            if (pwWrap) pwWrap.classList.remove("bm-sec-backed");
+        }
+    }
+
+    window.bmToggleSide = toggleSide;
+
+    window.bmSyncAdminSections = function () {
+        const dom = ensureSidebarDom();
+        state.sections = collectVisibleSections();
+        const canShow = (typeof isAdminLoggedIn !== "undefined" && isAdminLoggedIn) && state.sections.length > 0 && !!dom.burger && !!dom.side;
+
+        if (!canShow) {
+            if (dom.burger) {
+                dom.burger.classList.add("bm-side-hidden");
+                dom.burger.style.display = "none";
+            }
+            if (dom.side) {
+                dom.side.classList.add("bm-side-hidden");
+                dom.side.innerHTML = "";
+            }
+            setSideOpen(false);
+            setPanelBacked(false);
+            return;
+        }
+
+        setPanelBacked(true);
+        dom.burger.classList.remove("bm-side-hidden");
+        dom.burger.style.display = "";
+        dom.side.classList.remove("bm-side-hidden");
+        renderSidebar();
+        syncNavTop();
+
+        if (!state.userInteracted) {
+            setSideOpen(!isMobileView());
+        }
+    };
+
+    window.bmResetAdminSections = function () {
+        setSideOpen(false);
+        state.activeSec = "";
+        state.activeKey = "__home__";
+        state.openSecId = "";
+        state.userInteracted = false;
+        state.sections = [];
+        const burger = document.getElementById("bmSideToggle");
+        if (burger) {
+            burger.classList.add("bm-side-hidden");
+            burger.style.display = "none";
+        }
+        const side = document.getElementById("bmSide");
+        if (side) {
+            side.classList.add("bm-side-hidden");
+            side.innerHTML = "";
+        }
+        setPanelBacked(false);
+    };
+})();
 
 /**
  * ড্যাশবোর্ড UI আপডেট করার ফাংশন (ক্লিন ও প্রফেশনাল ভার্সন)
@@ -2601,7 +3192,13 @@ function _finishAdminLogin(res, u, p, rememberCb, msg) {
         fetchDashboardData(true, hadCache);
     }
     google.script.run.logActivity(res.id, res.name, "LOGIN", "লগইন সফল | পারমিশন: " + (res.access || []).join(", "));
-    document.getElementById("adminPanel").scrollIntoView({ behavior: 'smooth' });
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+    const burgerBtn = document.getElementById("bmSideToggle");
+    if (burgerBtn) {
+        burgerBtn.classList.remove("bm-more-pulse");
+        void burgerBtn.offsetWidth;
+        burgerBtn.classList.add("bm-more-pulse");
+    }
 }
 
 // নতুন: সুপার এডমিনের ৩০ দিনের ইমেইল OTP -- prompt() দিয়ে সহজ এন্ট্রি (অ্যাপের বিদ্যমান UX-এর সাথে সামঞ্জস্যপূর্ণ)
@@ -4715,9 +5312,9 @@ function handleExpProofFile(input) {
     __bmExpProofData = null;
     if (prev) { prev.style.display = "none"; prev.src = ""; }
     if (clr) clr.style.display = "none";
-    if (!file) { if (info) info.textContent = "ব্যাংক SMS স্ক্রিনশট বা রশিদ (ঐচ্ছিক, JPG/PNG/WebP)"; return; }
-    if (!/^image\/(jpeg|png|webp)$/i.test(file.type || "")) {
-        if (info) info.textContent = "শুধু JPG, PNG বা WebP ছবি নির্বাচন করুন।";
+    if (!file) { if (info) info.textContent = "ব্যাংক SMS স্ক্রিনশট বা রশিদ (ঐচ্ছিক)"; return; }
+    if (file.type && !/^image\//i.test(file.type)) {
+        if (info) info.textContent = "শুধু ছবি ফাইল নির্বাচন করুন।";
         input.value = "";
         return;
     }
@@ -4769,7 +5366,7 @@ function clearExpProofFile() {
     if (input) input.value = "";
     if (prev) { prev.style.display = "none"; prev.src = ""; }
     if (clr) clr.style.display = "none";
-    if (info) info.textContent = "ব্যাংক SMS স্ক্রিনশট বা রশিদ (ঐচ্ছিক, JPG/PNG/WebP)";
+    if (info) info.textContent = "ব্যাংক SMS স্ক্রিনশট বা রশিদ (ঐচ্ছিক)";
 }
 
 function showOtherExpenseForm() {
@@ -4822,11 +5419,12 @@ function showOtherExpenseForm() {
                 </div>
                 <div>
                     <label style="font-size:12px; color:#94a3b8;">প্রমাণ ছবি (ব্যাংক SMS / রশিদ — ঐচ্ছিক):</label>
-                    <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap; margin-top:4px;">
-                        <input type="file" id="expProofFile" accept="image/jpeg,image/png,image/webp" onchange="handleExpProofFile(this)" style="flex:1; min-width:180px; padding:8px; border-radius:8px; background:#0f172a; color:#cbd5e1; border:1px dashed #475569;">
-                        <button type="button" id="expProofClear" onclick="clearExpProofFile()" style="display:none; background:#334155; color:#f8fafc; border:none; border-radius:8px; padding:8px 12px; cursor:pointer; font-size:12px;">মুছুন</button>
+                    <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap; margin-top:4px; position:relative;">
+                        <label for="expProofFile" id="expProofPickBtn" role="button" tabindex="0" style="background:#334155; color:#f8fafc; border:1px solid #475569; border-radius:8px; padding:9px 14px; cursor:pointer; font-size:13px; font-weight:600; display:inline-flex; align-items:center; gap:6px; user-select:none;"><i class="fas fa-camera"></i> ছবি বাছুন</label>
+                        <input type="file" id="expProofFile" accept="image/*" style="position:absolute; width:1px; height:1px; opacity:0; overflow:hidden; pointer-events:none;" onchange="handleExpProofFile(this)">
+                        <button type="button" id="expProofClear" onclick="clearExpProofFile()" style="display:none; background:#475569; color:#f8fafc; border:none; border-radius:8px; padding:8px 12px; cursor:pointer; font-size:12px;">মুছুন</button>
                     </div>
-                    <small id="expProofInfo" style="display:block; margin-top:4px; color:#94a3b8; font-size:11px;">ব্যাংক SMS স্ক্রিনশট বা রশিদ (ঐচ্ছিক, JPG/PNG/WebP)</small>
+                    <small id="expProofInfo" style="display:block; margin-top:5px; color:#94a3b8; font-size:11px;">ব্যাংক SMS স্ক্রিনশট বা রশিদ (ঐচ্ছিক)</small>
                     <img id="expProofPreview" alt="প্রমাণ প্রিভিউ" style="display:none; margin-top:8px; max-width:100%; max-height:180px; border-radius:10px; border:1px solid #475569;">
                 </div>
                 <button onclick="processOtherExpense()" id="expSubmitBtn" style="background:#f43f5e; color:white; padding:15px; border:none; border-radius:8px; font-weight:bold; cursor:pointer; font-size:16px;">
@@ -4837,6 +5435,11 @@ function showOtherExpenseForm() {
 
         contentArea.innerHTML = html;
         document.getElementById("expDate").value = getBangladeshDate();
+        const expPickBtn = document.getElementById("expProofPickBtn");
+        const expFileEl = document.getElementById("expProofFile");
+        if (expPickBtn && expFileEl) {
+            expPickBtn.onkeydown = (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); expFileEl.click(); } };
+        }
     }).getMemberListForExpense();
 }
 
@@ -10284,6 +10887,354 @@ function showDocumentGenerator() { _bmCallAfterLazy("./lazy/adminRare.js", "show
       color: #475569 !important;
     }
 
+    /* ── ঢাকা রেলওয়ে ফোর্স ম্যানেজমেন্ট স্টাইল: বাম-পাশের কলাপসিবল সাইডবার (☰) ── */
+    :root {
+      --bm-side-w: 270px;
+      --bm-top: 68px;
+    }
+    .top-nav {
+      z-index: 860 !important;
+    }
+    .action-buttons-grid.bm-sec-backed,
+    .bm-legacy-pw-wrap.bm-sec-backed {
+      display: none !important;
+    }
+    #adminPanel.bm-panel-compact,
+    #adminPanel #superAdminSecurityPanel {
+      display: none !important;
+    }
+    .top-nav .nav-actions {
+      flex-wrap: nowrap;
+    }
+    .bm-nav-left {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      min-width: 0;
+      flex: 1 1 auto;
+    }
+    .bm-nav-left .brand-logo {
+      min-width: 0;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    #bmSideToggle.bm-side-hidden {
+      display: none !important;
+    }
+    .bm-burger {
+      width: 42px;
+      height: 42px;
+      border: 2px solid #7dd3fc;
+      border-radius: 9px;
+      background: rgba(125, 211, 252, 0.08);
+      color: #ffffff;
+      font-size: 20px;
+      line-height: 1;
+      padding: 0;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex: 0 0 auto;
+      cursor: pointer;
+      -webkit-tap-highlight-color: transparent;
+      touch-action: manipulation;
+      transition: background 0.18s ease, border-color 0.18s ease, transform 0.15s ease;
+    }
+    .bm-burger:hover {
+      background: rgba(125, 211, 252, 0.22);
+      border-color: #bae6fd;
+    }
+    .bm-burger.bm-more-pulse {
+      animation: bmBurgerPulse 1.3s ease 2;
+    }
+    @keyframes bmBurgerPulse {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(125, 211, 252, 0.78); }
+      50% { box-shadow: 0 0 0 8px rgba(125, 211, 252, 0); }
+    }
+    html[data-theme="light"] .bm-burger {
+      border-color: #1d4ed8;
+      color: #1e3a8a;
+      background: rgba(30, 58, 138, 0.06);
+    }
+    html[data-theme="light"] .bm-burger:hover {
+      background: rgba(30, 58, 138, 0.14);
+      border-color: #1e40af;
+    }
+
+    /* সাইডবার ও ব্যাকড্রপ */
+    .bm-side {
+      position: fixed;
+      left: 0;
+      top: var(--bm-top);
+      bottom: 0;
+      width: var(--bm-side-w);
+      padding-bottom: calc(28px + env(safe-area-inset-bottom, 0px));
+      background: #082f49;
+      color: #e2e8f0;
+      overflow-y: auto;
+      overflow-x: hidden;
+      overscroll-behavior: contain;
+      -webkit-overflow-scrolling: touch;
+      transform: translateX(-104%);
+      transition: transform 0.25s ease;
+      z-index: 850;
+      box-shadow: 4px 0 22px rgba(0, 0, 0, 0.35);
+      border-right: 1px solid rgba(125, 211, 252, 0.18);
+      font-family: 'Hind Siliguri', sans-serif;
+    }
+    .bm-side.bm-side-hidden {
+      display: none !important;
+    }
+    .bm-side::-webkit-scrollbar {
+      width: 5px;
+    }
+    .bm-side::-webkit-scrollbar-track {
+      background: #06263b;
+    }
+    .bm-side::-webkit-scrollbar-thumb {
+      background: rgba(125, 211, 252, 0.28);
+      border-radius: 8px;
+    }
+    body.bm-side-open .bm-side {
+      transform: none;
+    }
+    .bm-side-back {
+      display: none;
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      top: var(--bm-top);
+      background: rgba(2, 6, 23, 0.52);
+      backdrop-filter: blur(2px);
+      z-index: 840;
+    }
+    .bm-side-user {
+      padding: 15px 18px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+      background: #06263b;
+    }
+    .bm-side-user b {
+      display: block;
+      font-size: 14.5px;
+      font-weight: 700;
+      color: #ffffff;
+      word-break: break-word;
+      line-height: 1.3;
+    }
+    .bm-side-user small {
+      display: block;
+      margin-top: 2px;
+      color: #7dd3fc;
+      font-size: 12px;
+      font-weight: 600;
+    }
+    .bm-g {
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+    }
+    .bm-gh {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 12px 16px;
+      background: transparent;
+      border: 0;
+      border-radius: 0;
+      color: #e2e8f0;
+      font: 600 14.5px 'Hind Siliguri', sans-serif;
+      cursor: pointer;
+      text-align: left;
+      -webkit-tap-highlight-color: transparent;
+      touch-action: manipulation;
+      transition: background 0.15s ease, color 0.15s ease;
+    }
+    .bm-gh:hover {
+      background: rgba(255, 255, 255, 0.08);
+      color: #ffffff;
+    }
+    .bm-g.open > .bm-gh {
+      background: rgba(255, 255, 255, 0.06);
+      color: #ffffff;
+    }
+    .bm-gh-l {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+      flex: 1 1 auto;
+    }
+    .bm-gh-txt {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .bm-gh-r {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      flex: 0 0 auto;
+    }
+    .bm-g-ico,
+    .bm-it-ico {
+      width: 24px;
+      height: 24px;
+      border-radius: 7px;
+      display: inline-grid;
+      place-items: center;
+      color: #ffffff !important;
+      font-size: 11.5px;
+      flex: 0 0 auto;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.24);
+    }
+    .bm-it-ico {
+      width: 22px;
+      height: 22px;
+      border-radius: 6px;
+      font-size: 10.5px;
+    }
+    .bm-g-cnt {
+      font-size: 11px;
+      font-weight: 700;
+      padding: 1px 6px;
+      border-radius: 999px;
+      background: rgba(125, 211, 252, 0.14);
+      color: #bae6fd;
+      line-height: 1.35;
+    }
+    .bm-gh .ch {
+      font-size: 11px;
+      color: #7dd3fc;
+      transition: transform 0.2s ease, color 0.2s ease;
+    }
+    .bm-g.open > .bm-gh .ch {
+      transform: rotate(180deg);
+      color: #fbbf24;
+    }
+    .bm-sub {
+      display: none;
+      background: rgba(0, 0, 0, 0.24);
+      padding: 3px 0 5px;
+    }
+    .bm-g.open > .bm-sub {
+      display: block;
+    }
+    .bm-it {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 14px 10px 30px;
+      background: transparent;
+      border: 0;
+      border-radius: 0;
+      border-left: 4px solid transparent;
+      color: #cbd5e1;
+      font: 500 13.5px 'Hind Siliguri', sans-serif;
+      cursor: pointer;
+      text-align: left;
+      -webkit-tap-highlight-color: transparent;
+      touch-action: manipulation;
+      transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+    }
+    .bm-it:hover {
+      background: rgba(255, 255, 255, 0.08);
+      color: #ffffff;
+    }
+    .bm-it.on {
+      background: rgba(255, 255, 255, 0.12);
+      color: #ffffff;
+      border-left-color: #e9a52d;
+      font-weight: 700;
+    }
+    .bm-it-lbl {
+      flex: 1 1 auto;
+      min-width: 0;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .bm-it.bm-home,
+    .bm-it.bm-direct {
+      padding: 12px 16px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+      font-size: 14.5px;
+      font-weight: 600;
+      color: #e2e8f0;
+    }
+
+    @media (min-width: 901px) {
+      .hero-banner,
+      #nt-ticker-wrapper,
+      main.stats-container,
+      footer {
+        transition: margin-left 0.25s ease, width 0.25s ease;
+      }
+      body.bm-side-open .hero-banner,
+      body.bm-side-open #nt-ticker-wrapper,
+      body.bm-side-open footer {
+        margin-left: var(--bm-side-w) !important;
+        width: calc(100% - var(--bm-side-w)) !important;
+        box-sizing: border-box;
+      }
+      body.bm-side-open main.stats-container {
+        margin-left: calc(var(--bm-side-w) + 18px) !important;
+        margin-right: 18px !important;
+        width: calc(100% - var(--bm-side-w) - 36px) !important;
+        max-width: none !important;
+        box-sizing: border-box;
+      }
+      body.bm-side-open #pmTop {
+        left: calc(var(--bm-side-w) + 14px) !important;
+      }
+    }
+    @media (max-width: 900px) {
+      body.bm-side-open {
+        overflow: hidden !important;
+      }
+      .bm-side {
+        width: min(82vw, 290px);
+      }
+      body.bm-side-open .bm-side-back {
+        display: block;
+      }
+    }
+    @media (max-width: 768px) {
+      .bm-nav-left {
+        width: 100%;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+      }
+      .bm-nav-left .brand-logo {
+        width: auto !important;
+        flex: 1 1 auto !important;
+        min-width: 0 !important;
+      }
+      .bm-burger {
+        width: 38px;
+        height: 38px;
+        font-size: 18px;
+        border-radius: 8px;
+      }
+    }
+    @media print {
+      #bmSide,
+      #bmSideBack,
+      #bmSideToggle {
+        display: none !important;
+      }
+      body.bm-side-open .hero-banner,
+      body.bm-side-open #nt-ticker-wrapper,
+      body.bm-side-open main.stats-container,
+      body.bm-side-open footer {
+        margin-left: 0 !important;
+        width: 100% !important;
+      }
+    }
+
     /* ফুটার */
     html[data-theme="light"] footer {
       background: #ffffff !important;
@@ -10955,6 +11906,7 @@ function showDocumentGenerator() { _bmCallAfterLazy("./lazy/adminRare.js", "show
 
       function isProtectedControl(el) {
         if (!el || !el.classList) return false;
+        if (el.id === 'bmSide' || el.id === 'bmSideBack' || el.id === 'bmSideToggle' || (el.closest && el.closest('#bmSide'))) return true;
         return el.classList.contains('highlight-card') ||
                el.classList.contains('btn-action') ||
                el.classList.contains('btn-tv') ||
@@ -10967,7 +11919,7 @@ function showDocumentGenerator() { _bmCallAfterLazy("./lazy/adminRare.js", "show
                el.id === 'bmMcFab' ||
                el.id === 'pmTop';
       }
-
+
       function hasDarkOrColoredBgAncestor(el) {
         var cur = el;
         for (var d = 0; d < 12 && cur && cur.nodeType === 1; d++, cur = cur.parentElement) {
