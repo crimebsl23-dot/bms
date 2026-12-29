@@ -4688,25 +4688,121 @@ async function submitReturn(row, mode) {
     }).updateInvestReturn(payload);
 }
 
+function bmEscExpHtml(s) {
+    return String(s == null ? "" : s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#39;");
+}
+
+let __bmExpProofData = null;
+window.__bmExpProofCache = window.__bmExpProofCache || {};
+window.__bmExpTitleMap = window.__bmExpTitleMap || {};
+
+function onExpSpenderChange() {
+    const sel = document.getElementById("expSpender");
+    const box = document.getElementById("expCustomSpenderBox");
+    const desc = document.getElementById("expDesc");
+    if (!sel) return;
+    if (box) box.style.display = sel.value === "__CUSTOM__" ? "block" : "none";
+    if (desc && !desc.value.trim() && sel.value.indexOf("ব্যাংক") !== -1) {
+        desc.placeholder = "যেমন: ব্যাংক অ্যাকাউন্ট মেইনটেন্যান্স ফি (CBBPLC)";
+    }
+}
+
+function handleExpProofFile(input) {
+    const file = input && input.files && input.files[0];
+    const info = document.getElementById("expProofInfo");
+    const prev = document.getElementById("expProofPreview");
+    const clr = document.getElementById("expProofClear");
+    __bmExpProofData = null;
+    if (prev) { prev.style.display = "none"; prev.src = ""; }
+    if (clr) clr.style.display = "none";
+    if (!file) { if (info) info.textContent = "ব্যাংক SMS স্ক্রিনশট বা রশিদ (ঐচ্ছিক, JPG/PNG/WebP)"; return; }
+    if (!/^image\/(jpeg|png|webp)$/i.test(file.type || "")) {
+        if (info) info.textContent = "শুধু JPG, PNG বা WebP ছবি নির্বাচন করুন।";
+        input.value = "";
+        return;
+    }
+    if (info) info.textContent = "ছবি প্রস্তুত হচ্ছে...";
+    const reader = new FileReader();
+    reader.onload = function (ev) {
+        const img = new Image();
+        img.onload = function () {
+            try {
+                const maxDim = 1280;
+                let w = img.width, h = img.height;
+                if (w > maxDim || h > maxDim) {
+                    if (w >= h) { h = Math.round(h * maxDim / w); w = maxDim; }
+                    else { w = Math.round(w * maxDim / h); h = maxDim; }
+                }
+                const canvas = document.createElement("canvas");
+                canvas.width = w; canvas.height = h;
+                canvas.getContext("2d").drawImage(img, 0, 0, w, h);
+                let outMime = "image/jpeg";
+                let dataUrl = canvas.toDataURL(outMime, 0.8);
+                if (dataUrl.length * 0.75 > 1.45 * 1024 * 1024) {
+                    dataUrl = canvas.toDataURL(outMime, 0.62);
+                }
+                if (dataUrl.length * 0.75 > 1.5 * 1024 * 1024) {
+                    if (info) info.textContent = "ছবিটি অনেক বড় (১.৫ MB-এর বেশি)। অন্য ছবি দিন।";
+                    input.value = "";
+                    return;
+                }
+                __bmExpProofData = { b64: dataUrl, mime: outMime };
+                if (prev) { prev.src = dataUrl; prev.style.display = "block"; }
+                if (clr) clr.style.display = "inline-block";
+                if (info) info.textContent = "প্রমাণ ছবি সংযুক্ত হয়েছে (" + Math.round(dataUrl.length * 0.75 / 1024) + " KB)";
+            } catch (err) {
+                if (info) info.textContent = "ছবি প্রসেস হয়নি — অন্য ছবি চেষ্টা করুন।";
+            }
+        };
+        img.onerror = function () { if (info) info.textContent = "ছবি পড়া যায়নি।"; };
+        img.src = ev.target.result;
+    };
+    reader.readAsDataURL(file);
+}
+
+function clearExpProofFile() {
+    __bmExpProofData = null;
+    const input = document.getElementById("expProofFile");
+    const info = document.getElementById("expProofInfo");
+    const prev = document.getElementById("expProofPreview");
+    const clr = document.getElementById("expProofClear");
+    if (input) input.value = "";
+    if (prev) { prev.style.display = "none"; prev.src = ""; }
+    if (clr) clr.style.display = "none";
+    if (info) info.textContent = "ব্যাংক SMS স্ক্রিনশট বা রশিদ (ঐচ্ছিক, JPG/PNG/WebP)";
+}
+
 function showOtherExpenseForm() {
     const contentArea = document.getElementById("admin-content-area");
+    __bmExpProofData = null;
     contentArea.innerHTML = '<p style="text-align:center; color:white;"><i class="fas fa-spinner fa-spin"></i> সদস্য তালিকা লোড হচ্ছে...</p>';
     logAction("VIEW", "অন্যান্য ব্যয় এন্ট্রি ফরম খোলা হয়েছে");
 
     google.script.run.withSuccessHandler(members => {
-        let memberOptions = members.map(m => `<option value="${m.name} [ID: ${m.id}]">${m.id} - ${m.name}</option>`).join('');
-        
+        let memberOptions = (members || []).map(m => `<option value="${bmEscExpHtml(m.name)} [ID: ${bmEscExpHtml(m.id)}]">${bmEscExpHtml(m.id)} - ${bmEscExpHtml(m.name)}</option>`).join('');
+
         let html = `
         <div style="background: rgba(30, 41, 59, 0.9); padding: 25px; border-radius: 15px; color: white; max-width: 500px; margin: auto; border: 1px solid #f43f5e;">
             <h3 style="color:#f43f5e; text-align:center; margin-bottom:20px;"><i class="fas fa-money-bill-wave"></i> সমিতির অন্যান্য ব্যয় এন্ট্রি</h3>
-            
+
             <div style="display:flex; flex-direction:column; gap:15px;">
                 <div>
-                    <label style="font-size:12px; color:#94a3b8;">ব্যয়কারীর নাম (সদস্য তালিকা):</label>
-                    <select id="expSpender" style="width:100%; padding:12px; border-radius:8px; background:#0f172a; color:white; border:1px solid #334155;">
-                        <option value="">ব্যয়কারী নির্বাচন করুন</option>
-                        ${memberOptions}
+                    <label style="font-size:12px; color:#94a3b8;">ব্যয়কারী / খরচের খাত:</label>
+                    <select id="expSpender" onchange="onExpSpenderChange()" style="width:100%; padding:12px; border-radius:8px; background:#0f172a; color:white; border:1px solid #334155;">
+                        <option value="">ব্যয়কারী বা খাত নির্বাচন করুন</option>
+                        <optgroup label="ব্যাংক ও সমিতির খরচ">
+                            <option value="ব্যাংক চার্জ / মেইনটেন্যান্স (সমিতির ব্যাংক হিসাব)">🏦 ব্যাংক চার্জ / মেইনটেন্যান্স (সমিতির ব্যাংক হিসাব)</option>
+                            <option value="সমিতির সাধারণ / অন্যান্য খরচ">🏛️ সমিতির সাধারণ / অন্যান্য খরচ</option>
+                            <option value="__CUSTOM__">✏️ অন্যান্য খাত / ব্যক্তি (নিজে লিখুন)</option>
+                        </optgroup>
+                        <optgroup label="সদস্য তালিকা">
+                            ${memberOptions}
+                        </optgroup>
                     </select>
+                </div>
+                <div id="expCustomSpenderBox" style="display:none;">
+                    <label style="font-size:12px; color:#94a3b8;">খাত বা ব্যক্তির নাম লিখুন:</label>
+                    <input type="text" id="expCustomSpender" placeholder="যেমন: CBBPLC ব্যাংক / দোকানদার / অফিস" style="width:100%; padding:12px; border-radius:8px; background:#0f172a; color:white; border:1px solid #334155;">
                 </div>
                 <div>
                     <label style="font-size:12px; color:#94a3b8;">ব্যয়ের তারিখ:</label>
@@ -4714,22 +4810,31 @@ function showOtherExpenseForm() {
                 </div>
                 <div>
                     <label style="font-size:12px; color:#94a3b8;">ব্যয়ের বিবরণ:</label>
-                    <input type="text" id="expDesc" placeholder="যেমন: আপ্যায়ন খরচ বা অফিস ভাড়া" style="width:100%; padding:12px; border-radius:8px; background:#0f172a; color:white; border:1px solid #334155;">
+                    <input type="text" id="expDesc" placeholder="যেমন: ব্যাংক মেইনটেন্যান্স ফি, আপ্যায়ন বা অফিস ভাড়া" style="width:100%; padding:12px; border-radius:8px; background:#0f172a; color:white; border:1px solid #334155;">
                 </div>
                 <div>
                     <label style="font-size:12px; color:#94a3b8;">টাকার পরিমাণ (৳):</label>
-                    <input type="number" id="expAmount" placeholder="৳ ০.০০" style="width:100%; padding:12px; border-radius:8px; background:#0f172a; color:white; border:1px solid #334155;">
+                    <input type="number" step="0.01" min="0.01" id="expAmount" placeholder="৳ ০.০০" style="width:100%; padding:12px; border-radius:8px; background:#0f172a; color:white; border:1px solid #334155;">
                 </div>
                 <div>
                     <label style="font-size:12px; color:#94a3b8;">মন্তব্য (ঐচ্ছিক):</label>
-                    <textarea id="expNote" style="width:100%; padding:12px; border-radius:8px; background:#0f172a; color:white; border:1px solid #334155; height:60px;"></textarea>
+                    <textarea id="expNote" placeholder="যেমন: A/C 0040****22201 থেকে কর্তন" style="width:100%; padding:12px; border-radius:8px; background:#0f172a; color:white; border:1px solid #334155; height:60px;"></textarea>
+                </div>
+                <div>
+                    <label style="font-size:12px; color:#94a3b8;">প্রমাণ ছবি (ব্যাংক SMS / রশিদ — ঐচ্ছিক):</label>
+                    <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap; margin-top:4px;">
+                        <input type="file" id="expProofFile" accept="image/jpeg,image/png,image/webp" onchange="handleExpProofFile(this)" style="flex:1; min-width:180px; padding:8px; border-radius:8px; background:#0f172a; color:#cbd5e1; border:1px dashed #475569;">
+                        <button type="button" id="expProofClear" onclick="clearExpProofFile()" style="display:none; background:#334155; color:#f8fafc; border:none; border-radius:8px; padding:8px 12px; cursor:pointer; font-size:12px;">মুছুন</button>
+                    </div>
+                    <small id="expProofInfo" style="display:block; margin-top:4px; color:#94a3b8; font-size:11px;">ব্যাংক SMS স্ক্রিনশট বা রশিদ (ঐচ্ছিক, JPG/PNG/WebP)</small>
+                    <img id="expProofPreview" alt="প্রমাণ প্রিভিউ" style="display:none; margin-top:8px; max-width:100%; max-height:180px; border-radius:10px; border:1px solid #475569;">
                 </div>
                 <button onclick="processOtherExpense()" id="expSubmitBtn" style="background:#f43f5e; color:white; padding:15px; border:none; border-radius:8px; font-weight:bold; cursor:pointer; font-size:16px;">
                     <i class="fas fa-save"></i> ব্যয় এন্ট্রি সম্পন্ন করুন
                 </button>
             </div>
         </div>`;
-        
+
         contentArea.innerHTML = html;
         document.getElementById("expDate").value = getBangladeshDate();
     }).getMemberListForExpense();
@@ -4737,16 +4842,21 @@ function showOtherExpenseForm() {
 
 function processOtherExpense() {
     const btn = document.getElementById("expSubmitBtn");
+    const rawSpender = document.getElementById("expSpender").value;
+    const customSpender = (document.getElementById("expCustomSpender") ? document.getElementById("expCustomSpender").value : "").trim();
+    const spender = rawSpender === "__CUSTOM__" ? customSpender : rawSpender;
     const data = {
-        spender: document.getElementById("expSpender").value,
+        spender: spender,
         date: document.getElementById("expDate").value,
-        description: document.getElementById("expDesc").value,
+        description: document.getElementById("expDesc").value.trim(),
         amount: document.getElementById("expAmount").value,
-        note: document.getElementById("expNote").value
+        note: document.getElementById("expNote").value.trim(),
+        imageB64: __bmExpProofData ? __bmExpProofData.b64 : "",
+        imageMime: __bmExpProofData ? __bmExpProofData.mime : ""
     };
 
-    if (!data.spender || !data.amount || !data.description) {
-        return toast("ব্যয়কারী, বিবরণ এবং টাকার পরিমাণ অবশ্যই দিতে হবে!");
+    if (!data.spender || !(Number(data.amount) > 0) || !data.description) {
+        return toast("ব্যয়কারী/খাত, বিবরণ এবং সঠিক টাকার পরিমাণ অবশ্যই দিতে হবে!");
     }
 
     btn.disabled = true;
@@ -4755,15 +4865,67 @@ function processOtherExpense() {
     google.script.run.withSuccessHandler(res => {
         btn.disabled = false;
         btn.innerHTML = '<i class="fas fa-save"></i> ব্যয় এন্ট্রি সম্পন্ন করুন';
-        if (res.success) {
+        if (res && res.success) {
+            __bmExpProofData = null;
             toast(res.message);
-            logAction("EXPENSE", "অন্যান্য ব্যয় এন্ট্রি | বিবরণ: " + data.description + " | ৳" + data.amount + " | ব্যয়কারী: " + data.spender);
+            logAction("EXPENSE", "অন্যান্য ব্যয় এন্ট্রি | বিবরণ: " + data.description + " | ৳" + data.amount + " | খাত/ব্যয়কারী: " + data.spender + (res.hasProof ? " | প্রমাণসহ" : ""));
             fetchDashboardData();
             showOtherExpenseForm();
         } else {
-            toast("ত্রুটি: " + res.message);
+            toast("ত্রুটি: " + ((res && res.message) || "সেভ হয়নি।"));
         }
+    }).withFailureHandler(() => {
+        btn.disabled = false;
+        btn.innerHTML = '<i class="fas fa-save"></i> ব্যয় এন্ট্রি সম্পন্ন করুন';
+        toast("সার্ভারে যোগাযোগ করা যায়নি।");
     }).saveOtherExpense(data);
+}
+
+function viewExpenseProof(rowNum, titleText) {
+    let overlay = document.getElementById("bmExpProofZoom");
+    if (!overlay) {
+        overlay = document.createElement("div");
+        overlay.id = "bmExpProofZoom";
+        overlay.style.cssText = "position:fixed;inset:0;z-index:100000;background:rgba(2,6,23,.9);backdrop-filter:blur(4px);display:flex;flex-direction:column;align-items:center;justify-content:center;padding:16px;";
+        overlay.innerHTML =
+            '<div style="width:min(100%,560px);display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:10px;color:#f8fafc;">' +
+                '<div id="bmExpProofTitle" style="font-size:14px;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">খরচের প্রমাণ</div>' +
+                '<button type="button" id="bmExpProofClose" aria-label="বন্ধ" style="width:36px;height:36px;border-radius:10px;border:1px solid rgba(255,255,255,.25);background:rgba(255,255,255,.12);color:#fff;font-size:20px;cursor:pointer;">&times;</button>' +
+            '</div>' +
+            '<div id="bmExpProofBody" style="max-width:min(100%,560px);max-height:78vh;overflow:auto;display:flex;align-items:center;justify-content:center;background:rgba(15,23,42,.85);border:1px solid rgba(148,163,184,.25);border-radius:14px;padding:12px;color:#e2e8f0;min-width:240px;min-height:140px;"></div>';
+        document.body.appendChild(overlay);
+        const closeOverlay = () => { overlay.style.display = "none"; };
+        overlay.addEventListener("click", e => { if (e.target === overlay) closeOverlay(); });
+        document.getElementById("bmExpProofClose").onclick = closeOverlay;
+        document.addEventListener("keydown", e => { if (e.key === "Escape" && overlay.style.display === "flex") closeOverlay(); });
+    }
+    const titleEl = document.getElementById("bmExpProofTitle");
+    const bodyEl = document.getElementById("bmExpProofBody");
+    const rowKey = String(Number(rowNum));
+    if (titleEl) titleEl.textContent = titleText || window.__bmExpTitleMap[rowKey] || "খরচের প্রমাণ";
+    overlay.dataset.activeRow = rowKey;
+    overlay.style.display = "flex";
+
+    const cached = window.__bmExpProofCache[rowKey];
+    if (cached) {
+        bodyEl.innerHTML = `<img src="${cached}" alt="খরচের প্রমাণ" style="max-width:100%;max-height:72vh;border-radius:10px;display:block;">`;
+        return;
+    }
+    bodyEl.innerHTML = '<div style="padding:26px;text-align:center;"><i class="fas fa-spinner fa-spin"></i> প্রমাণ ছবি লোড হচ্ছে...</div>';
+    google.script.run.withSuccessHandler(res => {
+        if (res && res.success && res.dataUrl && /^data:image\/(jpeg|png|webp);base64,/i.test(res.dataUrl)) {
+            window.__bmExpProofCache[rowKey] = res.dataUrl;
+            if (overlay.dataset.activeRow === rowKey) {
+                bodyEl.innerHTML = `<img src="${res.dataUrl}" alt="খরচের প্রমাণ" style="max-width:100%;max-height:72vh;border-radius:10px;display:block;">`;
+            }
+        } else if (overlay.dataset.activeRow === rowKey) {
+            bodyEl.innerHTML = `<div style="padding:20px;color:#fca5a5;text-align:center;">${bmEscExpHtml((res && res.message) || "প্রমাণ ছবি পাওয়া যায়নি।")}</div>`;
+        }
+    }).withFailureHandler(() => {
+        if (overlay.dataset.activeRow === rowKey) {
+            bodyEl.innerHTML = '<div style="padding:20px;color:#fca5a5;text-align:center;">প্রমাণ ছবি লোড হয়নি।</div>';
+        }
+    }).getExpenseProofImage(Number(rowNum));
 }
 
 function openExpenseDetails() {
@@ -4773,8 +4935,8 @@ function openExpenseDetails() {
     const thead = modal.querySelector('thead');
 
     modalTitle.innerHTML = '<i class="fas fa-file-invoice-dollar"></i> খরচের বিস্তারিত তালিকা';
-    modal.style.display = 'flex'; 
-    tbody.innerHTML = '<tr><td colspan="4" style="text-align:center; padding:30px;"><i class="fas fa-sync fa-spin"></i> ডাটা লোড হচ্ছে...</td></tr>';
+    modal.style.display = 'flex';
+    tbody.innerHTML = '<tr><td colspan="3" style="text-align:center; padding:30px;"><i class="fas fa-sync fa-spin"></i> ডাটা লোড হচ্ছে...</td></tr>';
     logAction("VIEW", "অন্যান্য খরচের বিস্তারিত তালিকা দেখা হয়েছে");
 
     google.script.run.withSuccessHandler(function(data) {
@@ -4784,8 +4946,8 @@ function openExpenseDetails() {
               <th style="padding:10px;">বিবরণ</th>
               <th style="padding:10px; text-align:right;">টাকা</th>
             </tr>`;
-        
-        tbody.innerHTML = ''; 
+
+        tbody.innerHTML = '';
         if (!data || data.length === 0) {
             tbody.innerHTML = '<tr><td colspan="3" style="text-align:center; padding:20px;">এখনো কোনো খরচ এন্ট্রি করা হয়নি।</td></tr>';
             return;
@@ -4793,19 +4955,33 @@ function openExpenseDetails() {
 
         const rows = [];
         data.forEach(function(item) {
+            const rowNum = Number(item.row);
+            const safeDesc = bmEscExpHtml(item.description);
+            const safeNote = item.note ? `<div style="font-size:11px; color:#94a3b8; margin-top:3px;">${bmEscExpHtml(item.note)}</div>` : "";
+            window.__bmExpTitleMap[String(rowNum)] = String(item.description || "খরচের প্রমাণ") + (item.date ? " (" + item.date + ")" : "");
+            const proofBtn = item.hasProof
+                ? `<button type="button" onclick="viewExpenseProof(${rowNum})" style="margin-top:6px; display:inline-flex; align-items:center; gap:5px; background:rgba(14,165,233,.18); color:#7dd3fc; border:1px solid rgba(56,189,248,.45); border-radius:7px; padding:4px 9px; font-size:11px; font-weight:700; cursor:pointer;"><i class="fas fa-image"></i> প্রমাণ দেখুন</button>`
+                : "";
+            const rowClick = item.hasProof
+                ? `style="border-bottom:1px solid #444; cursor:pointer;" onclick="if(!event.target.closest('button')) viewExpenseProof(${rowNum})"`
+                : `style="border-bottom:1px solid #444;"`;
             rows.push(`
-                <tr style="border-bottom:1px solid #444;">
+                <tr ${rowClick}>
                   <td style="padding:10px;">
-                    <small style="color:#94a3b8;">${item.date}</small><br>
-                    <b style="color:#fbbf24;">${item.spender}</b>
+                    <small style="color:#94a3b8;">${bmEscExpHtml(item.date)}</small><br>
+                    <b style="color:#fbbf24; font-size:12px;">${bmEscExpHtml(item.spender)}</b>
                   </td>
-                  <td style="padding:10px; font-size:12px;">${item.description}</td>
-                  <td style="padding:10px; text-align:right; color:#f43f5e; font-weight:bold;">৳${item.amount}</td>
+                  <td style="padding:10px; font-size:12px;">
+                    <div>${safeDesc}</div>
+                    ${safeNote}
+                    ${proofBtn}
+                  </td>
+                  <td style="padding:10px; text-align:right; color:#f43f5e; font-weight:bold; white-space:nowrap;">৳${bmEscExpHtml(item.amount)}</td>
                 </tr>`);
         });
         tbody.innerHTML = rows.join('');
     })
-    .withFailureHandler(err => {
+    .withFailureHandler(() => {
         tbody.innerHTML = '<tr><td colspan="3" style="text-align:center; padding:20px; color:#ef4444;">ডাটা লোড হয়নি।</td></tr>';
     })
     .getOtherExpenseDetailsList();

@@ -1,4 +1,4 @@
-const CACHE_NAME = 'bms-2013-v7';
+const CACHE_NAME = 'bms-2013-v8';
 const SHELL_ASSETS = [
   './',
   './index.html',
