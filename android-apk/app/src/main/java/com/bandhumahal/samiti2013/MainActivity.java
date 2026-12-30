@@ -8,10 +8,13 @@ import android.app.Notification;
 import android.app.NotificationChannel;
 import android.app.NotificationManager;
 import android.app.PendingIntent;
+import android.content.ActivityNotFoundException;
+import android.content.ClipData;
 import android.content.ContentResolver;
 import android.content.ContentValues;
 import android.content.Intent;
 import android.content.pm.PackageManager;
+import android.database.Cursor;
 import android.net.ConnectivityManager;
 import android.net.NetworkInfo;
 import android.net.Uri;
@@ -19,6 +22,7 @@ import android.os.Build;
 import android.os.Bundle;
 import android.os.Environment;
 import android.provider.MediaStore;
+import android.provider.OpenableColumns;
 import android.provider.Settings;
 import android.util.Base64;
 import android.webkit.CookieManager;
@@ -27,6 +31,7 @@ import android.webkit.GeolocationPermissions;
 import android.webkit.JavascriptInterface;
 import android.webkit.MimeTypeMap;
 import android.webkit.URLUtil;
+import android.webkit.ValueCallback;
 import android.webkit.WebChromeClient;
 import android.webkit.WebResourceError;
 import android.webkit.WebResourceRequest;
@@ -35,9 +40,17 @@ import android.webkit.WebView;
 import android.webkit.WebViewClient;
 import android.widget.Toast;
 
+import org.json.JSONObject;
+
+import java.io.ByteArrayOutputStream;
 import java.io.File;
 import java.io.FileOutputStream;
+import java.io.InputStream;
 import java.io.OutputStream;
+import java.util.ArrayList;
+import java.util.LinkedHashSet;
+import java.util.List;
+import java.util.Set;
 
 public class MainActivity extends Activity {
 
@@ -46,10 +59,15 @@ public class MainActivity extends Activity {
     private static final int REQ_LOCATION = 1001;
     private static final int REQ_NOTIF = 1002;
     private static final int REQ_STORAGE = 1003;
+    private static final int REQ_FILE_CHOOSER = 1004;
+    private static final int REQ_NATIVE_PICK = 1005;
+    private static final long MAX_NATIVE_PICK_BYTES = 10L * 1024L * 1024L;
 
     private WebView webView;
     private String pendingGeoOrigin;
     private GeolocationPermissions.Callback pendingGeoCallback;
+    private ValueCallback<Uri[]> fileUploadCallback;
+    private String pendingNativePickCallbackId;
     private long lastBackPress = 0L;
     private boolean pageLoadedOnce = false;
 
@@ -68,6 +86,7 @@ public class MainActivity extends Activity {
         settings.setDatabaseEnabled(true);
         settings.setGeolocationEnabled(true);
         settings.setAllowFileAccess(true);
+        settings.setAllowContentAccess(true);
         settings.setMediaPlaybackRequiresUserGesture(false);
         settings.setLoadWithOverviewMode(true);
         settings.setUseWideViewPort(true);
@@ -127,6 +146,35 @@ public class MainActivity extends Activity {
                 } else {
                     callback.invoke(origin, true, false);
                 }
+            }
+
+            @Override
+            public boolean onShowFileChooser(WebView view, ValueCallback<Uri[]> filePathCallback, FileChooserParams fileChooserParams) {
+                if (fileUploadCallback != null) {
+                    try {
+                        fileUploadCallback.onReceiveValue(null);
+                    } catch (Exception ignored) {
+                    }
+                    fileUploadCallback = null;
+                }
+                fileUploadCallback = filePathCallback;
+
+                String[] acceptTypes = fileChooserParams != null ? fileChooserParams.getAcceptTypes() : null;
+                boolean allowMultiple = fileChooserParams != null && fileChooserParams.getMode() == FileChooserParams.MODE_OPEN_MULTIPLE;
+
+                if (launchPickerWithFallbacks(acceptTypes, allowMultiple, REQ_FILE_CHOOSER)) {
+                    return true;
+                }
+
+                if (fileUploadCallback != null) {
+                    try {
+                        fileUploadCallback.onReceiveValue(null);
+                    } catch (Exception ignored) {
+                    }
+                    fileUploadCallback = null;
+                }
+                Toast.makeText(MainActivity.this, "গ্যালারি বা ফাইল ম্যানেজার খোলা যায়নি", Toast.LENGTH_SHORT).show();
+                return false;
             }
         });
 
@@ -199,6 +247,19 @@ public class MainActivity extends Activity {
         ApkUpdater.resumePendingInstall(this);
     }
 
+    @Override
+    protected void onDestroy() {
+        if (fileUploadCallback != null) {
+            try {
+                fileUploadCallback.onReceiveValue(null);
+            } catch (Exception ignored) {
+            }
+            fileUploadCallback = null;
+        }
+        pendingNativePickCallbackId = null;
+        super.onDestroy();
+    }
+
     private void handleIntentAction(Intent intent) {
         if (intent == null) return;
         String act = intent.getStringExtra("bm_action");
@@ -256,6 +317,256 @@ public class MainActivity extends Activity {
                 + "style='margin-top:16px;padding:12px 24px;border:0;border-radius:10px;background:#3b82f6;color:#fff;font-size:16px;font-weight:bold;'>"
                 + "আবার চেষ্টা করুন</button></body></html>";
         webView.loadDataWithBaseURL(null, html, "text/html", "UTF-8", null);
+    }
+
+    private List<String> normalizeAcceptMimes(String[] rawTypes) {
+        Set<String> set = new LinkedHashSet<>();
+        if (rawTypes != null) {
+            for (String raw : rawTypes) {
+                if (raw == null) continue;
+                String[] parts = raw.split(",");
+                for (String p : parts) {
+                    String t = p == null ? "" : p.trim().toLowerCase();
+                    if (t.isEmpty()) continue;
+                    if (t.startsWith(".")) {
+                        String ext = t.substring(1);
+                        if ("jpg".equals(ext) || "jpeg".equals(ext)) set.add("image/jpeg");
+                        else if ("png".equals(ext)) set.add("image/png");
+                        else if ("webp".equals(ext)) set.add("image/webp");
+                        else if ("gif".equals(ext)) set.add("image/gif");
+                        else if ("pdf".equals(ext)) set.add("application/pdf");
+                        else {
+                            String guess = MimeTypeMap.getSingleton().getMimeTypeFromExtension(ext);
+                            if (guess != null && !guess.isEmpty()) set.add(guess);
+                        }
+                    } else if (t.contains("/")) {
+                        set.add(t);
+                    }
+                }
+            }
+        }
+        return new ArrayList<>(set);
+    }
+
+    private boolean isImageOnlyMimes(List<String> mimes) {
+        if (mimes == null || mimes.isEmpty()) return false;
+        for (String m : mimes) {
+            if (!m.startsWith("image/")) return false;
+        }
+        return true;
+    }
+
+    private Intent configurePickerIntent(Intent intent, List<String> mimes, boolean allowMultiple) {
+        intent.addCategory(Intent.CATEGORY_OPENABLE);
+        intent.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
+        if (mimes.isEmpty()) {
+            intent.setType("*/*");
+        } else if (mimes.size() == 1) {
+            intent.setType(mimes.get(0));
+        } else if (isImageOnlyMimes(mimes)) {
+            intent.setType("image/*");
+            intent.putExtra(Intent.EXTRA_MIME_TYPES, mimes.toArray(new String[0]));
+        } else {
+            intent.setType("*/*");
+            intent.putExtra(Intent.EXTRA_MIME_TYPES, mimes.toArray(new String[0]));
+        }
+        if (allowMultiple) {
+            intent.putExtra(Intent.EXTRA_ALLOW_MULTIPLE, true);
+        }
+        return intent;
+    }
+
+    private boolean launchPickerWithFallbacks(String[] acceptTypes, boolean allowMultiple, int requestCode) {
+        List<String> mimes = normalizeAcceptMimes(acceptTypes);
+        boolean imageOnly = isImageOnlyMimes(mimes);
+        List<Intent> candidates = new ArrayList<>();
+
+        Intent getContent = configurePickerIntent(new Intent(Intent.ACTION_GET_CONTENT), mimes, allowMultiple);
+        candidates.add(Intent.createChooser(getContent, "গ্যালারি বা ফাইল থেকে বাছুন"));
+
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.KITKAT) {
+            Intent openDoc = configurePickerIntent(new Intent(Intent.ACTION_OPEN_DOCUMENT), mimes, allowMultiple);
+            candidates.add(openDoc);
+        }
+
+        if (imageOnly) {
+            Intent pickImg = new Intent(Intent.ACTION_PICK);
+            pickImg.setDataAndType(MediaStore.Images.Media.EXTERNAL_CONTENT_URI, "image/*");
+            pickImg.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
+            if (allowMultiple) pickImg.putExtra(Intent.EXTRA_ALLOW_MULTIPLE, true);
+            candidates.add(pickImg);
+        }
+
+        Intent anyGet = new Intent(Intent.ACTION_GET_CONTENT);
+        anyGet.addCategory(Intent.CATEGORY_OPENABLE);
+        anyGet.setType("*/*");
+        anyGet.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
+        candidates.add(anyGet);
+
+        for (Intent candidate : candidates) {
+            try {
+                startActivityForResult(candidate, requestCode);
+                return true;
+            } catch (ActivityNotFoundException ignored) {
+            } catch (Exception ignored) {
+            }
+        }
+        return false;
+    }
+
+    private String queryDisplayName(Uri uri) {
+        String name = null;
+        try {
+            Cursor c = getContentResolver().query(uri, new String[]{OpenableColumns.DISPLAY_NAME}, null, null, null);
+            if (c != null) {
+                try {
+                    if (c.moveToFirst()) {
+                        int idx = c.getColumnIndex(OpenableColumns.DISPLAY_NAME);
+                        if (idx >= 0) name = c.getString(idx);
+                    }
+                } finally {
+                    c.close();
+                }
+            }
+        } catch (Exception ignored) {
+        }
+        if (name == null || name.trim().isEmpty()) {
+            name = "upload_" + System.currentTimeMillis();
+        }
+        return name;
+    }
+
+    private void dispatchNativePickResult(final String callbackId, final JSONObject payload) {
+        if (callbackId == null || callbackId.isEmpty() || webView == null) return;
+        runOnUiThread(new Runnable() {
+            @Override
+            public void run() {
+                try {
+                    String js = "if(window.__bmOnNativeFilePicked){window.__bmOnNativeFilePicked("
+                            + JSONObject.quote(callbackId) + ","
+                            + JSONObject.quote(payload.toString()) + ");}";
+                    webView.evaluateJavascript(js, null);
+                } catch (Exception ignored) {
+                }
+            }
+        });
+    }
+
+    private void readAndSendNativePick(final String callbackId, final Uri uri) {
+        new Thread(new Runnable() {
+            @Override
+            public void run() {
+                try {
+                    ContentResolver cr = getContentResolver();
+                    String mime = cr.getType(uri);
+                    String name = queryDisplayName(uri);
+                    if (mime == null || mime.trim().isEmpty()) {
+                        int dot = name.lastIndexOf('.');
+                        if (dot >= 0 && dot < name.length() - 1) {
+                            String ext = name.substring(dot + 1).toLowerCase();
+                            mime = MimeTypeMap.getSingleton().getMimeTypeFromExtension(ext);
+                        }
+                    }
+                    if (mime == null || mime.trim().isEmpty()) {
+                        mime = "application/octet-stream";
+                    }
+
+                    InputStream is = cr.openInputStream(uri);
+                    if (is == null) throw new Exception("ফাইল পড়া যায়নি।");
+                    ByteArrayOutputStream bos = new ByteArrayOutputStream();
+                    byte[] buf = new byte[16384];
+                    long total = 0L;
+                    try {
+                        int n;
+                        while ((n = is.read(buf)) != -1) {
+                            total += n;
+                            if (total > MAX_NATIVE_PICK_BYTES) {
+                                throw new Exception("ফাইলের সাইজ ১০ এমবির বেশি। ছোট ছবি বা ফাইল দিন।");
+                            }
+                            bos.write(buf, 0, n);
+                        }
+                    } finally {
+                        is.close();
+                    }
+                    byte[] bytes = bos.toByteArray();
+                    if (bytes.length == 0) throw new Exception("ফাইলটি খালি।");
+                    String b64 = Base64.encodeToString(bytes, Base64.NO_WRAP);
+
+                    JSONObject obj = new JSONObject();
+                    obj.put("ok", true);
+                    obj.put("name", name);
+                    obj.put("mime", mime);
+                    obj.put("dataUrl", "data:" + mime + ";base64," + b64);
+                    dispatchNativePickResult(callbackId, obj);
+                } catch (Exception e) {
+                    try {
+                        JSONObject err = new JSONObject();
+                        err.put("ok", false);
+                        err.put("error", e.getMessage() != null ? e.getMessage() : "ফাইল পড়া যায়নি।");
+                        dispatchNativePickResult(callbackId, err);
+                    } catch (Exception ignored) {
+                    }
+                }
+            }
+        }).start();
+    }
+
+    @Override
+    protected void onActivityResult(int requestCode, int resultCode, Intent data) {
+        if (requestCode == REQ_FILE_CHOOSER) {
+            if (fileUploadCallback == null) {
+                super.onActivityResult(requestCode, resultCode, data);
+                return;
+            }
+            Uri[] results = null;
+            if (resultCode == Activity.RESULT_OK && data != null) {
+                if (data.getClipData() != null && data.getClipData().getItemCount() > 0) {
+                    ClipData clip = data.getClipData();
+                    int count = clip.getItemCount();
+                    results = new Uri[count];
+                    for (int i = 0; i < count; i++) {
+                        results[i] = clip.getItemAt(i).getUri();
+                    }
+                } else {
+                    results = WebChromeClient.FileChooserParams.parseResult(resultCode, data);
+                    if (results == null && data.getData() != null) {
+                        results = new Uri[]{ data.getData() };
+                    }
+                }
+            }
+            fileUploadCallback.onReceiveValue(results);
+            fileUploadCallback = null;
+            return;
+        }
+        if (requestCode == REQ_NATIVE_PICK) {
+            final String cbId = pendingNativePickCallbackId;
+            pendingNativePickCallbackId = null;
+            if (cbId == null) {
+                super.onActivityResult(requestCode, resultCode, data);
+                return;
+            }
+            Uri picked = null;
+            if (resultCode == Activity.RESULT_OK && data != null) {
+                if (data.getData() != null) {
+                    picked = data.getData();
+                } else if (data.getClipData() != null && data.getClipData().getItemCount() > 0) {
+                    picked = data.getClipData().getItemAt(0).getUri();
+                }
+            }
+            if (picked == null) {
+                try {
+                    JSONObject cancel = new JSONObject();
+                    cancel.put("ok", false);
+                    cancel.put("canceled", true);
+                    dispatchNativePickResult(cbId, cancel);
+                } catch (Exception ignored) {
+                }
+                return;
+            }
+            readAndSendNativePick(cbId, picked);
+            return;
+        }
+        super.onActivityResult(requestCode, resultCode, data);
     }
 
     @Override
@@ -505,6 +816,40 @@ public class MainActivity extends Activity {
         @JavascriptInterface
         public void saveBase64File(String dataOrBase64, String fileName, String mimeType) {
             saveDataUrlToDownloads(dataOrBase64, fileName, mimeType);
+        }
+
+        @JavascriptInterface
+        public void pickFile(final String acceptMime, final String callbackId) {
+            runOnUiThread(new Runnable() {
+                @Override
+                public void run() {
+                    if (pendingNativePickCallbackId != null) {
+                        try {
+                            JSONObject cancel = new JSONObject();
+                            cancel.put("ok", false);
+                            cancel.put("canceled", true);
+                            dispatchNativePickResult(pendingNativePickCallbackId, cancel);
+                        } catch (Exception ignored) {
+                        }
+                        pendingNativePickCallbackId = null;
+                    }
+                    pendingNativePickCallbackId = callbackId;
+                    String[] accepts = (acceptMime == null || acceptMime.trim().isEmpty())
+                            ? new String[]{"image/*"}
+                            : new String[]{acceptMime.trim()};
+                    if (!launchPickerWithFallbacks(accepts, false, REQ_NATIVE_PICK)) {
+                        pendingNativePickCallbackId = null;
+                        try {
+                            JSONObject err = new JSONObject();
+                            err.put("ok", false);
+                            err.put("error", "গ্যালারি বা ফাইল ম্যানেজার খোলা যায়নি।");
+                            dispatchNativePickResult(callbackId, err);
+                        } catch (Exception ignored) {
+                        }
+                        Toast.makeText(MainActivity.this, "গ্যালারি বা ফাইল ম্যানেজার খোলা যায়নি", Toast.LENGTH_SHORT).show();
+                    }
+                }
+            });
         }
 
         @JavascriptInterface
