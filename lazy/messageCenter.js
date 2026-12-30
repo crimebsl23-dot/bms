@@ -541,8 +541,8 @@ if (window._bmInjectCss) window._bmInjectCss("bm-css-mc", "\n  #bmMcModal { posi
       (thread && d.me.staff && !thread.root.payment ? '<button type="button" class="mc-btn gray" id="mcDone">' + (thread.root.status === "done" ? "↩ আবার খুলুন" : "✔ নিষ্পত্তি") + '</button>' : "") +
       '<button type="button" class="mc-btn" id="mcSend" style="margin-left:auto">পাঠান ➤</button></div>';
     if ($("mcMode")) { $("mcMode").value = st.tab === "priv" ? "priv" : "pub"; $("mcMode").onchange = function () { toPanel(); }; }
-    $("mcPick").onclick = function () { $("mcFile").click(); };
-    $("mcFile").onchange = function () { pickImage(this.files && this.files[0], "mcImgName"); };
+    $("mcPick").onclick = function () { if (window.bmSafeTriggerFileInput) window.bmSafeTriggerFileInput("mcFile", "image/*"); else $("mcFile").click(); };
+    $("mcFile").onchange = function () { var f = window.bmGetPickedFile ? window.bmGetPickedFile(this) : (this.files && this.files[0]); pickImage(f, "mcImgName"); };
     $("mcSend").onclick = function () { send(thread); };
     if ($("mcDone")) $("mcDone").onclick = function () { run("msgSetStatus", [thread.root.id, thread.root.status !== "done"], function (r) { if (r && r.success) sync(); }); };
   }
@@ -959,8 +959,8 @@ if (window._bmInjectCss) window._bmInjectCss("bm-css-mc", "\n  #bmMcModal { posi
       }
 
       wireKisti(fd, true, function () { return targetId; });
-      $("kfPick").onclick = function () { $("kfFile").click(); };
-      $("kfFile").onchange = function () { pickImage(this.files && this.files[0], "kfImgName", function (u) { $("kfPrev").innerHTML = '<img src="' + u + '" style="max-width:100%;max-height:220px;border-radius:8px">'; }); };
+      $("kfPick").onclick = function () { if (window.bmSafeTriggerFileInput) window.bmSafeTriggerFileInput("kfFile", "image/*"); else $("kfFile").click(); };
+      $("kfFile").onchange = function () { var f = window.bmGetPickedFile ? window.bmGetPickedFile(this) : (this.files && this.files[0]); pickImage(f, "kfImgName", function (u) { $("kfPrev").innerHTML = '<img src="' + u + '" style="max-width:100%;max-height:220px;border-radius:8px">'; }); };
       $("kfOk").onclick = function () {
         var v = kistiVals();
         if (isProxyMode && (!$("kfMemSel") || !$("kfMemSel").value || !targetId || targetId === me().id)) { say("কোন সদস্যের কিস্তি দেবেন তা নির্বাচন করুন।"); return; }
