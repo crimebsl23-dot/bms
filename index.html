@@ -2005,7 +2005,7 @@ function _setLogoutButton(userId, userName) {
         {
             id: "kisti",
             title: "কিস্তি ম্যানেজমেন্ট",
-            icon: "fas fa-money-bill-transfer",
+            icon: "fas fa-money-bill-wave",
             bg: "linear-gradient(135deg,#10b981,#047857)",
             rules: [
                 { access: "Collection" },
@@ -2050,7 +2050,7 @@ function _setLogoutButton(userId, userName) {
         {
             id: "superadmin",
             title: "সুপার এডমিন এক্সসেস",
-            icon: "fas fa-shield-halved",
+            icon: "fas fa-user-shield",
             bg: "linear-gradient(135deg,#7c3aed,#4f46e5)",
             rules: [
                 { access: "ActivityLog" },
@@ -2265,27 +2265,35 @@ function _setLogoutButton(userId, userName) {
         cleanupLegacyMenus();
 
         const nav = document.querySelector(".top-nav");
-        const brand = nav ? nav.querySelector(".brand-logo") : null;
-        if (nav && brand) {
-            let leftWrap = brand.closest(".bm-nav-left");
-            if (!leftWrap) {
-                leftWrap = document.createElement("div");
-                leftWrap.className = "bm-nav-left";
-                nav.insertBefore(leftWrap, brand);
-                leftWrap.appendChild(brand);
+        const navActions = nav ? nav.querySelector(".nav-actions") : null;
+        if (nav) {
+            // পুরনো .bm-nav-left র‍্যাপার থাকলে খুলে ফেলো যাতে ব্র্যান্ড লোগো স্বাভাবিক অবস্থায় থাকে
+            const oldLeftWrap = nav.querySelector(".bm-nav-left");
+            if (oldLeftWrap) {
+                const brandInside = oldLeftWrap.querySelector(".brand-logo");
+                if (brandInside) nav.insertBefore(brandInside, oldLeftWrap);
+                if (oldLeftWrap.parentNode) oldLeftWrap.parentNode.removeChild(oldLeftWrap);
             }
-
+        }
+        if (navActions) {
             let burger = document.getElementById("bmSideToggle");
             if (!burger) {
                 burger = document.createElement("button");
                 burger.type = "button";
                 burger.id = "bmSideToggle";
-                burger.className = "bm-burger bm-side-hidden";
+                burger.className = "bm-burger";
                 burger.setAttribute("aria-label", "মেনু খুলুন/বন্ধ করুন");
                 burger.setAttribute("aria-expanded", "false");
                 burger.setAttribute("aria-controls", "bmSide");
                 burger.innerHTML = '<i class="fas fa-bars"></i>';
-                leftWrap.insertBefore(burger, brand);
+            }
+            const themeBtn = document.getElementById("themeToggleBtn") || navActions.querySelector(".btn-theme");
+            if (themeBtn) {
+                if (burger.parentNode !== navActions || burger.nextSibling !== themeBtn) {
+                    navActions.insertBefore(burger, themeBtn);
+                }
+            } else if (burger.parentNode !== navActions || navActions.firstChild !== burger) {
+                navActions.insertBefore(burger, navActions.firstChild);
             }
             if (!burger.dataset.bound) {
                 burger.dataset.bound = "1";
@@ -2329,6 +2337,40 @@ function _setLogoutButton(userId, userName) {
     function renderSidebar() {
         const side = document.getElementById("bmSide");
         if (!side) return;
+
+        const loggedIn = typeof isAdminLoggedIn !== "undefined" && !!isAdminLoggedIn;
+        if (!loggedIn) {
+            side.innerHTML =
+                '<div class="bm-side-user">' +
+                    '<b>বন্ধুমহল সমিতি ২০১৩</b>' +
+                    '<small>এডমিন প্যানেলে প্রবেশ করতে লগইন করুন</small>' +
+                '</div>' +
+                '<button type="button" class="bm-it bm-home on" id="bmSideHome" data-key="__home__">' +
+                    '<span class="bm-g-ico" style="background:linear-gradient(135deg,#0284c7,#1d4ed8);"><i class="fas fa-home"></i></span>' +
+                    '<span class="bm-it-lbl">ড্যাশবোর্ড হোম</span>' +
+                '</button>' +
+                '<button type="button" class="bm-it bm-auth-login" id="bmSideLoginBtn" data-key="__login__">' +
+                    '<span class="bm-g-ico" style="background:linear-gradient(135deg,#f59e0b,#d97706);"><i class="fas fa-sign-in-alt"></i></span>' +
+                    '<span class="bm-it-lbl">এডমিন লগইন</span>' +
+                '</button>';
+
+            const guestHomeBtn = document.getElementById("bmSideHome");
+            if (guestHomeBtn) guestHomeBtn.addEventListener("click", goDashboardHome);
+
+            const loginSideBtn = document.getElementById("bmSideLoginBtn");
+            if (loginSideBtn) {
+                loginSideBtn.addEventListener("click", function () {
+                    if (isMobileView()) setSideOpen(false);
+                    if (typeof showLoginModal === "function") {
+                        showLoginModal();
+                    } else {
+                        const lb = document.getElementById("loginBtn");
+                        if (lb) lb.click();
+                    }
+                });
+            }
+            return;
+        }
 
         const nameEl = document.getElementById("displayAdminName");
         const userName = (nameEl && nameEl.innerText.trim()) || "এডমিন";
@@ -2380,14 +2422,31 @@ function _setLogoutButton(userId, userName) {
                 '<small>' + escHtml(roleText) + '</small>' +
             '</div>' +
             '<button type="button" class="bm-it bm-home' + homeOn + '" id="bmSideHome" data-key="__home__">' +
-                '<span class="bm-g-ico" style="background:linear-gradient(135deg,#f59e0b,#d97706);"><i class="fas fa-house"></i></span>' +
+                '<span class="bm-g-ico" style="background:linear-gradient(135deg,#f59e0b,#d97706);"><i class="fas fa-home"></i></span>' +
                 '<span class="bm-it-lbl">ড্যাশবোর্ড হোম</span>' +
             '</button>' +
-            groupsHtml;
+            groupsHtml +
+            '<button type="button" class="bm-it bm-auth-logout" id="bmSideLogoutBtn" data-key="__logout__">' +
+                '<span class="bm-g-ico" style="background:linear-gradient(135deg,#ef4444,#b91c1c);"><i class="fas fa-sign-out-alt"></i></span>' +
+                '<span class="bm-it-lbl">লগআউট</span>' +
+            '</button>';
 
         const homeBtn = document.getElementById("bmSideHome");
         if (homeBtn) {
             homeBtn.addEventListener("click", goDashboardHome);
+        }
+
+        const logoutSideBtn = document.getElementById("bmSideLogoutBtn");
+        if (logoutSideBtn) {
+            logoutSideBtn.addEventListener("click", function () {
+                if (isMobileView()) setSideOpen(false);
+                const lb = document.getElementById("loginBtn");
+                if (lb && typeof lb.onclick === "function") {
+                    lb.onclick();
+                } else if (lb) {
+                    lb.click();
+                }
+            });
         }
 
         side.querySelectorAll(".bm-gh").forEach(head => {
@@ -2486,27 +2545,28 @@ function _setLogoutButton(userId, userName) {
 
     window.bmSyncAdminSections = function () {
         const dom = ensureSidebarDom();
-        state.sections = collectVisibleSections();
-        const canShow = (typeof isAdminLoggedIn !== "undefined" && isAdminLoggedIn) && state.sections.length > 0 && !!dom.burger && !!dom.side;
+        const loggedIn = typeof isAdminLoggedIn !== "undefined" && !!isAdminLoggedIn;
+        state.sections = loggedIn ? collectVisibleSections() : [];
 
-        if (!canShow) {
-            if (dom.burger) {
-                dom.burger.classList.add("bm-side-hidden");
-                dom.burger.style.display = "none";
-            }
-            if (dom.side) {
-                dom.side.classList.add("bm-side-hidden");
-                dom.side.innerHTML = "";
-            }
-            setSideOpen(false);
+        if (dom.burger) {
+            dom.burger.classList.remove("bm-side-hidden");
+            dom.burger.style.display = "";
+        }
+        if (dom.side) {
+            dom.side.classList.remove("bm-side-hidden");
+        }
+
+        if (!loggedIn || state.sections.length === 0) {
             setPanelBacked(false);
+            renderSidebar();
+            syncNavTop();
+            if (!loggedIn && !state.userInteracted) {
+                setSideOpen(false);
+            }
             return;
         }
 
         setPanelBacked(true);
-        dom.burger.classList.remove("bm-side-hidden");
-        dom.burger.style.display = "";
-        dom.side.classList.remove("bm-side-hidden");
         renderSidebar();
         syncNavTop();
 
@@ -2522,18 +2582,175 @@ function _setLogoutButton(userId, userName) {
         state.openSecId = "";
         state.userInteracted = false;
         state.sections = [];
-        const burger = document.getElementById("bmSideToggle");
-        if (burger) {
-            burger.classList.add("bm-side-hidden");
-            burger.style.display = "none";
-        }
-        const side = document.getElementById("bmSide");
-        if (side) {
-            side.classList.add("bm-side-hidden");
-            side.innerHTML = "";
-        }
         setPanelBacked(false);
+        const dom = ensureSidebarDom();
+        if (dom.burger) {
+            dom.burger.classList.remove("bm-side-hidden");
+            dom.burger.style.display = "";
+        }
+        if (dom.side) {
+            dom.side.classList.remove("bm-side-hidden");
+        }
+        renderSidebar();
     };
+
+    if (document.readyState === "loading") {
+        document.addEventListener("DOMContentLoaded", function () {
+            if (typeof window.bmSyncAdminSections === "function") window.bmSyncAdminSections();
+        });
+    } else {
+        setTimeout(function () {
+            if (typeof window.bmSyncAdminSections === "function") window.bmSyncAdminSections();
+        }, 0);
+    }
+})();
+
+// ══════════════════════════════════════════════════════════════
+// সর্বজনীন APK ও ওয়েব ফাইল/ছবি পিকার ব্রিজ
+// • অ্যান্ড্রয়েড APK-তে WebView ডাবল পপ-আপ এড়িয়ে সরাসরি নেটিভ গ্যালারি/ফাইল পিকার খোলে
+// • পুরনো APK হলে স্পষ্ট আপডেট বার্তা দেখায়
+// ══════════════════════════════════════════════════════════════
+(function () {
+    if (window.__bmFileBridgeInit) return;
+    window.__bmFileBridgeInit = true;
+    const pending = {};
+    let seq = 0;
+
+    function dataUrlToFile(dataUrl, fileName, mimeType) {
+        const str = String(dataUrl || "");
+        const comma = str.indexOf(",");
+        let mime = mimeType || "application/octet-stream";
+        let b64 = str;
+        if (comma !== -1) {
+            const meta = str.slice(0, comma);
+            const m = meta.match(/^data:([^;]+)/i);
+            if (m && m[1]) mime = m[1].trim();
+            b64 = str.slice(comma + 1);
+        }
+        const bin = atob(b64.replace(/\s+/g, ""));
+        const len = bin.length;
+        const u8 = new Uint8Array(len);
+        for (let i = 0; i < len; i++) u8[i] = bin.charCodeAt(i);
+        const safeName = fileName || ("upload_" + Date.now() + (mime.indexOf("pdf") !== -1 ? ".pdf" : ".jpg"));
+        try {
+            return new File([u8], safeName, { type: mime });
+        } catch (e) {
+            const blob = new Blob([u8], { type: mime });
+            blob.name = safeName;
+            return blob;
+        }
+    }
+
+    function assignFileToInput(el, file) {
+        el.__bmPickedFile = file;
+        try {
+            if (typeof DataTransfer !== "undefined") {
+                const dt = new DataTransfer();
+                dt.items.add(file);
+                el.files = dt.files;
+            }
+        } catch (e) {}
+    }
+
+    window.__bmOnNativeFilePicked = function (cbId, jsonStr) {
+        const job = pending[cbId];
+        delete pending[cbId];
+        if (!job || !job.el) return;
+        let res = null;
+        try {
+            res = typeof jsonStr === "string" ? JSON.parse(jsonStr) : jsonStr;
+        } catch (e) {
+            res = { ok: false, error: "ফাইলের তথ্য পড়া যায়নি।" };
+        }
+        if (!res || res.canceled) return;
+        if (!res.ok || !res.dataUrl) {
+            if (typeof toast === "function") toast("❌ " + (res && res.error ? res.error : "ফাইল বাছাই করা যায়নি।"));
+            return;
+        }
+        try {
+            const file = dataUrlToFile(res.dataUrl, res.name, res.mime);
+            assignFileToInput(job.el, file);
+            try {
+                job.el.dispatchEvent(new Event("change", { bubbles: true }));
+            } catch (e2) {
+                if (typeof job.el.onchange === "function") job.el.onchange();
+            }
+        } catch (err) {
+            if (typeof toast === "function") toast("❌ ফাইল প্রস্তুত করা যায়নি।");
+        }
+    };
+
+    window.bmGetPickedFile = function (inputOrId) {
+        const el = typeof inputOrId === "string" ? document.getElementById(inputOrId) : inputOrId;
+        if (!el) return null;
+        if (el.files && el.files[0]) return el.files[0];
+        return el.__bmPickedFile || null;
+    };
+
+    window.bmClearPickedFile = function (inputOrId) {
+        const el = typeof inputOrId === "string" ? document.getElementById(inputOrId) : inputOrId;
+        if (!el) return;
+        el.__bmPickedFile = null;
+        try { el.value = ""; } catch (e) {}
+    };
+
+    window.bmSafeTriggerFileInput = function (inputOrId, acceptHint) {
+        const el = typeof inputOrId === "string" ? document.getElementById(inputOrId) : inputOrId;
+        if (!el) return false;
+        const accept = (acceptHint || el.getAttribute("accept") || "image/*").trim();
+        if (window.BmAndroid && typeof window.BmAndroid.pickFile === "function") {
+            const cbId = "bmpick_" + (++seq) + "_" + Date.now();
+            pending[cbId] = { el: el };
+            try {
+                window.BmAndroid.pickFile(accept, cbId);
+            } catch (err) {
+                delete pending[cbId];
+                if (typeof toast === "function") toast("❌ গ্যালারি খোলা যায়নি।");
+            }
+            return true;
+        }
+        if (window.BmAndroid && typeof toast === "function") {
+            toast("⚠️ ছবি আপলোডের জন্য অ্যাপটি নতুন ভার্সন (v2.4) এ আপডেট করুন।");
+        }
+        try {
+            el.click();
+        } catch (e) {}
+        return true;
+    };
+
+    document.addEventListener("click", function (e) {
+        if (!(window.BmAndroid && typeof window.BmAndroid.pickFile === "function")) return;
+        const target = e.target;
+        if (!target || !target.closest) return;
+
+        const fileInp = target.closest('input[type="file"]');
+        if (fileInp) {
+            e.preventDefault();
+            e.stopPropagation();
+            window.bmSafeTriggerFileInput(fileInp);
+            return;
+        }
+        const lbl = target.closest("label[for]");
+        if (lbl) {
+            const fid = lbl.getAttribute("for");
+            const linked = fid ? document.getElementById(fid) : null;
+            if (linked && linked.tagName === "INPUT" && String(linked.type).toLowerCase() === "file") {
+                e.preventDefault();
+                e.stopPropagation();
+                window.bmSafeTriggerFileInput(linked);
+                return;
+            }
+        }
+        const wrapLbl = target.closest("label");
+        if (wrapLbl && !wrapLbl.hasAttribute("for")) {
+            const innerFile = wrapLbl.querySelector('input[type="file"]');
+            if (innerFile) {
+                e.preventDefault();
+                e.stopPropagation();
+                window.bmSafeTriggerFileInput(innerFile);
+            }
+        }
+    }, true);
 })();
 
 /**
@@ -2715,7 +2932,7 @@ function openMemberDetailModal(serial, name, mobile) {
                     <div id="mdPhotoDisplay"><i class="fas fa-spinner fa-spin"></i></div>
                     <div id="photoControls" style="margin-top:10px; display:none; flex-direction:column; gap:5px;">
                         <input type="file" id="memberPhotoInput" accept="image/*" style="display:none" onchange="handlePhotoUpload('${serial}')">
-                        <button id="uploadBtn" onclick="document.getElementById('memberPhotoInput').click()" style="background:#3b82f6; color:white; border:none; padding:5px; border-radius:4px; font-size:10px; cursor:pointer;"><i class="fas fa-upload"></i> আপলোড</button>
+                        <button id="uploadBtn" onclick="window.bmSafeTriggerFileInput('memberPhotoInput','image/*')" style="background:#3b82f6; color:white; border:none; padding:5px; border-radius:4px; font-size:10px; cursor:pointer;"><i class="fas fa-upload"></i> আপলোড</button>
                         <button id="deleteBtn" onclick="handlePhotoDelete('${serial}')" style="background:#ef4444; color:white; border:none; padding:5px; border-radius:4px; font-size:10px; cursor:pointer;"><i class="fas fa-trash"></i> মুছুন</button>
                     </div>
                 </div>
@@ -2724,7 +2941,7 @@ function openMemberDetailModal(serial, name, mobile) {
                     <div id="mdSignatureDisplay"><i class="fas fa-spinner fa-spin"></i></div>
                     <div id="signatureControls" style="margin-top:10px; display:none; flex-direction:column; gap:5px;">
                         <input type="file" id="memberSignatureInput" accept="image/png,image/jpeg,image/webp" style="display:none" onchange="handleSignatureUpload('${serial}')">
-                        <button id="uploadSignBtn" onclick="document.getElementById('memberSignatureInput').click()" style="background:#3b82f6; color:white; border:none; padding:5px; border-radius:4px; font-size:10px; cursor:pointer;"><i class="fas fa-upload"></i> আপলোড</button>
+                        <button id="uploadSignBtn" onclick="window.bmSafeTriggerFileInput('memberSignatureInput','image/png,image/jpeg,image/webp')" style="background:#3b82f6; color:white; border:none; padding:5px; border-radius:4px; font-size:10px; cursor:pointer;"><i class="fas fa-upload"></i> আপলোড</button>
                         <button id="deleteSignBtn" onclick="handleSignatureDelete('${serial}')" style="background:#ef4444; color:white; border:none; padding:5px; border-radius:4px; font-size:10px; cursor:pointer; display:none;"><i class="fas fa-trash"></i> মুছুন</button>
                     </div>
                 </div>
@@ -4202,9 +4419,9 @@ function showForm(type) {
                         const pickBtn = document.getElementById("collImgPickBtn");
                         const fileEl = document.getElementById("collImgFile");
                         if (pickBtn && fileEl) {
-                            pickBtn.onclick = () => fileEl.click();
+                            pickBtn.onclick = () => window.bmSafeTriggerFileInput(fileEl, "image/*");
                             fileEl.onchange = () => {
-                                const file = fileEl.files && fileEl.files[0];
+                                const file = window.bmGetPickedFile ? window.bmGetPickedFile(fileEl) : (fileEl.files && fileEl.files[0]);
                                 if (!file) return;
                                 if (!/^image\//.test(file.type)) return toast("শুধু ছবি ফাইল দিন!");
                                 const rd = new FileReader();
@@ -5076,8 +5293,8 @@ function checkOtherType(select) {
 function readInvestFileAsBase64(inputId) {
     return new Promise(function(resolve) {
         var inp = document.getElementById(inputId);
-        if (!inp || !inp.files || !inp.files[0]) { resolve(null); return; }
-        var file = inp.files[0];
+        var file = (window.bmGetPickedFile ? window.bmGetPickedFile(inp) : (inp && inp.files && inp.files[0]));
+        if (!inp || !file) { resolve(null); return; }
         if (file.size > 1024 * 1024) {
             toast("⚠️ ফাইলের সাইজ ১ এমবির বেশি: " + file.name);
             resolve(null); return;
@@ -5305,7 +5522,7 @@ function onExpSpenderChange() {
 }
 
 function handleExpProofFile(input) {
-    const file = input && input.files && input.files[0];
+    const file = window.bmGetPickedFile ? window.bmGetPickedFile(input) : (input && input.files && input.files[0]);
     const info = document.getElementById("expProofInfo");
     const prev = document.getElementById("expProofPreview");
     const clr = document.getElementById("expProofClear");
@@ -5438,7 +5655,8 @@ function showOtherExpenseForm() {
         const expPickBtn = document.getElementById("expProofPickBtn");
         const expFileEl = document.getElementById("expProofFile");
         if (expPickBtn && expFileEl) {
-            expPickBtn.onkeydown = (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); expFileEl.click(); } };
+            expPickBtn.onclick = (e) => { e.preventDefault(); window.bmSafeTriggerFileInput(expFileEl, "image/*"); };
+            expPickBtn.onkeydown = (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); window.bmSafeTriggerFileInput(expFileEl, "image/*"); } };
         }
     }).getMemberListForExpense();
 }
@@ -6928,7 +7146,7 @@ function updateBulkSyncBtn() {
  */
 function handlePhotoUpload(serial) {
     const fileInput = document.getElementById('memberPhotoInput');
-    const file = fileInput.files[0];
+    const file = window.bmGetPickedFile ? window.bmGetPickedFile(fileInput) : (fileInput && fileInput.files && fileInput.files[0]);
     if (!file) return;
 
     const MAX_FILE_SIZE_KB = 300;
@@ -7046,8 +7264,8 @@ function handlePhotoDelete(serial) {
  */
 function handleSignatureUpload(serial) {
     const fileInput = document.getElementById('memberSignatureInput');
-    if (!fileInput || !fileInput.files[0]) return;
-    const file = fileInput.files[0];
+    const file = window.bmGetPickedFile ? window.bmGetPickedFile(fileInput) : (fileInput && fileInput.files && fileInput.files[0]);
+    if (!fileInput || !file) return;
 
     // ── ইনপুট সাইজ চেক: সর্বোচ্চ ১ MB ──
     const MAX_INPUT_BYTES = 1 * 1024 * 1024; // 1 MB
@@ -10893,7 +11111,12 @@ function showDocumentGenerator() { _bmCallAfterLazy("./lazy/adminRare.js", "show
       --bm-top: 68px;
     }
     .top-nav {
-      z-index: 860 !important;
+      z-index: 930 !important;
+    }
+    /* লগইন/লগআউট বাটন এখন সাইডবার মেনুর ভেতরে — উপরের বারে লুকানো (DOM-এ সক্রিয় রাখা হয়েছে) */
+    #loginBtn,
+    .nav-actions > #loginBtn {
+      display: none !important;
     }
     .action-buttons-grid.bm-sec-backed,
     .bm-legacy-pw-wrap.bm-sec-backed {
@@ -10905,31 +11128,19 @@ function showDocumentGenerator() { _bmCallAfterLazy("./lazy/adminRare.js", "show
     }
     .top-nav .nav-actions {
       flex-wrap: nowrap;
-    }
-    .bm-nav-left {
-      display: flex;
       align-items: center;
-      gap: 12px;
-      min-width: 0;
-      flex: 1 1 auto;
-    }
-    .bm-nav-left .brand-logo {
-      min-width: 0;
-      overflow: hidden;
-      text-overflow: ellipsis;
-      white-space: nowrap;
     }
     #bmSideToggle.bm-side-hidden {
       display: none !important;
     }
     .bm-burger {
-      width: 42px;
-      height: 42px;
+      width: 40px;
+      height: 40px;
       border: 2px solid #7dd3fc;
       border-radius: 9px;
-      background: rgba(125, 211, 252, 0.08);
+      background: rgba(125, 211, 252, 0.1);
       color: #ffffff;
-      font-size: 20px;
+      font-size: 19px;
       line-height: 1;
       padding: 0;
       display: inline-flex;
@@ -10942,7 +11153,7 @@ function showDocumentGenerator() { _bmCallAfterLazy("./lazy/adminRare.js", "show
       transition: background 0.18s ease, border-color 0.18s ease, transform 0.15s ease;
     }
     .bm-burger:hover {
-      background: rgba(125, 211, 252, 0.22);
+      background: rgba(125, 211, 252, 0.24);
       border-color: #bae6fd;
     }
     .bm-burger.bm-more-pulse {
@@ -10962,7 +11173,7 @@ function showDocumentGenerator() { _bmCallAfterLazy("./lazy/adminRare.js", "show
       border-color: #1e40af;
     }
 
-    /* সাইডবার ও ব্যাকড্রপ */
+    /* সাইডবার ও ব্যাকড্রপ (বার্তা FAB z-index:900 এর উপরে থাকবে) */
     .bm-side {
       position: fixed;
       left: 0;
@@ -10978,7 +11189,7 @@ function showDocumentGenerator() { _bmCallAfterLazy("./lazy/adminRare.js", "show
       -webkit-overflow-scrolling: touch;
       transform: translateX(-104%);
       transition: transform 0.25s ease;
-      z-index: 850;
+      z-index: 920;
       box-shadow: 4px 0 22px rgba(0, 0, 0, 0.35);
       border-right: 1px solid rgba(125, 211, 252, 0.18);
       font-family: 'Hind Siliguri', sans-serif;
@@ -11008,7 +11219,7 @@ function showDocumentGenerator() { _bmCallAfterLazy("./lazy/adminRare.js", "show
       top: var(--bm-top);
       background: rgba(2, 6, 23, 0.52);
       backdrop-filter: blur(2px);
-      z-index: 840;
+      z-index: 910;
     }
     .bm-side-user {
       padding: 15px 18px;
@@ -11164,6 +11375,30 @@ function showDocumentGenerator() { _bmCallAfterLazy("./lazy/adminRare.js", "show
       font-weight: 600;
       color: #e2e8f0;
     }
+    .bm-it.bm-auth-login {
+      padding: 12px 16px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+      font-size: 14.5px;
+      font-weight: 700;
+      color: #fef3c7;
+      background: rgba(245, 158, 11, 0.14);
+    }
+    .bm-it.bm-auth-login:hover {
+      background: rgba(245, 158, 11, 0.24);
+      color: #ffffff;
+    }
+    .bm-it.bm-auth-logout {
+      padding: 12px 16px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+      font-size: 14.5px;
+      font-weight: 700;
+      color: #fecaca;
+      background: rgba(239, 68, 68, 0.12);
+    }
+    .bm-it.bm-auth-logout:hover {
+      background: rgba(239, 68, 68, 0.24);
+      color: #ffffff;
+    }
 
     @media (min-width: 901px) {
       .hero-banner,
@@ -11194,6 +11429,11 @@ function showDocumentGenerator() { _bmCallAfterLazy("./lazy/adminRare.js", "show
       body.bm-side-open {
         overflow: hidden !important;
       }
+      body.bm-side-open #bmMcFab,
+      body.bm-side-open #pmTop {
+        opacity: 0 !important;
+        pointer-events: none !important;
+      }
       .bm-side {
         width: min(82vw, 290px);
       }
@@ -11202,22 +11442,18 @@ function showDocumentGenerator() { _bmCallAfterLazy("./lazy/adminRare.js", "show
       }
     }
     @media (max-width: 768px) {
-      .bm-nav-left {
-        width: 100%;
-        display: flex;
-        align-items: center;
-        gap: 10px;
+      .nav-actions > #bmSideToggle {
+        flex: 0 0 42px !important;
+        width: 42px !important;
+        min-width: 42px !important;
+        max-width: 42px !important;
+        height: 38px !important;
+        padding: 0 !important;
+        font-size: 18px !important;
+        border-radius: 10px !important;
       }
-      .bm-nav-left .brand-logo {
-        width: auto !important;
-        flex: 1 1 auto !important;
-        min-width: 0 !important;
-      }
-      .bm-burger {
-        width: 38px;
-        height: 38px;
-        font-size: 18px;
-        border-radius: 8px;
+      .nav-actions > #bmSideToggle i {
+        font-size: 17px !important;
       }
     }
     @media print {
@@ -11234,7 +11470,7 @@ function showDocumentGenerator() { _bmCallAfterLazy("./lazy/adminRare.js", "show
         width: 100% !important;
       }
     }
-
+
     /* ফুটার */
     html[data-theme="light"] footer {
       background: #ffffff !important;
@@ -11872,7 +12108,12 @@ function showDocumentGenerator() { _bmCallAfterLazy("./lazy/adminRare.js", "show
         btn.title = 'ডার্ক / লাইট থিম পরিবর্তন';
         btn.onclick = function () { window.toggleAppTheme(); };
         btn.innerHTML = '<i class="fas fa-sun" id="themeToggleIcon"></i> <span id="themeToggleLabel">লাইট</span>';
-        nav.insertBefore(btn, nav.firstChild);
+        var burger = document.getElementById('bmSideToggle');
+        if (burger && burger.parentNode === nav) {
+          nav.insertBefore(btn, burger.nextSibling);
+        } else {
+          nav.insertBefore(btn, nav.firstChild);
+        }
         return btn;
       }
 

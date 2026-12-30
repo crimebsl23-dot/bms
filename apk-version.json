@@ -1,8 +1,8 @@
 {
-  "versionCode": 5,
-  "versionName": "2.3",
+  "versionCode": 6,
+  "versionName": "2.4",
   "forceV1": true,
   "forceUpdate": true,
   "apkUrl": "https://github.com/crimebsl23-dot/bms/releases/latest/download/BandhumahalSamiti.apk",
-  "notes": "অ্যাপ (APK) থেকে অন্যান্য ব্যয় ও প্রোফাইলে ছবি আপলোডের জন্য গ্যালারি/ফাইল বাছাইয়ের সুবিধা যুক্ত করা হয়েছে।"
+  "notes": "ছবি, স্বাক্ষর, কিস্তি, বিনিয়োগ ও অন্যান্য ব্যয়ে সরাসরি গ্যালারি/ফাইল আপলোডের সমস্যা সম্পূর্ণ সমাধান করা হয়েছে এবং মেনু লেআউট আরও পরিচ্ছন্ন করা হয়েছে।"
 }
