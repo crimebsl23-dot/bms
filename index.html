@@ -1071,10 +1071,13 @@
     </div>
   </div>
 
-  <footer style="text-align:center; padding:40px; margin-top:50px; background: rgba(15,23,42,0.8);">
-    <p style="color:#fbbf24; font-weight:bold; font-size:1.1rem;">মোঃ সুমন হাওলাদার</p>
-    <p>বাংলাদেশ পুলিশ</p>
-    <p><i class="fas fa-phone"></i> 01700-601923</p>
+  <footer id="bmSiteFooter" class="bm-site-footer">
+    <p class="bm-ft-line1" id="bmFooterLine1Wrap">
+      <img id="bmFooterPhoto" class="bm-ft-avatar" src="" alt="" referrerpolicy="no-referrer" style="display:none;">
+      <span id="bmFooterLine1">মোঃ সুমন হাওলাদার</span>
+    </p>
+    <p class="bm-ft-line2" id="bmFooterLine2">বাংলাদেশ পুলিশ</p>
+    <p class="bm-ft-line3" id="bmFooterLine3"><a href="tel:01700601923"><i class="fas fa-phone"></i> 01700-601923</a></p>
   </footer>
 
   <script>
@@ -1675,6 +1678,397 @@ function openSecurityControlPopup() {
     loadSuperAdminSecurityControls();
 }
 
+// ── ফুটার সেটিংস (সুপার এডমিন নিয়ন্ত্রিত: সর্বোচ্চ ৩ লাইন + ১ম লাইনে ছোট গোল ছবি) ──
+const BM_FOOTER_CACHE_KEY = "BM_FOOTER_CACHE_V1";
+const BM_FOOTER_DEFAULT = {
+    line1: "মোঃ সুমন হাওলাদার",
+    line2: "বাংলাদেশ পুলিশ",
+    line3: "01700-601923",
+    photoUrl: ""
+};
+let _bmFooterState = {
+    line1: BM_FOOTER_DEFAULT.line1,
+    line2: BM_FOOTER_DEFAULT.line2,
+    line3: BM_FOOTER_DEFAULT.line3,
+    photoUrl: "",
+    uploading: false,
+    saving: false
+};
+
+function _bmSafeHttpUrl(raw) {
+    const u = String(raw || "").trim();
+    return /^https?:\/\//i.test(u) ? u : "";
+}
+
+function _bmEscapeAttr(s) {
+    return String(s == null ? "" : s)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
+}
+
+function _bmBnToEnDigits(s) {
+    return String(s || "").replace(/[০-৯]/g, d => "0123456789"["০১২৩৪৫৬৭৮৯".indexOf(d)]);
+}
+
+function _bmRenderFooterLine3Html(line3Text) {
+    const txt = String(line3Text || "").trim();
+    if (!txt) return "";
+    const normalized = _bmBnToEnDigits(txt);
+    const digitsOnly = normalized.replace(/[^\d+]/g, "");
+    const looksLikePhone = /^[\+]?[\d\s\-().]{6,20}$/.test(normalized) && digitsOnly.replace(/\+/g, "").length >= 6;
+    if (looksLikePhone) {
+        return `<a href="tel:${_bmEscapeAttr(digitsOnly)}"><i class="fas fa-phone"></i> ${_bmEscapeAttr(txt)}</a>`;
+    }
+    return _bmEscapeAttr(txt);
+}
+
+function _bmApplyFooterDOM(cfg) {
+    const data = cfg || BM_FOOTER_DEFAULT;
+    const footerEl = document.getElementById("bmSiteFooter") || document.querySelector("footer");
+    if (!footerEl) return;
+
+    const line1 = String(data.line1 || "").trim();
+    const line2 = String(data.line2 || "").trim();
+    const line3 = String(data.line3 || "").trim();
+    const photoUrl = _bmSafeHttpUrl(data.photoUrl);
+
+    if (!line1 && !line2 && !line3) {
+        footerEl.style.display = "none";
+        return;
+    }
+    footerEl.style.display = "";
+
+    let html = "";
+    if (line1 || photoUrl) {
+        html += `<p class="bm-ft-line1" id="bmFooterLine1Wrap">`;
+        if (photoUrl) {
+            html += `<img id="bmFooterPhoto" class="bm-ft-avatar" src="${_bmEscapeAttr(photoUrl)}" alt="${_bmEscapeAttr(line1 || "ফুটার ছবি")}" referrerpolicy="no-referrer" onerror="this.style.display='none';">`;
+        }
+        if (line1) {
+            html += `<span id="bmFooterLine1">${_bmEscapeAttr(line1)}</span>`;
+        }
+        html += `</p>`;
+    }
+    if (line2) {
+        html += `<p class="bm-ft-line2" id="bmFooterLine2">${_bmEscapeAttr(line2)}</p>`;
+    }
+    if (line3) {
+        html += `<p class="bm-ft-line3" id="bmFooterLine3">${_bmRenderFooterLine3Html(line3)}</p>`;
+    }
+    footerEl.innerHTML = html;
+}
+
+function _bmSaveFooterCache(cfg) {
+    try {
+        localStorage.setItem(BM_FOOTER_CACHE_KEY, JSON.stringify({
+            line1: String(cfg.line1 || ""),
+            line2: String(cfg.line2 || ""),
+            line3: String(cfg.line3 || ""),
+            photoUrl: _bmSafeHttpUrl(cfg.photoUrl)
+        }));
+    } catch (e) {}
+}
+
+function loadFooterSettings() {
+    // ১. ক্যাশ থেকে সাথে সাথে দেখানো
+    try {
+        const raw = localStorage.getItem(BM_FOOTER_CACHE_KEY);
+        if (raw) {
+            const cached = JSON.parse(raw);
+            if (cached && typeof cached === "object") {
+                _bmFooterState.line1 = cached.line1 !== undefined ? String(cached.line1) : BM_FOOTER_DEFAULT.line1;
+                _bmFooterState.line2 = cached.line2 !== undefined ? String(cached.line2) : BM_FOOTER_DEFAULT.line2;
+                _bmFooterState.line3 = cached.line3 !== undefined ? String(cached.line3) : BM_FOOTER_DEFAULT.line3;
+                _bmFooterState.photoUrl = _bmSafeHttpUrl(cached.photoUrl);
+                _bmApplyFooterDOM(_bmFooterState);
+            }
+        }
+    } catch (e) {}
+
+    // ২. সার্ভার থেকে সর্বশেষ তথ্য আনা
+    if (typeof google === "undefined" || !google.script || !google.script.run) return;
+    google.script.run
+        .withSuccessHandler(res => {
+            if (!res || !res.success) return;
+            _bmFooterState.line1 = res.line1 !== undefined ? String(res.line1) : BM_FOOTER_DEFAULT.line1;
+            _bmFooterState.line2 = res.line2 !== undefined ? String(res.line2) : BM_FOOTER_DEFAULT.line2;
+            _bmFooterState.line3 = res.line3 !== undefined ? String(res.line3) : BM_FOOTER_DEFAULT.line3;
+            _bmFooterState.photoUrl = _bmSafeHttpUrl(res.photoUrl);
+            _bmSaveFooterCache(_bmFooterState);
+            _bmApplyFooterDOM(_bmFooterState);
+            _bmSyncFooterEditorInputs();
+        })
+        .withFailureHandler(() => {})
+        .getFooterSettings();
+}
+
+function _bmSyncFooterEditorInputs() {
+    const l1 = document.getElementById("bmFtIn1");
+    const l2 = document.getElementById("bmFtIn2");
+    const l3 = document.getElementById("bmFtIn3");
+    const pu = document.getElementById("bmFtPhotoUrl");
+    if (l1 && document.activeElement !== l1) l1.value = _bmFooterState.line1;
+    if (l2 && document.activeElement !== l2) l2.value = _bmFooterState.line2;
+    if (l3 && document.activeElement !== l3) l3.value = _bmFooterState.line3;
+    if (pu && document.activeElement !== pu) pu.value = _bmFooterState.photoUrl;
+    _bmUpdateFooterEditorPreview();
+}
+
+function _bmUpdateFooterEditorPreview() {
+    const prev = document.getElementById("bmFtLivePreview");
+    if (!prev) return;
+    const l1 = (document.getElementById("bmFtIn1")?.value || "").trim();
+    const l2 = (document.getElementById("bmFtIn2")?.value || "").trim();
+    const l3 = (document.getElementById("bmFtIn3")?.value || "").trim();
+    const pu = _bmSafeHttpUrl(document.getElementById("bmFtPhotoUrl")?.value || "");
+
+    const rmBtn = document.getElementById("bmFtRemovePhotoBtn");
+    if (rmBtn) rmBtn.style.display = pu ? "inline-flex" : "none";
+
+    if (!l1 && !l2 && !l3) {
+        prev.innerHTML = `<span style="font-size:12px; color:#94a3b8;">সব লাইন ফাঁকা — ফুটার লুকানো থাকবে</span>`;
+        return;
+    }
+    let html = "";
+    if (l1 || pu) {
+        html += `<p style="margin:2px 0; display:inline-flex; align-items:center; justify-content:center; gap:0.42em; color:#fbbf24; font-weight:700; font-size:1.08rem; line-height:1.38; flex-wrap:wrap;">`;
+        if (pu) {
+            html += `<img src="${_bmEscapeAttr(pu)}" alt="" referrerpolicy="no-referrer" onerror="this.style.display='none';" style="height:1.32em; width:1.32em; border-radius:50%; object-fit:cover; object-position:center top; border:1.5px solid rgba(251,191,36,0.72); flex:0 0 auto;">`;
+        }
+        if (l1) html += `<span>${_bmEscapeAttr(l1)}</span>`;
+        html += `</p>`;
+    }
+    if (l2) html += `<p style="margin:2px 0; color:#e2e8f0; font-size:0.94rem; line-height:1.38;">${_bmEscapeAttr(l2)}</p>`;
+    if (l3) html += `<p style="margin:2px 0; color:#cbd5e1; font-size:0.92rem; line-height:1.38;">${_bmRenderFooterLine3Html(l3)}</p>`;
+    prev.innerHTML = html;
+}
+
+function _bmCompressFooterAvatar(file, cb) {
+    const reader = new FileReader();
+    reader.onload = function (ev) {
+        const rawUrl = String(ev.target && ev.target.result || "");
+        const img = new Image();
+        img.onload = function () {
+            try {
+                const maxSide = 256;
+                let w = img.width || maxSide;
+                let h = img.height || maxSide;
+                if (w > maxSide || h > maxSide) {
+                    if (w >= h) {
+                        h = Math.round((h * maxSide) / w);
+                        w = maxSide;
+                    } else {
+                        w = Math.round((w * maxSide) / h);
+                        h = maxSide;
+                    }
+                }
+                const canvas = document.createElement("canvas");
+                canvas.width = w;
+                canvas.height = h;
+                const ctx = canvas.getContext("2d");
+                ctx.drawImage(img, 0, 0, w, h);
+                const out = canvas.toDataURL("image/jpeg", 0.86);
+                cb(out, "footer_avatar.jpg");
+            } catch (e) {
+                cb(rawUrl, file.name || "footer_avatar.jpg");
+            }
+        };
+        img.onerror = function () { cb(rawUrl, file.name || "footer_avatar.jpg"); };
+        img.src = rawUrl;
+    };
+    reader.onerror = function () { toast("⚠️ ছবি পড়া যায়নি!"); };
+    reader.readAsDataURL(file);
+}
+
+function handleFooterPhotoSelected(inputEl) {
+    if (!isAdminLoggedIn || String(currentAdminId || "") !== "Uhf") {
+        toast("⚠️ শুধুমাত্র সুপার এডমিন ছবি আপলোড করতে পারবেন!");
+        return;
+    }
+    const file = window.bmGetPickedFile ? window.bmGetPickedFile(inputEl) : (inputEl && inputEl.files && inputEl.files[0]);
+    if (!file) return;
+    if (_bmFooterState.uploading) return;
+
+    _bmFooterState.uploading = true;
+    const upBtn = document.getElementById("bmFtUploadBtn");
+    const origHtml = upBtn ? upBtn.innerHTML : "";
+    if (upBtn) {
+        upBtn.disabled = true;
+        upBtn.innerHTML = `<i class="fas fa-spinner fa-spin"></i> আপলোড হচ্ছে...`;
+    }
+
+    _bmCompressFooterAvatar(file, (dataUrl, fileName) => {
+        google.script.run
+            .withSuccessHandler(res => {
+                _bmFooterState.uploading = false;
+                if (upBtn) {
+                    upBtn.disabled = false;
+                    upBtn.innerHTML = origHtml;
+                }
+                if (inputEl) inputEl.value = "";
+                if (res && res.success && res.photoUrl) {
+                    _bmFooterState.photoUrl = _bmSafeHttpUrl(res.photoUrl);
+                    const pu = document.getElementById("bmFtPhotoUrl");
+                    if (pu) pu.value = _bmFooterState.photoUrl;
+                    _bmSaveFooterCache(_bmFooterState);
+                    _bmApplyFooterDOM(_bmFooterState);
+                    _bmUpdateFooterEditorPreview();
+                    toast("✅ " + (res.message || "ছবি আপলোড হয়েছে।"));
+                } else {
+                    toast("⚠️ " + ((res && res.message) || "ছবি আপলোড ব্যর্থ হয়েছে।"));
+                }
+            })
+            .withFailureHandler(err => {
+                _bmFooterState.uploading = false;
+                if (upBtn) {
+                    upBtn.disabled = false;
+                    upBtn.innerHTML = origHtml;
+                }
+                if (inputEl) inputEl.value = "";
+                toast("⚠️ সার্ভার ত্রুটি: " + ((err && err.message) || err));
+            })
+            .uploadFooterPhoto(currentAdminId, currentSessionToken, dataUrl, fileName);
+    });
+}
+
+function removeFooterPhotoUI() {
+    const pu = document.getElementById("bmFtPhotoUrl");
+    if (pu) pu.value = "";
+    _bmUpdateFooterEditorPreview();
+}
+
+function saveFooterSettingsUI() {
+    if (!isAdminLoggedIn || String(currentAdminId || "") !== "Uhf") {
+        toast("⚠️ শুধুমাত্র সুপার এডমিন এটি পরিবর্তন করতে পারবেন!");
+        return;
+    }
+    if (_bmFooterState.saving) return;
+
+    const line1 = (document.getElementById("bmFtIn1")?.value || "").trim();
+    const line2 = (document.getElementById("bmFtIn2")?.value || "").trim();
+    const line3 = (document.getElementById("bmFtIn3")?.value || "").trim();
+    const rawUrl = (document.getElementById("bmFtPhotoUrl")?.value || "").trim();
+    if (rawUrl && !/^https?:\/\//i.test(rawUrl)) {
+        toast("⚠️ ছবির লিংক http:// অথবা https:// দিয়ে শুরু হতে হবে।");
+        return;
+    }
+
+    _bmFooterState.saving = true;
+    const btn = document.getElementById("bmFtSaveBtn");
+    const orig = btn ? btn.innerHTML : "";
+    if (btn) {
+        btn.disabled = true;
+        btn.innerHTML = `<i class="fas fa-spinner fa-spin"></i> সেভ হচ্ছে...`;
+    }
+
+    google.script.run
+        .withSuccessHandler(res => {
+            _bmFooterState.saving = false;
+            if (btn) {
+                btn.disabled = false;
+                btn.innerHTML = orig;
+            }
+            if (res && res.success) {
+                _bmFooterState.line1 = res.line1 !== undefined ? String(res.line1) : line1;
+                _bmFooterState.line2 = res.line2 !== undefined ? String(res.line2) : line2;
+                _bmFooterState.line3 = res.line3 !== undefined ? String(res.line3) : line3;
+                _bmFooterState.photoUrl = _bmSafeHttpUrl(res.photoUrl);
+                _bmSaveFooterCache(_bmFooterState);
+                _bmApplyFooterDOM(_bmFooterState);
+                _bmUpdateFooterEditorPreview();
+                toast("✅ " + (res.message || "ফুটার সফলভাবে আপডেট হয়েছে।"));
+            } else {
+                toast("⚠️ " + ((res && res.message) || "সেভ করা যায়নি।"));
+            }
+        })
+        .withFailureHandler(err => {
+            _bmFooterState.saving = false;
+            if (btn) {
+                btn.disabled = false;
+                btn.innerHTML = orig;
+            }
+            toast("⚠️ সার্ভার ত্রুটি: " + ((err && err.message) || err));
+        })
+        .saveFooterSettings(currentAdminId, currentSessionToken, {
+            line1: line1,
+            line2: line2,
+            line3: line3,
+            photoUrl: rawUrl
+        });
+}
+
+function openFooterSettingsPopup() {
+    if (!isAdminLoggedIn || String(currentAdminId || "") !== "Uhf") {
+        toast("⚠️ শুধুমাত্র সুপার এডমিন এটি ব্যবহার করতে পারবেন!");
+        return;
+    }
+    const area = document.getElementById("admin-content-area");
+    if (!area) return;
+    area.innerHTML = `
+        <div class="bm-sec-popup-card" style="background:rgba(15,23,42,0.96); border:1px solid #334155; border-radius:16px; padding:20px; max-width:580px; margin:auto;">
+            <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:14px; border-bottom:1px solid #334155; padding-bottom:12px;">
+                <h2 style="margin:0; font-size:18px; color:#fbbf24; display:flex; align-items:center; gap:8px;">
+                    <i class="fas fa-address-card"></i> ফুটার সেটিংস (সর্বোচ্চ ৩ লাইন)
+                </h2>
+                <button type="button" onclick="if(typeof closeAdminPopup==='function'){closeAdminPopup();}else{document.getElementById('admin-content-area').innerHTML='';}" style="background:#ef4444; color:#fff; border:none; border-radius:8px; padding:6px 12px; cursor:pointer; font-size:12px; font-weight:700;">
+                    <i class="fas fa-times"></i> বন্ধ
+                </button>
+            </div>
+
+            <div style="margin-bottom:14px;">
+                <div style="font-size:12px; color:#94a3b8; margin-bottom:6px;">লাইভ প্রিভিউ:</div>
+                <div id="bmFtLivePreview" style="text-align:center; padding:12px 14px; background:rgba(2,6,23,0.75); border:1px solid rgba(148,163,184,0.22); border-radius:10px;"></div>
+            </div>
+
+            <div style="display:flex; flex-direction:column; gap:11px;">
+                <div>
+                    <label style="display:block; font-size:12px; color:#fbbf24; margin-bottom:4px; font-weight:600;">১ম লাইন (নাম / শিরোনাম — সাথে গোল ছবি থাকবে)</label>
+                    <input type="text" id="bmFtIn1" maxlength="120" value="${_bmEscapeAttr(_bmFooterState.line1)}" oninput="_bmUpdateFooterEditorPreview()" placeholder="যেমন: মোঃ সুমন হাওলাদার" style="width:100%; padding:10px 12px; border-radius:8px; border:1px solid #334155; background:#0f172a; color:#f8fafc; font-size:14px; box-sizing:border-box;">
+                </div>
+
+                <div>
+                    <label style="display:block; font-size:12px; color:#cbd5e1; margin-bottom:4px; font-weight:600;">২য় লাইন (পদবি / প্রতিষ্ঠান — ফাঁকা রাখলে দেখাবে না)</label>
+                    <input type="text" id="bmFtIn2" maxlength="120" value="${_bmEscapeAttr(_bmFooterState.line2)}" oninput="_bmUpdateFooterEditorPreview()" placeholder="যেমন: বাংলাদেশ পুলিশ" style="width:100%; padding:10px 12px; border-radius:8px; border:1px solid #334155; background:#0f172a; color:#f8fafc; font-size:14px; box-sizing:border-box;">
+                </div>
+
+                <div>
+                    <label style="display:block; font-size:12px; color:#cbd5e1; margin-bottom:4px; font-weight:600;">৩য় লাইন (মোবাইল নম্বর / তথ্য — ফাঁকা রাখলে দেখাবে না)</label>
+                    <input type="text" id="bmFtIn3" maxlength="120" value="${_bmEscapeAttr(_bmFooterState.line3)}" oninput="_bmUpdateFooterEditorPreview()" placeholder="যেমন: 01700-601923" style="width:100%; padding:10px 12px; border-radius:8px; border:1px solid #334155; background:#0f172a; color:#f8fafc; font-size:14px; box-sizing:border-box;">
+                </div>
+
+                <div style="border-top:1px solid rgba(148,163,184,0.18); padding-top:10px;">
+                    <label style="display:block; font-size:12px; color:#cbd5e1; margin-bottom:6px; font-weight:600;">১ম লাইনের গোল ছবি (১ম লাইনের সমান সাইজে দেখাবে)</label>
+                    <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center; margin-bottom:8px;">
+                        <input type="file" id="bmFtPhotoFile" accept="image/*" style="display:none;" onchange="handleFooterPhotoSelected(this)">
+                        <button type="button" id="bmFtUploadBtn" onclick="window.bmSafeTriggerFileInput ? window.bmSafeTriggerFileInput('bmFtPhotoFile','image/*') : document.getElementById('bmFtPhotoFile').click();" style="display:inline-flex; align-items:center; gap:6px; background:#2563eb; color:#fff; border:none; border-radius:8px; padding:8px 13px; cursor:pointer; font-size:12.5px; font-weight:600;">
+                            <i class="fas fa-upload"></i> ছবি আপলোড করুন
+                        </button>
+                        <button type="button" id="bmFtRemovePhotoBtn" onclick="removeFooterPhotoUI()" style="display:${_bmFooterState.photoUrl ? "inline-flex" : "none"}; align-items:center; gap:6px; background:rgba(239,68,68,0.18); color:#fca5a5; border:1px solid rgba(239,68,68,0.4); border-radius:8px; padding:8px 12px; cursor:pointer; font-size:12px; font-weight:600;">
+                            <i class="fas fa-trash"></i> ছবি মুছুন
+                        </button>
+                    </div>
+                    <input type="text" id="bmFtPhotoUrl" value="${_bmEscapeAttr(_bmFooterState.photoUrl)}" oninput="_bmUpdateFooterEditorPreview()" placeholder="অথবা সরাসরি ছবির https:// লিংক দিন (ঐচ্ছিক)" style="width:100%; padding:9px 11px; border-radius:8px; border:1px solid #334155; background:#0f172a; color:#cbd5e1; font-size:12.5px; box-sizing:border-box;">
+                </div>
+
+                <button type="button" id="bmFtSaveBtn" onclick="saveFooterSettingsUI()" style="margin-top:6px; width:100%; padding:11px; border:none; border-radius:9px; background:linear-gradient(135deg,#f59e0b,#d97706); color:#0f172a; font-size:14.5px; font-weight:700; cursor:pointer;">
+                    <i class="fas fa-save"></i> ফুটার সেভ করুন
+                </button>
+            </div>
+        </div>
+    `;
+    _bmUpdateFooterEditorPreview();
+    loadFooterSettings();
+}
+
+if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", loadFooterSettings);
+} else {
+    loadFooterSettings();
+}
+
 function loadSuperAdminSecurityControls() {
     if (String(currentAdminId || "") !== "Uhf" || !currentSessionToken) {
         _syncSecurityPanelsUI();
@@ -2057,7 +2451,8 @@ function _setLogoutButton(userId, userName) {
                 { id: "btn-nt-manage" },
                 { access: "UserManage" },
                 { access: "ALL" },
-                { special: "SecurityControl" }
+                { special: "SecurityControl" },
+                { special: "FooterSettings" }
             ]
         },
         {
@@ -2168,6 +2563,18 @@ function _setLogoutButton(userId, userName) {
                                 icon: "fas fa-user-shield",
                                 bg: "linear-gradient(135deg,#0284c7,#1d4ed8)",
                                 run: function () { if (typeof openSecurityControlPopup === "function") openSecurityControlPopup(); }
+                            });
+                        }
+                        return;
+                    }
+                    if (rule.special === "FooterSettings") {
+                        if (isSuperUhf) {
+                            items.push({
+                                key: "FooterSettings",
+                                label: "ফুটার সেটিংস",
+                                icon: "fas fa-address-card",
+                                bg: "linear-gradient(135deg,#d97706,#b45309)",
+                                run: function () { if (typeof openFooterSettingsPopup === "function") openFooterSettingsPopup(); }
                             });
                         }
                         return;
@@ -11400,6 +11807,31 @@ function showDocumentGenerator() { _bmCallAfterLazy("./lazy/adminRare.js", "show
       color: #ffffff;
     }
 
+    /* অপশন ১: স্ক্রোল করলে হিরো ব্যানার ওপরে উঠে যাবে, নেভবার ও নিউজ টিকার একসাথে স্থির থাকবে */
+    html,
+    body {
+      overflow-x: clip !important;
+    }
+    .top-nav {
+      position: sticky !important;
+      top: 0 !important;
+      z-index: 930 !important;
+    }
+    #nt-ticker-wrapper {
+      position: sticky !important;
+      top: var(--bm-nav-sticky-h, 64px) !important;
+      z-index: 905 !important;
+      transition: margin-left 0.25s ease, width 0.25s ease, box-shadow 0.2s ease, border-color 0.2s ease;
+    }
+    html.bm-ticker-docked #nt-ticker-wrapper {
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.52) !important;
+      border-bottom-color: #3b82f6 !important;
+    }
+    html[data-theme="light"].bm-ticker-docked #nt-ticker-wrapper {
+      box-shadow: 0 6px 16px rgba(15, 23, 42, 0.16) !important;
+      border-bottom-color: #1d4ed8 !important;
+    }
+
     @media (min-width: 901px) {
       .hero-banner,
       #nt-ticker-wrapper,
@@ -11462,6 +11894,10 @@ function showDocumentGenerator() { _bmCallAfterLazy("./lazy/adminRare.js", "show
       #bmSideToggle {
         display: none !important;
       }
+      #nt-ticker-wrapper {
+        position: static !important;
+        box-shadow: none !important;
+      }
       body.bm-side-open .hero-banner,
       body.bm-side-open #nt-ticker-wrapper,
       body.bm-side-open main.stats-container,
@@ -11471,14 +11907,75 @@ function showDocumentGenerator() { _bmCallAfterLazy("./lazy/adminRare.js", "show
       }
     }
 
-    /* ফুটার */
+    /* ফুটার: বর্ডারের উপরে-নিচে কম স্পেস + ১ম লাইনের সমান গোল ছবি */
+    footer#bmSiteFooter,
+    footer {
+      text-align: center !important;
+      margin-top: 16px !important;
+      padding: 12px 16px 14px !important;
+      background: rgba(15, 23, 42, 0.84) !important;
+      border-top: 1px solid rgba(148, 163, 184, 0.22) !important;
+    }
+    #bmSiteFooter p {
+      margin: 2px 0 !important;
+      line-height: 1.38 !important;
+    }
+    #bmSiteFooter .bm-ft-line1 {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.42em;
+      color: #fbbf24;
+      font-weight: 700;
+      font-size: 1.08rem;
+      max-width: 100%;
+      flex-wrap: wrap;
+    }
+    #bmSiteFooter .bm-ft-avatar {
+      height: 1.32em;
+      width: 1.32em;
+      border-radius: 50%;
+      object-fit: cover;
+      object-position: center top;
+      flex: 0 0 auto;
+      border: 1.5px solid rgba(251, 191, 36, 0.72);
+      box-shadow: 0 1px 6px rgba(0, 0, 0, 0.35);
+      background: #1e293b;
+    }
+    #bmSiteFooter .bm-ft-line2 {
+      color: #e2e8f0;
+      font-size: 0.94rem;
+    }
+    #bmSiteFooter .bm-ft-line3 {
+      color: #cbd5e1;
+      font-size: 0.92rem;
+    }
+    #bmSiteFooter .bm-ft-line3 a {
+      color: inherit;
+      text-decoration: none;
+    }
+    #bmSiteFooter .bm-ft-line3 a:hover {
+      color: #fbbf24;
+    }
+    html[data-theme="light"] footer#bmSiteFooter,
     html[data-theme="light"] footer {
       background: #ffffff !important;
       border-top: 1px solid #e2e8f0 !important;
       color: #334155 !important;
     }
-    html[data-theme="light"] footer p[style*="#fbbf24"] {
+    html[data-theme="light"] footer p[style*="#fbbf24"],
+    html[data-theme="light"] #bmSiteFooter .bm-ft-line1 {
       color: #b45309 !important;
+    }
+    html[data-theme="light"] #bmSiteFooter .bm-ft-avatar {
+      border-color: rgba(180, 83, 9, 0.5);
+      background: #f1f5f9;
+    }
+    html[data-theme="light"] #bmSiteFooter .bm-ft-line2 {
+      color: #334155 !important;
+    }
+    html[data-theme="light"] #bmSiteFooter .bm-ft-line3 {
+      color: #475569 !important;
     }
 
     /* ইনপুট, টেবিল ও মডাল */
@@ -12326,10 +12823,35 @@ function showDocumentGenerator() { _bmCallAfterLazy("./lazy/adminRare.js", "show
 
       applyAppTheme(readSaved());
 
+      function syncStickyTicker() {
+        var nav = document.querySelector('.top-nav');
+        if (!nav) return;
+        var h = Math.round(nav.getBoundingClientRect().height);
+        if (h > 20) {
+          document.documentElement.style.setProperty('--bm-nav-sticky-h', h + 'px');
+        }
+        var ticker = document.getElementById('nt-ticker-wrapper');
+        if (ticker) {
+          var navBottom = Math.round(nav.getBoundingClientRect().bottom);
+          var tickerTop = Math.round(ticker.getBoundingClientRect().top);
+          document.documentElement.classList.toggle('bm-ticker-docked', tickerTop <= navBottom + 2);
+        }
+      }
+
       function onReady() {
         mountThemeButton();
         var cur = readSaved();
         applyAppTheme(cur);
+        syncStickyTicker();
+        window.addEventListener('resize', syncStickyTicker, { passive: true });
+        window.addEventListener('scroll', syncStickyTicker, { passive: true });
+        var nav = document.querySelector('.top-nav');
+        if (nav && typeof ResizeObserver !== 'undefined') {
+          var ro = new ResizeObserver(syncStickyTicker);
+          ro.observe(nav);
+        }
+        setTimeout(syncStickyTicker, 300);
+        setTimeout(syncStickyTicker, 1200);
       }
 
       if (document.readyState === 'loading') {
