@@ -1,4 +1,4 @@
-const CACHE_NAME = 'bms-2013-v17';
+const CACHE_NAME = 'bms-2013-v19';
 const SHELL_ASSETS = [
   './',
   './index.html',
@@ -11,7 +11,8 @@ const SHELL_ASSETS = [
   './lazy/messageCenter.js',
   './lazy/birthday.js',
   './lazy/downloadManager.js',
-  './lazy/adminRare.js'
+  './lazy/adminRare.js',
+  './lazy/dailyAlmanac.js'
 ];
 
 self.addEventListener('install', (event) => {

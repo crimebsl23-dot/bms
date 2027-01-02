@@ -9217,7 +9217,8 @@ function showDocumentGenerator() { _bmCallAfterLazy("./lazy/adminRare.js", "show
 (function () {
   window.openPrayerTimes = function () { _bmCallAfterLazy("./lazy/prayer_ui.js", "openPrayerTimes", arguments, "নামাজ ও কুরআন লোড হচ্ছে..."); };
   window.openRamadanQuran = function () { _bmCallAfterLazy("./lazy/prayer_ui.js", "openRamadanQuran", arguments, "রমজান ও কুরআন লোড হচ্ছে..."); };
-  /* নামাজ ও কুরআন ফাইল (১৮১ KB) শুধুমাত্র ক্লিকে লোড হবে — প্রাথমিক পেজ লোড দ্রুত রাখার জন্য */
+  window.openDailyAlmanac = function () { _bmCallAfterLazy("./lazy/dailyAlmanac.js", "openDailyAlmanac", arguments, "আজকের পঞ্জিকা লোড হচ্ছে..."); };
+  /* নামাজ, কুরআন ও দৈনিক পঞ্জিকা শুধুমাত্র ক্লিকে লোড হবে — প্রাথমিক পেজ লোড দ্রুত রাখার জন্য */
 })();
 </script>
   <!--
@@ -9942,11 +9943,19 @@ function showDocumentGenerator() { _bmCallAfterLazy("./lazy/adminRare.js", "show
   .hero-banner h1 { font-size: clamp(1.9rem, 5.2vw, 3.5rem) !important; line-height: 1.15; }
   .pm-shine { font-family: 'Noto Serif Bengali', serif; font-weight: 700; }
   .hero-banner p { font-size: clamp(.8rem, 2.2vw, 1rem); }
-  #pmGreet { display: inline-flex; align-items: center; gap: 9px; margin: 0 auto 16px; padding: 7px 16px 7px 12px; border-radius: 999px; font-size: 13px; color: #cfe0ff;
-    background: linear-gradient(135deg, rgba(255,255,255,.09), rgba(255,255,255,.03)); border: 1px solid rgba(255,255,255,.14);
-    box-shadow: 0 8px 24px -12px rgba(0,0,0,.62); animation: pmFadeDown .9s var(--pm-ease) both; }
+  #pmGreet { display: inline-flex; align-items: center; gap: 8px; margin: 0 auto 16px; padding: 6px 7px 6px 12px; border-radius: 999px; font-size: 13px; color: #cfe0ff; max-width: calc(100% - 14px);
+    background: linear-gradient(135deg, rgba(255,255,255,.09), rgba(255,255,255,.03)); border: 1px solid rgba(255,255,255,.16);
+    box-shadow: 0 8px 24px -12px rgba(0,0,0,.62); animation: pmFadeDown .9s var(--pm-ease) both;
+    cursor: pointer; transition: transform .18s var(--pm-ease), border-color .22s, box-shadow .22s; }
+  #pmGreet:hover { border-color: rgba(251,191,36,.48); box-shadow: 0 10px 26px -10px rgba(251,191,36,.28); transform: translateY(-1px); }
+  #pmGreet:active { transform: scale(.985); }
+  #pmGreet:focus-visible { outline: 2px solid var(--pm-gold); outline-offset: 2px; }
   #pmGreet b { color: var(--pm-gold); font-weight: 700; }
-  #pmGreet i { width: 8px; height: 8px; border-radius: 50%; background: #34d399; box-shadow: 0 0 0 0 rgba(52,211,153,.7); animation: pmPing 2s infinite; }
+  #pmGreet > i { width: 8px; height: 8px; flex: 0 0 8px; border-radius: 50%; background: #34d399; box-shadow: 0 0 0 0 rgba(52,211,153,.7); animation: pmPing 2s infinite; }
+  #pmGreetBtn { display: inline-flex; align-items: center; justify-content: center; width: 24px; height: 24px; flex: 0 0 24px; padding: 0; border-radius: 50%;
+    border: 1px solid rgba(251,191,36,.52); background: rgba(251,191,36,.16); color: #fbbf24; cursor: pointer; transition: transform .18s, background .2s; }
+  #pmGreet:hover #pmGreetBtn, #pmGreetBtn:hover { background: rgba(251,191,36,.3); transform: scale(1.06); }
+  #pmGreetBtn svg { width: 13px; height: 13px; display: block; }
   @keyframes pmPing { 70% { box-shadow: 0 0 0 9px rgba(52,211,153,0); } 100% { box-shadow: 0 0 0 0 rgba(52,211,153,0); } }
   @keyframes pmFadeDown { from { opacity: 0; transform: translateY(-14px); } to { opacity: 1; transform: none; } }
 
@@ -9995,7 +10004,8 @@ function showDocumentGenerator() { _bmCallAfterLazy("./lazy/adminRare.js", "show
     .highlight-card { grid-column: 1 / -1; padding: 18px 16px !important; }
     .highlight-card .value { font-size: clamp(1.5rem, 8vw, 2rem) !important; }
     .hero-banner h1 { font-size: clamp(1.6rem, 7.4vw, 2.2rem) !important; }
-    #pmGreet { font-size: 12px; padding: 6px 13px 6px 10px; margin-bottom: 12px; }
+    #pmGreet { font-size: 11.4px; gap: 6px; padding: 5px 6px 5px 10px; margin-bottom: 12px; }
+    #pmGreetBtn { width: 22px; height: 22px; flex: 0 0 22px; }
     .stat-card:hover { transform: none !important; }
     .stat-card:active { transform: scale(.975) !important; }
     .btn-action { min-height: 58px !important; }
@@ -10054,9 +10064,25 @@ function showDocumentGenerator() { _bmCallAfterLazy("./lazy/adminRare.js", "show
     }
 
 
-    /* অভিবাদন-পিল: শুভ সন্ধ্যা • তারিখ • সময় (ডিভাইসের সময়ে) */
+    /* অভিবাদন-পিল: শুভ সকাল • তারিখ • সময় + পাশে ছোট গোল বিস্তারিত বাটন */
     if (h1 && !$("#pmGreet")) {
-      var g = document.createElement("div"); g.id = "pmGreet"; g.innerHTML = "<i></i><span></span>";
+      var g = document.createElement("div");
+      g.id = "pmGreet";
+      g.setAttribute("role", "button");
+      g.setAttribute("tabindex", "0");
+      g.setAttribute("title", "আজকের দিনের বিস্তারিত পঞ্জিকা ও শুভেচ্ছা দেখুন");
+      g.setAttribute("aria-label", "আজকের দিনের বিস্তারিত পঞ্জিকা ও শুভেচ্ছা দেখুন");
+      g.innerHTML = '<i></i><span></span><button type="button" id="pmGreetBtn" aria-label="আজকের দিনের বিস্তারিত"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="17" rx="3"/><line x1="16" y1="2.5" x2="16" y2="6"/><line x1="8" y1="2.5" x2="8" y2="6"/><line x1="3" y1="9.5" x2="21" y2="9.5"/><circle cx="12" cy="15" r="1.4" fill="currentColor" stroke="none"/></svg></button>';
+      function openAlmFromPill(ev) {
+        if (ev) ev.stopPropagation();
+        if (typeof window.openDailyAlmanac === "function") window.openDailyAlmanac();
+      }
+      g.addEventListener("click", openAlmFromPill);
+      g.addEventListener("keydown", function (ev) {
+        if (ev.key === "Enter" || ev.key === " ") { ev.preventDefault(); openAlmFromPill(ev); }
+      });
+      var gb = g.querySelector("#pmGreetBtn");
+      if (gb) gb.addEventListener("click", openAlmFromPill);
       var wrap = document.createElement("div"); wrap.style.textAlign = "center"; wrap.appendChild(g); h1.parentNode.insertBefore(wrap, h1);
       var DAYS = ["রবিবার","সোমবার","মঙ্গলবার","বুধবার","বৃহস্পতিবার","শুক্রবার","শনিবার"],
           MON = ["জানুয়ারি","ফেব্রুয়ারি","মার্চ","এপ্রিল","মে","জুন","জুলাই","আগস্ট","সেপ্টেম্বর","অক্টোবর","নভেম্বর","ডিসেম্বর"];
@@ -11363,6 +11389,11 @@ function showDocumentGenerator() { _bmCallAfterLazy("./lazy/adminRare.js", "show
       box-shadow: 0 6px 18px rgba(15, 23, 42, 0.08) !important;
     }
     html[data-theme="light"] #pmGreet b {
+      color: #b45309 !important;
+    }
+    html[data-theme="light"] #pmGreetBtn {
+      background: rgba(180, 83, 9, 0.12) !important;
+      border-color: rgba(180, 83, 9, 0.45) !important;
       color: #b45309 !important;
     }
     html[data-theme="light"] .hero-banner {
